@@ -1,6 +1,7 @@
 import {giubileo,gita} from './timing.js?v=tris'
+import {trastevere,destra,urtima,stamattina} from './tempi.js?v=sette'
 
-// Fior de limone. Each of the three performances lasts sixteen bars in 4/4.
+// All seven songs have 64 beats. Chord changes follow each recording's metre.
 const chords=["G","D7","G","G","C","G","D7","G","C","G","D","D7","Em","C","D7","G"]
 const lyrics=[
  "Fior de limone, fior de limone,",
@@ -52,6 +53,54 @@ export const songs=[
    'guarda che bello Castel Sant’Angelo!',
    '«Amo’ vedo solo ’na galleria!»',
    '«E ce credo stamo sott’a via!»'
+  ]},
+ {id:'trastevere',title:'Trastevere de charme',file:'trastevere.mp3?v=sette',length:36,...trastevere,
+  chords:['Em','B7','Em','Am','D7','G','Am','B7','Em','Am','D7','G','Am','Em','B7','Em'],
+  lyrics:[
+   'Ar portone de casa de mi’ nonna',
+   'c’era er cognome nostro scritto a penna,',
+   'adesso c’è «Trastevere de charme»,',
+   '«Sweet Home», «La Dolce Vita» e «Roma Eterna».',
+   'Quattro numeri e s’apre er portone,',
+   'quattro numeri e se sale su,',
+   'io che pe’ trent’anni ho detto «Nonna, so’ io»,',
+   'mo’ so’ l’unico che nun entra più.'
+  ]},
+ {id:'destra',title:'Destra e sinistra',file:'destra.mp3?v=sette',length:32,...destra,
+  chords:['D','A7','A7','D','G','D','E7','A7','G','D','A7','D','G','D','A7','D'],
+  lyrics:[
+   'Quello de destra se ne sta impalato,',
+   'quello a sinistra sbuffa e vò passà,',
+   'quello de centro, co’ du’ valigioni,',
+   'è da vent’anni che ce blocca qua.',
+   'E nun me di’ che la politica italiana',
+   'è complicata e nun se pò capì,',
+   'te basta fa’ la scala mobile a Tèrmini,',
+   'la storia d’Italia è tutta lì!'
+  ]},
+ {id:'urtima',title:'L’urtima corsa',file:'urtima.mp3?v=sette',length:40,...urtima,
+  chords:['F','C7','Dm','Am','Bb','F','Gm','C7','F','Am','Bb','F','Gm','Dm','C7','F'],
+  lyrics:[
+   'T’ho accompagnata a piedi a la fermata',
+   'pe’ la via più lunga che ce sta,',
+   'e tu che a Roma ce sei nata e cresciuta',
+   'm’hai chiesto a ogni cantone «È de qua?»',
+   'Er bar già chiuso, le serrande abbassate,',
+   'l’urtimo treno è partito alle undici e mezza.',
+   'Quanto ce semo dati da fa’ stasera',
+   'pe’ arrivà tardi de cinque minuti appena.'
+  ]},
+ {id:'stamattina',title:'Roma, nun fa’ la stupida stamattina',file:'stamattina.mp3?v=sette',length:64,...stamattina,
+  chords:['C','G7','Em','A7','Dm','G7','C','G7','C','G7','Em','A7','Dm','G7','C','C7','F','Fm','Em','A7','Dm','G7','C','G7','C','G7','E7','Am','Dm','G7','C','C'],
+  lyrics:[
+   'Roma, nun fa’ la stupida stamattina,',
+   'famme trovà la scala che cammina,',
+   'er verde a tutt’e due li semafori,',
+   'e ’n autobus che se ricorda de me.',
+   'Tu c’hai le chiese a tutti li cantoni,',
+   'c’hai più de mille santi in Paradiso,',
+   'possibile che in mezzo a tutti quanti',
+   'nun ce n’è uno pe’ chi va a lavorà?'
   ]}
 ]
 export const duration=songs.reduce((start,song)=>{
@@ -66,12 +115,12 @@ export function verseAt(t){
 
 // Only regular concerts use up a turn. A tour link can start on any song.
 export function concertOpener(store){
- const key='roma-metro-opener'
- let next=1
+ const key='roma-metro-opener-v2',firstSong=songs.findIndex(s=>s.id==='trastevere')
+ let next=firstSong
  return preview=>{
   if(preview!=null)return (songs.find(s=>s.id===preview)||songs[0]).start
   try{next=Number(store?.getItem(key)??next)}catch{store=null}
-  if(!songs[next])next=1
+  if(!songs[next])next=firstSong
   const first=songs[next].start
   next=(next+1)%songs.length
   try{store?.setItem(key,String(next))}catch{store=null}
@@ -100,10 +149,15 @@ export function playing(t){
  const song=songAt(t)
  t=t%duration-song.start
  const phase=t*64/song.length
- const bar=Math.floor((phase+.2)/4)
- // Er Giubileo opens with an arpeggio and returns to it for the punchline.
- const full=song.id==='giubileo'?ease((phase-31.7)/.5)*ease((56.2-phase)/.5):1
- const stroke=pick(strum,phase-4*bar)*(.969+.03*Math.cos(phase*Math.PI/2))*(.35+.65*full)
+ // The strumming pattern spans four beats, including two bars for Stamattina.
+ const cycle=Math.floor((phase+.2)/4)
+ const bar=Math.floor((phase+.2)*song.chords.length/64)
+ const chorus=ease((phase-31.7)/.5)*ease((56.2-phase)/.5)
+ let strength=1
+ if(song.id==='giubileo')strength=.35+.65*chorus
+ if(song.id==='trastevere')strength=.3+.7*chorus
+ if(song.id==='urtima'||song.id==='stamattina')strength=.3
+ const stroke=pick(strum,phase-4*cycle)*(.969+.03*Math.cos(phase*Math.PI/2))*strength
  let mouth=0
  for(const [start,length,opening] of song.voice){
   const x=phase-start

@@ -5,7 +5,7 @@ import {Sound} from './sound.js'
 import {assemble,Route} from './route.js'
 import {Service} from './service.js'
 import {riders} from './passengers.js'
-import {playing,duration} from './rhythm.js'
+import {songs,songAt,playing,duration} from './rhythm.js'
 const load=f=>JSON.parse(fs.readFileSync(f+'.json'))
 const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes')
 const noop={door(){},announce(){}}
@@ -112,6 +112,42 @@ assert(second.stopped&&!audio.song)
 audio.journey(true)
 audio.onboard(game,true)
 assert.equal(audio.song.offset,0)
+
+// Exercise all partial-download combinations. One synthetic sample per
+// second identifies which song is actually playing under the captions.
+const fakeBuffer=(_,length)=>{
+ const channel=new Float32Array(length)
+ return {duration:length,getChannelData:()=>channel}
+}
+for(let mask=0;mask<2**songs.length;mask++){
+ const live=new Sound()
+ live.ctx={...audio.ctx,currentTime:0,sampleRate:1,createBuffer:fakeBuffer,decodeAudioData:async clip=>clip}
+ live._fetch=async file=>{
+  const index=songs.findIndex(song=>song.file===file)
+  if(!(mask&(1<<index)))throw Error('Missing recording')
+  const clip=fakeBuffer(1,songs[index].length)
+  clip.getChannelData().fill(index)
+  return clip
+ }
+ if(!mask){await assert.rejects(live._concert());continue}
+ const clip=await live._concert()
+ live.clips.set('canto',clip)
+ const present=songs.filter((_,index)=>mask&(1<<index))
+ const length=present.reduce((sum,song)=>sum+song.length,0)
+ for(const {start} of songs){
+  live.playhead=start
+  live._startSong(0)
+  assert.equal(live.song.loopEnd,length)
+  assert.equal(songAt(live.songTime()),present.find(song=>song.start>=start)||present[0])
+  for(let second=0;second<=length;second++){
+   live.ctx.currentTime=second
+   const index=clip.getChannelData()[(live.song.offset+second)%length]
+   assert.equal(songAt(live.songTime()),songs[index])
+  }
+  live._stopSong()
+  live.ctx.currentTime=0
+ }
+}
 
 let counts=[],aisles=0,waiting=0,states=0
 for(const line of ['A','B','B1'])for(const reverse of [false,true]){

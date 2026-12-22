@@ -1,6 +1,6 @@
 // Procedural railway soundscape. All distances in metres, all times in seconds.
 import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=dieci';
-import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=tris';
+import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=sette';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = (param, value, now, tau = .075) => param.setTargetAtTime(value, now, tau);
 
@@ -69,31 +69,41 @@ export class Sound {
     this._prepare();
   }
 
-  async _decode(file) {
-    const r = await fetch(new URL(file, import.meta.url), {signal: globalThis.AbortSignal?.timeout?.(15000)});
+  async _fetch(file) {
+    const r = await fetch(new URL(file, import.meta.url), {signal: globalThis.AbortSignal?.timeout?.(30000)});
     if (!r.ok) throw Error(r.status);
-    return this.ctx.decodeAudioData(await r.arrayBuffer());
+    return r.arrayBuffer();
   }
 
   // One sample-accurate loop keeps the music, mouth and captions on the
   // same clock even if the browser throttles animation frames between stops.
   async _concert() {
-    const takes = await Promise.all(songs.map(s => this._decode(s.file).catch(() => null)));
+    // Fetch compressed recordings together, then decode one at a time.
+    // A mono 24 kHz concert uses 26 MB instead of 52 MB at 48 kHz.
+    const files = songs.map(song => this._fetch(song.file).catch(() => null));
+    const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
+    let decoder = this.ctx;
+    if (Offline && this.ctx.sampleRate > 24000) {
+      try { decoder = new Offline(1, 1, 24000); } catch { /* use the playback rate */ }
+    }
+    const rate = decoder.sampleRate;
+    let clip;
     let length = 0;
     const program = [];
     for (const [i, song] of songs.entries()) {
-      if (!takes[i]) continue;
-      program.push({...song, offset: length, index: i});
+      const file = await files[i];
+      if (!file) continue;
+      const take = await decoder.decodeAudioData(file).catch(() => null);
+      if (!take) continue;
+      if (!clip) clip = this.ctx.createBuffer(1, songDuration * rate, rate);
+      const samples = take.getChannelData(0);
+      clip.getChannelData(0).set(samples.subarray(0, song.length * rate), length * rate);
+      program.push({start: song.start, length: song.length, offset: length});
       length += song.length;
     }
-    if (!length) throw Error('Concert unavailable');
-    const rate = this.ctx.sampleRate;
-    const clip = this.ctx.createBuffer(1, length * rate, rate);
-    for (const {index, offset, length} of program) {
-      const samples = takes[index].getChannelData(0);
-      clip.getChannelData(0).set(samples.subarray(0, length * rate), offset * rate);
-    }
+    if (!clip) throw Error('Concert unavailable');
     this.program = program;
+    this.loopLength = length;
     return clip;
   }
 
@@ -103,7 +113,8 @@ export class Sound {
       if (this.clips.has(name)) continue;
       this.clips.set(name, null);
       if (name === 'canto') this.loading = true;
-      const load = name === 'canto' ? this._concert() : this._decode('avviso.mp3');
+      const load = name === 'canto' ? this._concert() :
+        this._fetch('avviso.mp3').then(bytes => this.ctx.decodeAudioData(bytes));
       load
         .then(buffer => this.clips.set(name, buffer))
         .catch(() => {
@@ -147,7 +158,7 @@ export class Sound {
     const song = this.ctx.createBufferSource();
     song.buffer = clip;
     song.loop = true;
-    song.loopEnd = Math.min(songDuration, clip.duration);
+    song.loopEnd = this.loopLength || clip.duration;
     song.connect(this.musicGain);
     // If a file failed to load, the remaining songs still play back to back.
     const part = this.program?.find(s => this.playhead < s.start + s.length);
