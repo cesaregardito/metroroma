@@ -16,16 +16,10 @@ assert(score.some(x=>x.stroke<-.5)&&score.some(x=>x.stroke>.5))
 assert(score.some(x=>x.mouth>.8)&&score.some(x=>x.mouth<.1))
 assert(new Set(score.map(x=>x.chord)).size>=3)
 
-// Both orders, with a page reload after each journey.
-const store={getItem(){return this.value},setItem(_,v){this.value=v}}
-for(const pick of [.2,.8]){
- assert.equal(concertDraw(store,()=>pick)(),pick<.5)
- assert.equal(concertDraw(store,()=>assert.fail('second slot should be saved'))(),pick>=.5)
-}
-for(const storage of [null,{getItem(){throw Error()},setItem(){throw Error()}}]){
- const draw=concertDraw(storage)
- for(let i=0;i<100;i++)assert.notEqual(draw(),draw())
-}
+// Consecutive journeys can both have a concert, or both be quiet.
+assert.deepEqual([0,.699999,.7,.999999].map(p=>concertDraw(()=>p)),[true,true,false,false])
+const draws=Array.from({length:1000},(_,i)=>concertDraw(()=>(i+.5)/1000))
+assert.equal(draws.filter(Boolean).length,700)
 const route=new Route(network,shapes,'B',false),u=new Service(route,0,false,noop)
 const busker=new Atmosphere(true,0,()=>0),standard=new Atmosphere(false,0,()=>0)
 for(const schedule of [busker,standard]){

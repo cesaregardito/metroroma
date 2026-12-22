@@ -112,20 +112,10 @@ export function verseAt(t){
  return song.lyrics[song.entrances.findLastIndex(time=>time<=seconds+1e-8)]
 }
 
-// Only regular concerts use up a turn. A tour link can start on any song.
-export function concertOpener(store){
- // Save the next song by name. Older versions used positions in a different setlist.
- const key='roma-metro-opener-v5',firstSong='osterie'
- let next=firstSong
- return preview=>{
-  if(preview!=null)return (songs.find(s=>s.id===preview)||songs[0]).start
-  try{next=store?.getItem(key)??next}catch{store=null}
-  let index=songs.findIndex(s=>s.id===next)
-  if(index<0)index=songs.findIndex(s=>s.id===firstSong)
-  next=songs[(index+1)%songs.length].id
-  try{store?.setItem(key,next)}catch{store=null}
-  return songs[index].start
- }
+// Choose by track so longer songs have the same odds as shorter ones.
+export function concertOpener(preview=null,random=Math.random){
+ const song=preview?songs.find(s=>s.id===preview):null
+ return (song||songs[Math.floor(random()*songs.length)]).start
 }
 
 // Right-hand extrema. The two silent return strokes pass above the strings.

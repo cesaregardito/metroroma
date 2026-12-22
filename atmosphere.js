@@ -1,20 +1,8 @@
 // Draw only when a new trip starts, independently of the busker.
 export const guestDraw=(random=Math.random)=>random()<.01
 
-// One busker per pair of journeys, in random order. Keep the second draw
-// across reloads, or in memory if the browser blocks local storage.
-export function concertDraw(store,random=Math.random){
- const key='roma-metro-concert-v2'
- let remaining=''
- return ()=>{
-  try{remaining=store?.getItem(key)??remaining}catch{store=null}
-  if(remaining!=='0'&&remaining!=='1')remaining=random()<.5?'10':'01'
-  const picked=remaining[0]==='1'
-  remaining=remaining.slice(1)
-  try{store?.setItem(key,remaining)}catch{store=null}
-  return picked
- }
-}
+// One independent draw when each regular journey begins.
+export const concertDraw=(random=Math.random)=>random()<.7
 
 // Use audio time so pausing the game freezes the schedule, and 8× driving
 // never speeds up a word or fires eight times as many reminders.

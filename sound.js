@@ -1,6 +1,6 @@
 // Procedural railway soundscape. All distances in metres, all times in seconds.
-import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=dieci';
-import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=cammino';
+import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=casuale';
+import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=casuale';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = (param, value, now, tau = .075) => param.setTargetAtTime(value, now, tau);
 

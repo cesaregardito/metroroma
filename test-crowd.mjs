@@ -94,18 +94,14 @@ for(const name of ['rest','phone','paper','book','beer','sleep','chat','couple',
 for(let t=0;t<duration;t+=.25)assert.deepEqual(playing(t),playing(t+duration))
 assert.equal(duration,268)
 assert.deepEqual(songs.map(s=>s.id),['limone','giubileo','destra','urtima','stamattina','osterie'])
-const values=new Map([['roma-metro-opener-v4','3']])
-const store={getItem:key=>values.get(key),setItem:(key,v)=>values.set(key,v)}
-const opener=concertOpener(store)
-assert.equal(opener(),204)
-assert.equal(opener('limone'),0)
-assert.equal(opener('unknown'),0)
-assert.equal(opener('giubileo'),32)
-for(const song of songs)assert.equal(opener(song.id),song.start)
-assert.equal(concertOpener(store)(),0)
-assert.deepEqual(Array.from({length:5},()=>opener()),[32,68,100,140,204])
-assert.equal(concertOpener(null)(),204)
-assert.equal(concertOpener({getItem:()=> '6'})(),204)
+for(const [i,song] of songs.entries()){
+ assert.equal(concertOpener(song.id,()=>assert.fail('explicit preview should bypass the draw')),song.start)
+ for(const p of [.001,.5,.999])assert.equal(concertOpener(null,()=>(i+p)/songs.length),song.start)
+}
+assert.equal(concertOpener(null,()=>0),0)
+assert.equal(concertOpener(null,()=>.9999999),204)
+const rolls=[.45,.45,.12,.8]
+assert.deepEqual(Array.from({length:4},()=>concertOpener(null,()=>rolls.shift())),[68,68,0,140])
 assert.equal(verseAt(100),'T’ho accompagnata a piedi a la fermata')
 assert.equal(verseAt(139.99),'«E mo’ chi m’accompagna a casa mia?»')
 for(const song of songs){
