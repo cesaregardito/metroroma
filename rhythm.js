@@ -1,6 +1,6 @@
-// Fior de limone. One pass of the recording is sixteen bars in 4/4.
-export const duration=32
-const bpm=120
+import {giubileo,gita} from './timing.js?v=tris'
+
+// Fior de limone. Each of the three performances lasts sixteen bars in 4/4.
 const chords=["G","D7","G","G","C","G","D7","G","C","G","D","D7","Em","C","D7","G"]
 const lyrics=[
  "Fior de limone, fior de limone,",
@@ -14,7 +14,6 @@ const lyrics=[
 ]
 // The vocalist anticipates the downbeat in several lines.
 const entrances=[0,3.75,7.81,11.77,15.92,19.87,24,27.84]
-export const verseAt=t=>lyrics[entrances.findLastIndex(time=>time<=t%duration)]
 // Syllable onset and length in beats, followed by vowel opening.
 const voice=[
  [0.408,0.893,0.75],[1.406,0.541,0.632],[2.01,0.381,0.409],[2.436,0.68,0.7],[3.196,0.252,0.632],[3.934,0.942,0.75],[4.986,0.55,0.632],[5.6,0.428,0.409],[6.078,0.763,0.7],[6.93,0.46,0.632],
@@ -27,6 +26,59 @@ const voice=[
  [51.14,0.193,0.409],[51.482,0.669,0.632],[52.23,0.703,0.44],[53.016,0.267,0.651],[53.314,0.388,0.419],[53.748,0.754,0.93],[54.59,0.976,0.84],[55.856,0.743,0.92],[56.686,0.229,0.92],[56.942,0.111,0.93],
  [57.066,0.385,0.632],[57.496,0.437,0.44],[57.984,0.326,0.93],[58.48,0.394,0.651],[58.92,0.494,0.87],[59.472,0.313,0.55],[59.822,0.274,0.55],[60.128,0.197,0.566],[60.348,0.333,0.809],[60.72,1.674,0.592],
 ]
+export const songs=[
+ {id:'limone',title:'Fior de limone',file:'canto.mp3?v=dieci',length:32,
+  lyrics,entrances,voice,chords},
+ {id:'giubileo',title:'Er Giubileo',file:'giubileo.mp3?v=tris',length:36,...giubileo,
+  chords:['G','D7','Em','Bm','C','G','Am','D7','G','D7','Em','Bm','C','G','D7','G'],
+  lyrics:[
+   'A San Pietro la domenica mattina,',
+   'er Papa benedice li fedeli,',
+   '«Chi viene da lontano arzi la mano,',
+   'che ve saluto prima de pregà!»',
+   '«Io da Pechino!» «Io dall’Argentina!»',
+   '«Io dall’Australia!» «Io da Tor Bella Monaca!»',
+   '«E tu che c’entri, fijo mio?»',
+   '«Santità, so’ partito prima io!»'
+  ]},
+ {id:'gita',title:'’Na gita co’ la metro',file:'gita.mp3?v=tris',length:32,...gita,
+  chords:['C','G7','G7','C','F','C','D7','G7','C','E7','Am','G7','F','C','G7','C'],
+  lyrics:[
+   'Te porto a vede Roma, amore mio,',
+   'co’ un biglietto te faccio da guida io,',
+   'te porto a Spagna, a piazza Barberini,',
+   'te faccio vede Roma a’ du’ quattrini!',
+   'Guarda San Pietro, guarda er Cupolone,',
+   'guarda che bello Castel Sant’Angelo!',
+   '«Amo’ vedo solo ’na galleria!»',
+   '«E ce credo stamo sott’a via!»'
+  ]}
+]
+export const duration=songs.reduce((start,song)=>{
+ song.start=start
+ return start+song.length
+},0)
+export const songAt=t=>songs.findLast(song=>song.start<=t%duration)
+export function verseAt(t){
+ const song=songAt(t),seconds=t%duration-song.start
+ return song.lyrics[song.entrances.findLastIndex(time=>time<=seconds)]
+}
+
+// Only regular concerts use up a turn. A tour link can start on any song.
+export function concertOpener(store){
+ const key='roma-metro-opener'
+ let next=1
+ return preview=>{
+  if(preview!=null)return (songs.find(s=>s.id===preview)||songs[0]).start
+  try{next=Number(store?.getItem(key)??next)}catch{store=null}
+  if(!songs[next])next=1
+  const first=songs[next].start
+  next=(next+1)%songs.length
+  try{store?.setItem(key,String(next))}catch{store=null}
+  return first
+ }
+}
+
 // Right-hand extrema. The two silent return strokes pass above the strings.
 const strum=[[-.2,.95],[.18,-1],[.39,-.88],[.77,.91],[1.15,-.88],[1.32,-.93],
  [1.71,.89],[1.86,.8],[2.22,-.8],[2.36,-.87],[2.68,.78],[2.8,.85],[3.16,-.95],
@@ -45,12 +97,15 @@ function pick(points,x){
  return v
 }
 export function playing(t){
- t%=duration
- const phase=t*bpm/60
+ const song=songAt(t)
+ t=t%duration-song.start
+ const phase=t*64/song.length
  const bar=Math.floor((phase+.2)/4)
- const stroke=pick(strum,phase-4*bar)*(.969+.03*Math.cos(phase*Math.PI/2))
+ // Er Giubileo opens with an arpeggio and returns to it for the punchline.
+ const full=song.id==='giubileo'?ease((phase-31.7)/.5)*ease((56.2-phase)/.5):1
+ const stroke=pick(strum,phase-4*bar)*(.969+.03*Math.cos(phase*Math.PI/2))*(.35+.65*full)
  let mouth=0
- for(const [start,length,opening] of voice){
+ for(const [start,length,opening] of song.voice){
   const x=phase-start
   if(x<-.08)break
   if(x>=length)continue
@@ -58,5 +113,5 @@ export function playing(t){
   mouth=Math.max(mouth,opening*movement)
  }
  mouth*=.945+.035*Math.sin(t*33)+.02*Math.cos(t*9)
- return {mouth,stroke,chord:chords[bar%chords.length],phase}
+ return {mouth,stroke,chord:song.chords[bar%song.chords.length],phase}
 }

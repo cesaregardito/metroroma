@@ -1,6 +1,6 @@
 // Procedural railway soundscape. All distances in metres, all times in seconds.
 import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=dieci';
-import {duration as songDuration, verseAt} from './rhythm.js?v=dieci';
+import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=tris';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = (param, value, now, tau = .075) => param.setTargetAtTime(value, now, tau);
 
@@ -55,13 +55,46 @@ export class Sound {
     }
   }
 
-  journey(concert) {
+  journey(concert, start = 0) {
     this._cancelSpeech();
     this._stopSong();
-    this.playhead = 0;
+    this.playhead = concert ? start : 0;
+    // Retry an unavailable recording on a later trip, never mid-performance.
+    if (concert && this.program && this.program.length !== songs.length) {
+      this.clips.delete('canto');
+      this.program = null;
+    }
     this.lastLineTime = -Infinity;
     this.atmosphere = new Atmosphere(concert, this.ctx?.currentTime || 0);
     this._prepare();
+  }
+
+  async _decode(file) {
+    const r = await fetch(new URL(file, import.meta.url), {signal: globalThis.AbortSignal?.timeout?.(15000)});
+    if (!r.ok) throw Error(r.status);
+    return this.ctx.decodeAudioData(await r.arrayBuffer());
+  }
+
+  // One sample-accurate loop keeps the music, mouth and captions on the
+  // same clock even if the browser throttles animation frames between stops.
+  async _concert() {
+    const takes = await Promise.all(songs.map(s => this._decode(s.file).catch(() => null)));
+    let length = 0;
+    const program = [];
+    for (const [i, song] of songs.entries()) {
+      if (!takes[i]) continue;
+      program.push({...song, offset: length, index: i});
+      length += song.length;
+    }
+    if (!length) throw Error('Concert unavailable');
+    const rate = this.ctx.sampleRate;
+    const clip = this.ctx.createBuffer(1, length * rate, rate);
+    for (const {index, offset, length} of program) {
+      const samples = takes[index].getChannelData(0);
+      clip.getChannelData(0).set(samples.subarray(0, length * rate), offset * rate);
+    }
+    this.program = program;
+    return clip;
   }
 
   _prepare() {
@@ -69,15 +102,15 @@ export class Sound {
     for (const name of this.atmosphere.concert ? ['avviso', 'canto'] : ['avviso']) {
       if (this.clips.has(name)) continue;
       this.clips.set(name, null);
-      const file = name === 'canto' ? './canto.mp3?v=dieci' : './avviso.mp3';
-      fetch(new URL(file, import.meta.url))
-        .then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); })
-        .then(data => this.ctx.decodeAudioData(data))
+      if (name === 'canto') this.loading = true;
+      const load = name === 'canto' ? this._concert() : this._decode('avviso.mp3');
+      load
         .then(buffer => this.clips.set(name, buffer))
         .catch(() => {
           this.clips.delete(name);
           if (name === 'canto') this.retryAt = this.ctx.currentTime + 10;
-        });
+        })
+        .finally(() => { if (name === 'canto') this.loading = false; });
     }
   }
 
@@ -90,12 +123,16 @@ export class Sound {
   }
 
   // Follow the audio clock across stops, camera changes and simulation speeds.
-  // While muted or still downloading, animate at normal speed and seek on join.
+  // While muted, animate at normal speed and seek on join. With sound on,
+  // wait for the first download so a slow connection never cuts off verse one.
   songTime(dt = 0) {
+    if (this.loading && this.enabled) return -1;
     if (!this.paused) {
-      this.playhead = this.song
-        ? (this.ctx.currentTime - this.songStart) % this.song.loopEnd
-        : (this.playhead + dt) % songDuration;
+      if (this.song) {
+        const time = (this.ctx.currentTime - this.songStart) % this.song.loopEnd;
+        const part = this.program?.findLast(s => s.offset <= time);
+        this.playhead = time + (part ? part.start - part.offset : 0);
+      } else this.playhead = (this.playhead + dt) % songDuration;
     }
     return this.playhead;
   }
@@ -112,7 +149,9 @@ export class Sound {
     song.loop = true;
     song.loopEnd = Math.min(songDuration, clip.duration);
     song.connect(this.musicGain);
-    const offset = this.playhead % song.loopEnd;
+    // If a file failed to load, the remaining songs still play back to back.
+    const part = this.program?.find(s => this.playhead < s.start + s.length);
+    const offset = part ? part.offset + Math.max(0, this.playhead - part.start) : this.program ? 0 : this.playhead;
     song.start(t, offset);
     this.songStart = t - offset;
     this.song = song;
@@ -142,7 +181,10 @@ export class Sound {
     if (this.song) {
       const level = musicLevel(u);
       smooth(this.musicGain.gain, level * (quiet ? 1 : .16), t, quiet ? .14 : .035);
-      if (!caption && level > .09) return level > .8 ? '♫ ' + verseAt(this.songTime()) : '♫ Fior de limone';
+      if (!caption && level > .09) {
+        const time = this.songTime();
+        return '♫ ' + (level > .8 ? verseAt(time) : songAt(time).title);
+      }
     }
     return caption;
   }

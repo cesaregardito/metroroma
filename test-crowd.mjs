@@ -6,7 +6,7 @@ import {riders} from './passengers.js'
 import {activityFor,gesture,passLift,searchSeconds} from './azioni.js'
 import {guestDraw} from './atmosphere.js'
 import {shirts,shirtNumber} from './maglie.js'
-import {duration,playing,verseAt} from './rhythm.js'
+import {songs,songAt,duration,playing,verseAt,concertOpener} from './rhythm.js'
 
 const load=name=>JSON.parse(fs.readFileSync(name+'.json'))
 const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes')
@@ -92,5 +92,23 @@ for(const name of ['rest','phone','paper','book','beer','sleep','chat','couple',
  assert(new Set(samples).size>=12,name)
 }
 for(let t=0;t<duration;t+=.25)assert.deepEqual(playing(t),playing(t+duration))
-assert.equal(new Set(Array.from({length:8},(_,i)=>verseAt(i*4))).size,8)
+assert.equal(duration,100)
+const store={getItem(){return this.value},setItem(_,v){this.value=v}}
+const opener=concertOpener(store)
+assert.equal(opener(),32)
+assert.equal(opener('limone'),0)
+assert.equal(opener('gita'),68)
+assert.equal(opener('giubileo'),32)
+assert.equal(concertOpener(store)(),68)
+assert.equal(opener(),0)
+for(const song of songs){
+ assert.equal(songAt(song.start).id,song.id)
+ assert.equal(songAt(song.start+song.length-.001).id,song.id)
+ assert.equal(playing(song.start).chord,song.chords[0])
+ assert.equal(song.entrances.length,8)
+ assert.equal(song.entrances[0],0)
+ assert.equal(new Set(song.lyrics).size,8)
+ for(const [i,t] of song.entrances.entries())assert.equal(verseAt(song.start+t+.001),song.lyrics[i])
+ assert(song.voice.length>0&&song.voice.every(([t,d,v])=>t>=0&&t<64&&d>0&&v>=0&&v<=1))
+}
 assert.equal(verseAt(0),verseAt(duration))

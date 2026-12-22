@@ -1,7 +1,7 @@
 // A fictional street guitarist. Coordinates are metres above the carriage floor.
 import {Mesh,mix,clamp} from './engine.js'
 import {guitar} from './guitar.js'
-import {playing} from './rhythm.js?v=dieci'
+import {playing} from './rhythm.js?v=tris'
 
 const skin='#bd7d56',light='#ce9068',dark='#8f5239',hair='#382422',ink='#24252b'
 const shirt='#27665e',trim='#174741',tee='#eee4cc',jeans='#344057',rust='#c34925'
@@ -74,7 +74,10 @@ function face(m,openness,t){
  tube(m,[-.097,.081,.099],[-.051,.071,.151],.004,ink)
  bead(m,[-.049,.071,.15],.014,ink,.013,.017)
 }
-const frets={G:[.38,[1,2,3,3]],D:[.372,[2,3,2,0]],Em:[.395,[2,2,0,0]],C:[.383,[1,2,3,0]],D7:[.39,[1,2,2,0]]}
+const frets={
+ G:[.38,[1,2,3,3]],D:[.372,[2,3,2,0]],Em:[.395,[2,2,0,0]],C:[.383,[1,2,3,0]],D7:[.39,[1,2,2,0]],
+ Bm:[.347,[2,3,4,4]],Am:[.394,[1,2,2,0]],G7:[.375,[1,2,3,0]],F:[.373,[1,2,3,3]],E7:[.392,[1,2,0,0]]
+}
 
 function performer(seconds,idle){
  const active=seconds>=0
