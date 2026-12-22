@@ -1,0 +1,1434 @@
+{
+ "A": [
+  {
+   "name": "Battistini",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#d5ceae",
+   "floor": "#797976",
+   "column": "#454848",
+   "ceiling": "#2d2e31",
+   "band": "#9e3231",
+   "detail": "Rows of burgundy, cream and pale green ceramic tiles face a line of dark rectangular piers between the tracks.",
+   "features": [
+    "striped-tiles",
+    "green-tiles",
+    "grey-plinth",
+    "dark-piers",
+    "strip-lights",
+    "granite",
+    "terminus"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Roma_metro_A_Battistini_banchina.jpg",
+    "https://en.wikipedia.org/wiki/Line_A_%28Rome_Metro%29",
+    "https://mindtrip.ai/attraction/rome-lazio/battistini-metro-station/at-TXPsMqdh"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Cornelia",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#ddd0b6",
+   "floor": "#5a5651",
+   "column": "#cd612c",
+   "ceiling": "#2e2c2d",
+   "band": "#9e2330",
+   "detail": "Narrow red and cream tiles wrap around the cross-passages above a grey plinth and a white guidance strip.",
+   "features": [
+    "striped-tiles",
+    "arches",
+    "grey-plinth",
+    "dark-vault",
+    "strip-lights",
+    "pipes",
+    "white-stripe",
+    "escalators"
+   ],
+   "refs": [
+    "https://mindtrip.ai/attraction/rome-lazio/cornelia-metro-station/at-2M78mE5H",
+    "https://commons.wikimedia.org/wiki/File:Cornelia_Metro_Station_internal_escalator.jpg",
+    "https://d3fphkxyf5o5bm.cloudfront.net/image-resize/format%3Dwebp%2Cw%3D1200/QwRY54Li1HMwD7oNfp1CBVJH0kxXBhuUvCjXv7vqvZ"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Baldo degli Ubaldi",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#d1c5ae",
+   "floor": "#8d8a85",
+   "column": "#9f4533",
+   "ceiling": "#332e2b",
+   "band": "#b7442d",
+   "detail": "A thin white name strip crosses the russet tunnel lining opposite red and cream tile bands.",
+   "features": [
+    "striped-tiles",
+    "red-tunnel",
+    "red-soffit",
+    "dark-vault",
+    "white-stripe",
+    "granite"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Baldo_degli_Ubaldi.JPEG",
+    "https://maps.apple.com/place?place-id=I6B89B8E544387F98",
+    "https://commons.wikimedia.org/wiki/Category%3AMetropolitana_di_Roma_linea_A_-_Baldo_degli_Ubaldi?uselang=it"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Valle Aurelia",
+   "layout": "stacked",
+   "roof": "flat",
+   "wall": "#dbcba8",
+   "floor": "#878688",
+   "column": "#db642e",
+   "ceiling": "#2d2b2c",
+   "band": "#cd4425",
+   "detail": "Orange round columns stand against alternating rows of scarlet and cream tiles above a grey plinth.",
+   "features": [
+    "round-columns",
+    "striped-tiles",
+    "grey-plinth",
+    "red-soffit",
+    "granite"
+   ],
+   "refs": [
+    "https://www.urbanrail.net/eu/it/rom/roma.htm",
+    "https://www.urbanrail.net/eu/it/rom/fotos/A06-ValleAurelia-01.jpg",
+    "https://structurae.net/en/structures/valle-aurelia-metro-station"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Cipro",
+   "layout": "stacked",
+   "roof": "flat",
+   "wall": "#d0c3aa",
+   "floor": "#727c80",
+   "column": "#82a78d",
+   "ceiling": "#41504a",
+   "band": "#80a88b",
+   "detail": "Mint-green columns and matching track walls face red and cream tiles under continuous white light boxes.",
+   "features": [
+    "round-columns",
+    "striped-tiles",
+    "grey-plinth",
+    "green-tunnel",
+    "white-stripe",
+    "light-boxes",
+    "stone-benches"
+   ],
+   "refs": [
+    "https://www.atac.roma.it/media/news-e-iniziative/2025/04/03/metro-a-i-lavori-di-restyling-svolti-alla-stazione-cipro",
+    "https://www.atac.roma.it/images/default-source/news-e-iniziative/img_0115.jpg?sfvrsn=ace1e27d_0",
+    "https://www.atac.roma.it/images/default-source/news-e-iniziative/cipro-035.jpg?sfvrsn=66de105_0"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Ottaviano",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#e1e0de",
+   "floor": "#908f8f",
+   "column": "#c5c6c6",
+   "ceiling": "#414245",
+   "band": "#8e3438",
+   "detail": "Broad pale stone piers and a grey stripe across white wall panels frame dark red lettering on white signs.",
+   "features": [
+    "stone",
+    "square-columns",
+    "white-signs",
+    "spotlights",
+    "grey-stripe",
+    "large-tiles"
+   ],
+   "refs": [
+    "https://www.comune.roma.it/web/it/notizia/metro-a-ottaviano-stazione-rinnovata.page",
+    "https://www.odisseaquotidiana.com/2025/01/inaugurazione-restyling-ottaviano.html",
+    "https://roma.repubblica.it/cronaca/2025/01/16/news/metro_a_ottaviano_riapre_la_stazione-423942052/"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Lepanto",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#cfc2a8",
+   "floor": "#555654",
+   "column": "#c5b99e",
+   "ceiling": "#414142",
+   "band": "#e75525",
+   "detail": "A glossy orange fascia runs along the travertine walls opposite a row of pale square piers between the tracks.",
+   "features": [
+    "travertine",
+    "square-columns",
+    "red-soffit",
+    "dark-rubber",
+    "posters",
+    "pipes"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File%3ACAF_MA_300_train_operating_on_Line_A_arriving_at_Lepanto_Metro_Station_in_Prati%2C_Rome%2C_Italy_-_53577595756.jpg",
+    "https://commons.wikimedia.org/wiki/File%3ARome_Metro_-_Line_A_-_Lepanto_-_Platform_02.jpg",
+    "https://commons.wikimedia.org/wiki/File%3ALepanto_%28after_renaming_in_Lepanto_-_Vaticano%29_-_Rome_Metro_Line_A.jpg"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Flaminio",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#c9bca6",
+   "floor": "#848280",
+   "column": "#b9ad96",
+   "ceiling": "#3d3b3a",
+   "band": "#dc4924",
+   "detail": "An orange sign band curves around the passages beside framed posters and a dark ribbed tunnel wall.",
+   "features": [
+    "travertine",
+    "arches",
+    "corrugated",
+    "red-soffit",
+    "posters",
+    "pipes",
+    "dark-vault"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File%3ARome_Metro_-_Line_A_-_Flaminio_-_Platform_01.jpg",
+    "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_A_-_Flaminio_-_Platform_02.jpg",
+    "https://4travel.jp/os_shisetsu/10589028"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Spagna",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#c6b596",
+   "floor": "#535258",
+   "column": "#b8ad98",
+   "ceiling": "#626468",
+   "band": "#439995",
+   "detail": "A turquoise fascia and mirrored soffit curve above gold poster frames opposite a black tiled tunnel wall.",
+   "features": [
+    "turquoise",
+    "black-tunnel",
+    "white-stripe",
+    "herringbone",
+    "gold-frames",
+    "metal",
+    "posters",
+    "pipes",
+    "arches",
+    "resin"
+   ],
+   "refs": [
+    "https://www.atac.roma.it/media/news-e-iniziative/2024/12/18/atac-inaugurato-il-restyling-della-stazione-metro-spagna",
+    "https://www.atac.roma.it/media/news-e-iniziative/2024/10/04/atac-metro-a-riaperta-stazione-spagna",
+    "https://www.atac.roma.it/images/default-source/news-e-iniziative/piano-banchine_dopo2.jpg"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Barberini",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#d4c6ab",
+   "floor": "#646568",
+   "column": "#c6b69b",
+   "ceiling": "#515252",
+   "band": "#de4826",
+   "detail": "Twin red pipes follow the ribbed tunnel above a glossy orange frieze with the Fontana di Trevi subtitle.",
+   "features": [
+    "travertine",
+    "arches",
+    "corrugated",
+    "red-soffit",
+    "dark-rubber",
+    "posters",
+    "pipes"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File%3ARome_Metro_-_Line_A_-_Barberini_-_Platform_01.jpg",
+    "https://commons.wikimedia.org/wiki/File%3ABarberini_Rome_Metro.jpg",
+    "https://www.ilfaroonline.it/2023/07/08/da-battistini-ad-anagnina-ecco-come-cambieranno-le-stazioni-della-metro-a-per-ilgiubileo/525862/"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Repubblica",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#c6b79f",
+   "floor": "#484949",
+   "column": "#c2b298",
+   "ceiling": "#393837",
+   "band": "#db4b26",
+   "detail": "A narrow red stripe follows the dark tunnel wall across from an orange fascia and a charcoal platform with a yellow edge.",
+   "features": [
+    "travertine",
+    "arches",
+    "corrugated",
+    "red-soffit",
+    "dark-rubber",
+    "posters",
+    "pipes",
+    "dark-vault"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Repubblica_(banchina).jpeg",
+    "https://commons.wikimedia.org/wiki/File:Metro_A_Repubblica_1000043.JPG",
+    "https://roma.repubblica.it/cronaca/2023/11/24/news/metro_a_allarme_antincendio_termini_repubblica-421142280/"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Termini",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#d7d6d2",
+   "floor": "#737575",
+   "column": "#b5b3ad",
+   "ceiling": "#797b7b",
+   "band": "#888d91",
+   "detail": "A silver ribbed tunnel lining faces pale tiles, dark horizontal stripes and arched walkway openings.",
+   "features": [
+    "arches",
+    "corrugated",
+    "metal",
+    "dark-stripe",
+    "strip-lights",
+    "grey-tiles",
+    "interchange"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Banchina_linea_A_Stazione_Termini.jpg",
+    "https://commons.wikimedia.org/wiki/File:Termini_(line_A_platform).jpg",
+    "https://www.romametropolitane.it/termini/documenti/brochureterminiaprile2013.pdf#page=19"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Vittorio Emanuele",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#d2c2a8",
+   "floor": "#515256",
+   "column": "#c6b397",
+   "ceiling": "#4b4c50",
+   "band": "#da3c24",
+   "detail": "A glossy red frieze curls round the cross-passages above travertine, facing a fluted grey tunnel lining.",
+   "features": [
+    "travertine",
+    "arches",
+    "corrugated",
+    "red-soffit",
+    "dark-rubber",
+    "posters",
+    "pipes"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File%3AStation_M%C3%A9tro_Ligne_A_Vittorio_Emanuele_-_Rome_%28IT62%29_-_2021-08-29_-_2.jpg",
+    "https://www.rainews.it/tgr/lazio/articoli/2023/07/metro-a-linea-interrotta-tra-arco-di-travertino-e-termini-3ada96bb-85ef-4e1a-9e8f-180386705fa0.html",
+    "https://en.wikipedia.org/wiki/Vittorio_Emanuele_%28Rome_Metro%29",
+    "https://www.urbanrail.net/eu/it/rom/roma.htm"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Manzoni",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#f3f0e5",
+   "floor": "#686b69",
+   "column": "#363837",
+   "ceiling": "#e9e6d9",
+   "band": "#8c3132",
+   "detail": "Smooth ivory walls wrap around black archways, with fine burgundy lettering and a pale tactile strip.",
+   "features": [
+    "ivory",
+    "arches",
+    "thin-band",
+    "small-signs",
+    "dark-arches",
+    "grey-tactile",
+    "segmented"
+   ],
+   "refs": [
+    "https://en.wikipedia.org/wiki/Manzoni_%E2%80%93_Museo_della_Liberazione_%28Rome_Metro%29",
+    "https://www.metroitalia.info/roma/trasporti/stop.php?id=UW5f9H9GU6",
+    "https://www.youtube.com/watch?v=VT6Bg9-LzbI"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "San Giovanni",
+   "layout": "split",
+   "roof": "flat",
+   "wall": "#cbbb9d",
+   "floor": "#565455",
+   "column": "#b3a588",
+   "ceiling": "#373637",
+   "band": "#e24c25",
+   "detail": "The orange fascia reads S. GIOVANNI above large posters, below a dark deck crossed by red pipes.",
+   "features": [
+    "travertine",
+    "posters",
+    "pipes",
+    "dark-rubber",
+    "red-soffit",
+    "transfer-c"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File%3AStation_M%C3%A9tro_Ligne_A_San_Giovanni_-_Rome_%28IT62%29_-_2021-08-29_-_6.jpg",
+    "https://en.wikipedia.org/wiki/San_Giovanni_%28Rome_Metro%29",
+    "https://www.youtube.com/watch?v=dBFcl-_UCqs"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Re di Roma",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#d9c8ac",
+   "floor": "#cbc3b2",
+   "column": "#c2b39f",
+   "ceiling": "#736961",
+   "band": "#c4462f",
+   "detail": "A narrow red stripe crosses ivory arches above the pale tiles, opposite red nameplates on curved silver panels.",
+   "features": [
+    "travertine",
+    "arches",
+    "thin-band",
+    "plaques",
+    "segmented",
+    "red-duct",
+    "cream-tiles"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:S_300_%28dietro_-_in_transito%29.jpg",
+    "https://www.youtube.com/watch?v=5RdzOQ9zP1g",
+    "https://www.metroitalia.info/roma/trasporti/stop.php?id=9hPBSL6yAq"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Ponte Lungo",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#cfbb9c",
+   "floor": "#cdc2ae",
+   "column": "#c4b398",
+   "ceiling": "#6e655c",
+   "band": "#bc4a2d",
+   "detail": "Arched exits and suspended orange wayfinding signs break up the travertine wall behind long metal benches.",
+   "features": [
+    "travertine",
+    "arches",
+    "thin-band",
+    "benches",
+    "cream-tiles",
+    "red-duct",
+    "posters"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Ponte_Lungo-Metropolitana_di_Roma.jpg",
+    "https://www.youtube.com/watch?v=IPrNVbZwTD0",
+    "https://www.metroitalia.info/roma/trasporti/stop.php?id=rwILH5dyTj"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Furio Camillo",
+   "layout": "split",
+   "roof": "barrel",
+   "wall": "#d8cab4",
+   "floor": "#cec7bc",
+   "column": "#b7a68d",
+   "ceiling": "#656162",
+   "band": "#b3462c",
+   "detail": "Small red plaques punctuate curved grey panels opposite a bright tiled platform with a pale glazed soffit.",
+   "features": [
+    "travertine",
+    "arches",
+    "plaques",
+    "segmented",
+    "cream-tiles",
+    "posters",
+    "red-duct"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Metropolitana_di_Roma_linea_A_-_Furio_Camillo.JPG",
+    "https://www.youtube.com/watch?v=laPf7aQkLgk"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Colli Albani",
+   "layout": "island",
+   "roof": "flat",
+   "wall": "#c8b79d",
+   "floor": "#494644",
+   "column": "#b5a389",
+   "ceiling": "#413b38",
+   "band": "#b64a27",
+   "detail": "The tracks spread around a broad central platform with stairs between heavy rectangular travertine piers.",
+   "features": [
+    "travertine",
+    "stairs",
+    "square-columns",
+    "wide",
+    "dark-rubber",
+    "pipes"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=JDenE5C5m7E",
+    "https://www.tramroma.eu/metro/storia/metsto_03a.htm",
+    "https://engineeringrome.org/the-construction-of-metro-stations--shafts-through-ancient-rome/"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "name": "Arco di Travertino",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#c6b59e",
+   "floor": "#53504d",
+   "column": "#32312f",
+   "ceiling": "#79746d",
+   "band": "#ae502e",
+   "detail": "White capitals run along a russet fascia above black seats, with a red pipe next to the long ceiling light.",
+   "features": [
+    "travertine",
+    "dark-rubber",
+    "benches",
+    "pipes",
+    "posters",
+    "center-columns"
+   ],
+   "refs": [
+    "https://www.ostiatv.it/roma-la-metro-a-si-rinnova-chiusure-e-limitazioni-dall-11-al-24-agosto.html",
+    "https://commons.wikimedia.org/wiki/File:Metro_A_-_Arco_di_Travertino.jpg"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Porta Furba Quadraro",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#c9b396",
+   "floor": "#47433f",
+   "column": "#282727",
+   "ceiling": "#706960",
+   "band": "#c05a35",
+   "detail": "Black central piers frame the opposite platform, where a long orange sign reads PORTA FURBA QUADRARO.",
+   "features": [
+    "travertine",
+    "dark-rubber",
+    "center-columns",
+    "benches",
+    "pipes",
+    "posters"
+   ],
+   "refs": [
+    "https://abitarearoma.it/metro-a-da-domenica-4-agosto-stop-termini-anagnina/",
+    "https://commons.wikimedia.org/wiki/File:PortaFurba-Quadraro_inside.jpg",
+    "https://www.edilizianews.it/arte-urbana-a-roma-il-murales-vuoti-di-memoria-di-ugo-spagnuolo/"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Numidio Quadrato",
+   "layout": "side",
+   "roof": "coffer",
+   "wall": "#e7dece",
+   "floor": "#5b5652",
+   "column": "#566590",
+   "ceiling": "#e5dfd1",
+   "band": "#ba4539",
+   "detail": "The platform opens directly onto a bright hall with square piers in multicoloured mosaics and a patterned stone floor.",
+   "features": [
+    "mosaic",
+    "wide",
+    "open-hall",
+    "square-columns",
+    "white-beams",
+    "red-duct"
+   ],
+   "refs": [
+    "https://en.wikipedia.org/wiki/Numidio_Quadrato_%28Rome_Metro%29",
+    "https://www.youtube.com/watch?v=qkTLYr2OY7E",
+    "https://www.nashtransport.ru/gallery/image/64260-15-numidio_quadrato_halljpg/"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Lucio Sestio",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#c7b8a0",
+   "floor": "#585650",
+   "column": "#363432",
+   "ceiling": "#383736",
+   "band": "#b34a30",
+   "detail": "A dark grid of beams spans the tracks above square black piers and a continuous line of fluorescent lights.",
+   "features": [
+    "travertine",
+    "dark-rubber",
+    "center-columns",
+    "beams",
+    "pipes",
+    "benches"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=Jg-esS9vHW4",
+    "https://commons.wikimedia.org/wiki/File:Lucio_Sestio_%28Rome_Metro%29_-_Interior.jpg"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "name": "Giulio Agricola",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#cbb79c",
+   "floor": "#605c55",
+   "column": "#302d2d",
+   "ceiling": "#333233",
+   "band": "#b64628",
+   "detail": "A stairway rises through the travertine wall beneath a red-orange name band and suspended black exit signs.",
+   "features": [
+    "travertine",
+    "stairs",
+    "center-columns",
+    "dark-rubber",
+    "posters",
+    "sos",
+    "pipes"
+   ],
+   "refs": [
+    "https://www.agrweb.it/cronaca/roma-controlli-in-periferia-quattro-persone-denunciate_41078",
+    "https://www.metroitalia.info/roma/trasporti/stop.php?id=sDjfGXmqXC",
+    "https://www.youtube.com/watch?v=Df6-L7B0S48"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Subaugusta",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#d3c3a9",
+   "floor": "#d1c9bf",
+   "column": "#302e2e",
+   "ceiling": "#343336",
+   "band": "#c45832",
+   "detail": "Pale rectangular floor tiles and grey guide strips contrast with the black piers between the tracks.",
+   "features": [
+    "travertine",
+    "center-columns",
+    "cream-tiles",
+    "benches",
+    "beams",
+    "grey-tactile"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_A_-_Subaugusta_-_Platform_01.jpg",
+    "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_A_-_Subaugusta_-_Platform_02.jpg",
+    "https://commons.wikimedia.org/wiki/File:Subaugusta_2026-06-24.jpg"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Cinecittà",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#c9b9a2",
+   "floor": "#d6cdc1",
+   "column": "#2a2a2a",
+   "ceiling": "#403a38",
+   "band": "#c54026",
+   "detail": "A slim name strip runs beneath a second red fascia, with pale paving and a long parallel tactile strip.",
+   "features": [
+    "travertine",
+    "center-columns",
+    "double-band",
+    "posters",
+    "stairs",
+    "grey-tactile",
+    "cream-tiles"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File%3ACinecitta_Metro_A_Station_in_2021.02.jpg",
+    "https://www.metroitalia.info/roma/trasporti/stop.php?id=nYx0rZL74f",
+    "https://www.youtube.com/watch?v=UJO1sO1PMrU"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Anagnina",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#d1c4ad",
+   "floor": "#79756f",
+   "column": "#383432",
+   "ceiling": "#9b968b",
+   "band": "#cd4828",
+   "detail": "Parallel rows of lamps and red service pipes run down the low ceiling above the terminal platforms.",
+   "features": [
+    "travertine",
+    "pipes",
+    "center-columns",
+    "terminal",
+    "posters"
+   ],
+   "refs": [
+    "https://en.wikipedia.org/wiki/Anagnina_%28Rome_Metro%29",
+    "https://www.fanpage.it/roma/quando-riapre-la-metro-a-a-roma-dopo-i-lavori-il-calendario-aggiornato-e-gli-orari-della-linea/",
+    "https://it.linkedin.com/posts/giuseppe-capobianco-96659762_renovalo-workinprogress-riqualificazione-activity-7404211820216889347-yl8D"
+   ],
+   "confidence": "medium"
+  }
+ ],
+ "B": [
+  {
+   "name": "Rebibbia",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#606167",
+   "floor": "#98938e",
+   "column": "#737981",
+   "ceiling": "#323036",
+   "band": "#102f61",
+   "detail": "Runs of dark silver panels contain metal seats and bright posters under the navy sign band and linear lights.",
+   "features": [
+    "ribbed",
+    "stripes",
+    "yellow",
+    "display",
+    "bench",
+    "posters",
+    "fluorescent"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=2110s",
+    "https://www.radiocolonna.it/economia/il-campidoglio-affida-a-roma-metropolitane-il-progetto-per-il-prolungamento-delle-linee-metro-a-e-b/",
+    "https://commons.wikimedia.org/wiki/File:Roma_Metropolitana_B_-_Stazione_Rebibbia_01.JPG",
+    "https://commons.wikimedia.org/wiki/File:Roma_Metropolitana_B_-_Stazione_Rebibbia_02.JPG",
+    "https://it.wikipedia.org/wiki/Rebibbia_(metropolitana_di_Roma)"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "name": "Ponte Mammolo",
+   "layout": "side",
+   "roof": "shed",
+   "wall": "#615e52",
+   "floor": "#565c60",
+   "column": "#1d4271",
+   "ceiling": "#98948d",
+   "band": "#1e3558",
+   "detail": "Daylight enters between the roof beams and through tall window bays alternating with yellow and charcoal striped panels.",
+   "features": [
+    "daylight",
+    "skylights",
+    "crossbeams",
+    "viaduct",
+    "railings",
+    "stripes",
+    "yellow",
+    "windows",
+    "bench"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1990s",
+    "https://commons.wikimedia.org/wiki/File:Metropolitana_di_Roma_linea_B_-_Ponte_Mammolo_01.JPG",
+    "https://commons.wikimedia.org/wiki/File:Metropolitana_di_Roma_linea_B_-_Ponte_Mammolo_02.JPG",
+    "https://structurae.net/en/media/290575-ponte-mammolo-metro-station",
+    "https://commons.wikimedia.org/wiki/File:Metropolitana_di_Roma_linea_B_-_Ponte_Mammolo.jpg",
+    "https://it.wikipedia.org/wiki/Ponte_Mammolo_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Santa Maria del Soccorso",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#565a61",
+   "floor": "#737377",
+   "column": "#3d434a",
+   "ceiling": "#302f32",
+   "band": "#1c355a",
+   "detail": "Dark steel doors and red emergency cabinets interrupt the poster bays beneath a navy strip and parallel fluorescent lights.",
+   "features": [
+    "cutting",
+    "concrete",
+    "posters",
+    "fluorescent",
+    "red-cabinets",
+    "steel-doors"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1900s",
+    "https://commons.wikimedia.org/wiki/File:Metropolitana_di_Roma_linea_B_-_Santa_Maria_del_Soccorso.jpg",
+    "https://commons.wikimedia.org/wiki/File:Entrance_of_underground_-_panoramio.jpg",
+    "https://www.lasciailsegno.it/index.php?it%2F30%2Fitinerari%2F3%2F28",
+    "https://it.wikipedia.org/wiki/Santa_Maria_del_Soccorso_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Pietralata",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#a4a4a7",
+   "floor": "#59575b",
+   "column": "#a04c36",
+   "ceiling": "#323338",
+   "band": "#172e53",
+   "detail": "Broad yellow and charcoal bands wrap ribbed wall panels between pale poster frames and blue recesses.",
+   "features": [
+    "stripes",
+    "ribbed",
+    "yellow",
+    "posters",
+    "fluorescent"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1820s",
+    "https://commons.wikimedia.org/wiki/File:Stazione_Pietralata-interno.jpg",
+    "https://commons.wikimedia.org/wiki/File:Pietralata_Metro_B_Station_in_2021.01.jpg",
+    "https://commons.wikimedia.org/wiki/File:Pietralata_Metro_B_Station_in_2021.02.jpg",
+    "https://www.urbanrail.net/eu/it/rom/roma2.htm",
+    "https://it.wikipedia.org/wiki/Pietralata_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Monti Tiburtini",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#747478",
+   "floor": "#494b50",
+   "column": "#343337",
+   "ceiling": "#292b30",
+   "band": "#17345c",
+   "detail": "Steel grey poster bays and narrow red emergency cabinets sit under a continuous light strip beside the dark studded platform.",
+   "features": [
+    "red-cabinets",
+    "studded",
+    "posters",
+    "bench",
+    "fluorescent"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1740s",
+    "https://mindtrip.ai/attraction/rome-lazio/monti-tiburtini-metro-station/at-QwWcepGk",
+    "https://commons.wikimedia.org/wiki/File:Roma_-_Metro_B_Monti_Tiburtini_panoramica_ingresso.jpg",
+    "https://www.urbanrail.net/eu/it/rom/roma2.htm",
+    "https://it.wikipedia.org/wiki/Monti_Tiburtini_(metropolitana_di_Roma)"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "name": "Quintiliani",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#5a5f61",
+   "floor": "#5e5d60",
+   "column": "#264d86",
+   "ceiling": "#323435",
+   "band": "#1b3866",
+   "detail": "Large blue square piers flank a wide, brightly lit opening with yellow and charcoal stripes contrasting with the grey poster bays.",
+   "features": [
+    "stairs",
+    "underpass",
+    "blue",
+    "square-columns",
+    "stripes",
+    "yellow",
+    "posters",
+    "fluorescent"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1660s",
+    "https://commons.wikimedia.org/wiki/File:Quintiliani.jpg",
+    "https://commons.wikimedia.org/wiki/File:Roma_-_Quintiliani_Metro_B_-_Ingresso_destro.jpg",
+    "https://commons.wikimedia.org/wiki/File:Roma_-_Quintiliani_Metro_B_-_Ingresso_sinistro.jpg",
+    "https://roma.repubblica.it/cronaca/2011/06/22/foto/quintiliani-18083129/1/",
+    "https://it.wikipedia.org/wiki/Quintiliani_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Tiburtina FS",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#b2b1ad",
+   "floor": "#6b696d",
+   "column": "#797470",
+   "ceiling": "#776f6b",
+   "band": "#1c3455",
+   "detail": "An exposed concrete slab spans the tracks above long fluorescent strips and backlit posters set in pale grey walls.",
+   "features": [
+    "concrete",
+    "fluorescent",
+    "posters",
+    "bench"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1570s",
+    "https://commons.wikimedia.org/wiki/File:Tiburtina_Metro_B_Station_in_2021.04.jpg",
+    "https://commons.wikimedia.org/wiki/File:Stazione_di_Tiburtina_metro.jpg",
+    "https://commons.wikimedia.org/wiki/File:Tiburtina_Metro_B_Station_in_2021.03.jpg",
+    "https://it.wikipedia.org/wiki/Tiburtina_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Bologna",
+   "layout": "stacked",
+   "roof": "vault",
+   "wall": "#929293",
+   "floor": "#48484b",
+   "column": "#be4731",
+   "ceiling": "#2b3544",
+   "band": "#132d53",
+   "detail": "Red piers and yellow striped panels mark stair openings between the two levels under long rows of fluorescent lights.",
+   "features": [
+    "red",
+    "pillars",
+    "yellow",
+    "stripes",
+    "stairs",
+    "studded"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1450s",
+    "https://commons.wikimedia.org/wiki/File:Bologna_Rome_Metro.JPEG",
+    "https://mindtrip.ai/attraction/rome-lazio/bologna-metro-station/at-ZdQK0GV1",
+    "https://mapcarta.com/36059082",
+    "https://it.wikipedia.org/wiki/Bologna_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Policlinico",
+   "layout": "split",
+   "roof": "vault",
+   "wall": "#89888c",
+   "floor": "#444443",
+   "column": "#a45335",
+   "ceiling": "#27313e",
+   "band": "#142c51",
+   "detail": "Long parallel light strips and a branching yellow tactile path lead past the recesses of the dark tunnel platform.",
+   "features": [
+    "fluorescent",
+    "recesses",
+    "tactile",
+    "dark"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1340s",
+    "https://commons.wikimedia.org/wiki/File:Policlinico_(metropolitana_di_Roma).jpg",
+    "https://www.radiocolonna.it/economia/il-settembre-nero-della-metro-b-e-b1-di-roma-ragioni-ipotesi-prospettive/",
+    "https://commons.wikimedia.org/wiki/File:Roma_-_Policlinico_Metro_B_-_Esterno.jpg",
+    "https://it.wikipedia.org/wiki/Policlinico_(metropolitana_di_Roma)"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "name": "Castro Pretorio",
+   "layout": "split",
+   "roof": "vault",
+   "wall": "#a3a2a3",
+   "floor": "#414349",
+   "column": "#727a82",
+   "ceiling": "#203758",
+   "band": "#172e59",
+   "detail": "A dark blue vault curves down beside the track opposite yellow striped metal panels and continuous fluorescent lighting.",
+   "features": [
+    "blue",
+    "vault",
+    "stripes",
+    "yellow",
+    "studded",
+    "fluorescent"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1230s",
+    "https://www.urbanrail.net/eu/it/rom/roma2.htm",
+    "https://mindtrip.ai/attraction/rome-lazio/castro-pretorio-metro-station/at-ao7f3tm2",
+    "https://roma.repubblica.it/cronaca/2021/10/13/video/roma_riapre_dopo_un_anno_la_stazione_metro_di_castro_pretorio-422922652/",
+    "https://it.wikipedia.org/wiki/Castro_Pretorio_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Termini",
+   "layout": "side",
+   "roof": "barrel",
+   "wall": "#b8a285",
+   "floor": "#9a9187",
+   "column": "#b7a68b",
+   "ceiling": "#e5e2dc",
+   "band": "#eeeae2",
+   "detail": "A white barrel vault with deep lateral arches spans both tracks above warm stone walls and pale station name strips.",
+   "features": [
+    "wide",
+    "arches",
+    "lunettes",
+    "uplights",
+    "stone",
+    "white-sign"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1130s",
+    "https://www.urbanrail.net/eu/it/rom/roma2.htm",
+    "https://commons.wikimedia.org/wiki/Metropolitana_di_Roma",
+    "https://it.wikipedia.org/wiki/Termini_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Cavour",
+   "layout": "side",
+   "roof": "barrel",
+   "wall": "#c4b397",
+   "floor": "#c2ad8f",
+   "column": "#b7aa94",
+   "ceiling": "#98968e",
+   "band": "#243e68",
+   "detail": "A broad speckled vault spans tan wall panels, irregular marble paving and long suspended light strips.",
+   "features": [
+    "travertine",
+    "marble-paving",
+    "hanging-lights",
+    "white-fascia",
+    "fire-cabinets",
+    "twin-tactile"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Cavour-Metropolitana_di_Roma.jpg",
+    "https://commons.wikimedia.org/wiki/File:CAVOURMETRO29092021_049A.jpg",
+    "https://commons.wikimedia.org/wiki/File:Rome_metro_01.jpg",
+    "https://www.radiocolonna.it/cultura-e-spettacolo/con-art-stop-la-fermata-metro-cavour-diventa-unopera-darte-fotogallery/"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Colosseo",
+   "layout": "side",
+   "roof": "barrel",
+   "wall": "#d0bfa5",
+   "floor": "#cebc9c",
+   "column": "#cdbfa9",
+   "ceiling": "#c5bfb1",
+   "band": "#17375b",
+   "detail": "Pale stone curves into a single high vault above both tracks, with projecting light boxes along the platforms.",
+   "features": [
+    "travertine",
+    "marble-paving",
+    "hanging-lights",
+    "white-fascia",
+    "navy-mosaic",
+    "illuminated-posters"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:202612_Metropolitana_di_Roma_linea_B_-_Colosseo_01.jpg",
+    "https://commons.wikimedia.org/wiki/File:202612_Metropolitana_di_Roma_linea_B_-_Colosseo_02.jpg",
+    "https://commons.wikimedia.org/wiki/File:ColosseoPlatforms.JPG",
+    "https://commons.wikimedia.org/wiki/File:ColosseoPlatformsSouthbound.JPG",
+    "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_B_-_Colosseo_-_Platform_01.jpg",
+    "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_B_-_Colosseo_-_Platform_03.jpg",
+    "https://www.urbanrail.net/eu/it/rom/roma.htm"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Circo Massimo",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#cbbc9e",
+   "floor": "#b9ac92",
+   "column": "#cfc0aa",
+   "ceiling": "#3e4140",
+   "band": "#273a53",
+   "detail": "Colourful FAO panels wrap broad square piers beneath a low ceiling with exposed crossbeams.",
+   "features": [
+    "travertine",
+    "square-pillars",
+    "transverse-beams",
+    "white-fascia",
+    "fao-art",
+    "mosaic",
+    "posters"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Metro_B_-_Circo_Massimo_00888.JPG",
+    "https://commons.wikimedia.org/wiki/File:Circo_Massimo-Metropolitana_di_Roma.jpg",
+    "https://circo-massimo.wheree.com/",
+    "https://www.fao.org/fao-italy/resources/photos-detail/fao-circo-massimo-metro-station-installation/",
+    "https://www.fao.org/newsroom/detail/la-fao-inaugura-la-seconda-fase-del-progetto-della-stazione-metro-circo-massimo/it"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Piramide",
+   "layout": "side",
+   "roof": "shed",
+   "wall": "#e2d2b7",
+   "floor": "#c5b9a2",
+   "column": "#cfbda5",
+   "ceiling": "#d7d0bc",
+   "band": "#2d435f",
+   "detail": "Triangular ribs top two separate canopies, with umbrella pines and warm apartment blocks beyond the open tracks.",
+   "features": [
+    "surface",
+    "twin-canopies",
+    "triangular-ribs",
+    "square-pillars",
+    "white-fascia",
+    "umbrella-pines",
+    "cypress",
+    "apartments",
+    "roma-lido"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:L06_951_Bf_Piramide,_RB_438.0.jpg",
+    "https://commons.wikimedia.org/wiki/File:People_waiting_on_platforms_with_advertising_on_train_departure_screens_for_a_car_at_Piramide_Metro_Station_in_Rome,_Italy.jpg",
+    "https://commons.wikimedia.org/wiki/File:Piramide_Metro_B_Station.04.JPG",
+    "https://commons.wikimedia.org/wiki/File:Station_M%C3%A9tro_Ligne_B_Piramide_-_Rome_(IT62)_-_2021-08-29_-_9.jpg"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Garbatella",
+   "layout": "side",
+   "roof": "coffer",
+   "wall": "#a05b43",
+   "floor": "#42434a",
+   "column": "#9a543b",
+   "ceiling": "#a8a598",
+   "band": "#233656",
+   "detail": "Open slots between concrete beams cast bars of sunlight over brick piers and dark paving.",
+   "features": [
+    "surface",
+    "skylights",
+    "red-brick",
+    "transverse-beams",
+    "white-fascia",
+    "graffiti",
+    "white-edge",
+    "dark-rubber",
+    "roma-lido"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Metro_Garbatella_3315.JPG",
+    "https://commons.wikimedia.org/wiki/File:Metro_Garbatella_3316.JPG",
+    "https://commons.wikimedia.org/wiki/File:Metro_Garbatella_3318.JPG",
+    "https://commons.wikimedia.org/wiki/File:Roma_-_Metro_B_(14196742003).jpg",
+    "https://commons.wikimedia.org/wiki/File:Roma_Metro_B_Garbatella.jpg"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Basilica San Paolo",
+   "layout": "side",
+   "roof": "coffer",
+   "wall": "#565856",
+   "floor": "#3f4146",
+   "column": "#b9a893",
+   "ceiling": "#b7b4aa",
+   "band": "#2b405b",
+   "detail": "Wide stone piers with grey bands separate the Metro and Lido platforms under rectangular roof openings.",
+   "features": [
+    "surface",
+    "skylights",
+    "transverse-beams",
+    "double-stripe-pillars",
+    "white-fascia",
+    "dark-rubber",
+    "white-edge",
+    "roma-lido"
+   ],
+   "refs": [
+    "https://www.rainews.it/tgr/lazio/articoli/2025/08/metro-b-sostituita-da-autobus-fino-al-10-agosto-c8b12418-89dd-4885-b78a-a5bbfffa45e3.html",
+    "https://www.roma.com/roma-al-metro-linea-b-cosa-si-puo-vedere-scendendo-a-basilica-san-paolo/",
+    "https://www.urbanrail.net/eu/it/rom/roma.htm"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Marconi",
+   "layout": "side",
+   "roof": "coffer",
+   "wall": "#9c9585",
+   "floor": "#39393c",
+   "column": "#a79983",
+   "ceiling": "#c5c2b9",
+   "band": "#263955",
+   "detail": "White beams span the tracks above dark rubber flooring and broad stair openings facing twin arched tunnel mouths.",
+   "features": [
+    "surface",
+    "skylights",
+    "transverse-beams",
+    "travertine",
+    "dark-rubber",
+    "white-fascia",
+    "posters",
+    "twin-portals",
+    "graffiti",
+    "roma-lido"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Roma_Metro_B_Marconi_banchina_2.jpg",
+    "https://en-academic.com/dic.nsf/enwiki/11692873",
+    "https://www.urbanrail.net/eu/it/rom/roma.htm"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "EUR Magliana",
+   "layout": "side",
+   "roof": "shed",
+   "wall": "#a9785e",
+   "floor": "#56514c",
+   "column": "#aea28e",
+   "ceiling": "#d1c5a6",
+   "band": "#203852",
+   "detail": "A glazed footbridge crosses the open tracks at the end of long, flat canopies on square piers.",
+   "features": [
+    "surface",
+    "twin-canopies",
+    "square-pillars",
+    "white-fascia",
+    "glazed-footbridge",
+    "red-brick",
+    "catenary",
+    "roma-lido"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Roma_Metro_B_EUR_Magliana_2.jpg",
+    "https://commons.wikimedia.org/wiki/File:Roma_Metro_B_EUR_Magliana_marciapiede.jpg",
+    "https://commons.wikimedia.org/wiki/File:Stazione_Eur_Magliana.jpg",
+    "https://www.stazionidelmondo.it/files/old_website/eurmaglianab.htm",
+    "https://www.stazionidelmondo.it/files/old_website/eurmaglianalido.htm"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "EUR Palasport",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#d5c3a2",
+   "floor": "#bfb49e",
+   "column": "#1c3760",
+   "ceiling": "#302f2c",
+   "band": "#152e53",
+   "detail": "Deep blue round arches on stone plinths frame a brightly lit travertine wall behind the platform.",
+   "features": [
+    "blue-arcade",
+    "arches",
+    "travertine",
+    "stone-plinths",
+    "strip-lights",
+    "white-fascia"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:EUR_Palasport_metro_B_station_in_2022.01.jpg",
+    "https://www.bridgeandtunnelclub.com/bigmap/outoftown/italy/lazio/rome/eur/index.htm",
+    "https://www.bridgeandtunnelclub.com/bigmap/outoftown/italy/lazio/rome/metro/index.htm"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "EUR Fermi",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#1a3055",
+   "floor": "#ada28a",
+   "column": "#182b4b",
+   "ceiling": "#252728",
+   "band": "#203a63",
+   "detail": "A dark blue arcade alternates with solid blue walls under continuous strip lighting and white station signs.",
+   "features": [
+    "blue-arcade",
+    "arches",
+    "travertine",
+    "stone-plinths",
+    "strip-lights",
+    "white-fascia"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Metro_B_EUR_Fermi_1140968.JPG",
+    "https://commons.wikimedia.org/wiki/File:Eur_Fermi_Metro_B_Station_in_2018.07.jpg",
+    "https://commons.wikimedia.org/wiki/File:EUR_Fermi_Metro_B_Station.01.jpg",
+    "https://commons.wikimedia.org/wiki/File:EUR_Fermi_Metro_B_Station.02.jpg"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Laurentina",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#c9bcaa",
+   "floor": "#3e4447",
+   "column": "#993d31",
+   "ceiling": "#272925",
+   "band": "#293b54",
+   "detail": "Red piers punctuate diagonal marble cladding above black rubber paving, with daylight beyond the platform ends.",
+   "features": [
+    "diagonal-marble",
+    "red-pillars",
+    "centre-pillars",
+    "dark-rubber",
+    "twin-tactile",
+    "strip-lights",
+    "escalators",
+    "open-end"
+   ],
+   "refs": [
+    "https://commons.wikimedia.org/wiki/File:Laurentina_Metro_B_Station_in_2021.01.jpg",
+    "https://commons.wikimedia.org/wiki/File:Laurentina_Metro_B_Station_in_2021.02.jpg",
+    "https://commons.wikimedia.org/wiki/File:M12_-_Metro_B_Laurentina_1160326.JPG",
+    "https://www.stazionidelmondo.it/files/old_website/laurentina.htm"
+   ],
+   "confidence": "high"
+  }
+ ],
+ "B1": [
+  {
+   "name": "Jonio",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#e5decf",
+   "floor": "#656569",
+   "column": "#b4ada1",
+   "ceiling": "#9ca0a3",
+   "band": "#dcd8ce",
+   "detail": "Small dark letters sit on pale wall panels below a sloping white ventilation cornice with rectangular black grilles.",
+   "features": [
+    "vents",
+    "ivory",
+    "square-columns",
+    "spotlights",
+    "stone-benches",
+    "double-tactile"
+   ],
+   "refs": [
+    "https://www.urbanrail.net/eu/it/rom/roma2.htm",
+    "https://commons.wikimedia.org/wiki/Metropolitana_di_Roma",
+    "https://roma.repubblica.it/cronaca/2015/04/21/foto/metro_b1_aperto_il_nuovo_capolinea_a_jonio-112467924/1/",
+    "https://it.wikipedia.org/wiki/Jonio_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Conca d'Oro",
+   "layout": "side",
+   "roof": "flat",
+   "wall": "#e2dfd8",
+   "floor": "#646668",
+   "column": "#e67325",
+   "ceiling": "#bfc0c1",
+   "band": "#373c42",
+   "detail": "Large round orange piers stand beside curved white seats beneath a long white ventilation hood with dark grilles.",
+   "features": [
+    "orange",
+    "round-columns",
+    "sculpted-benches",
+    "vents",
+    "double-tactile"
+   ],
+   "refs": [
+    "https://www.urbanrail.net/eu/it/rom/roma2.htm",
+    "https://commons.wikimedia.org/wiki/Metropolitana_di_Roma",
+    "https://www.archilovers.com/projects/62553/metro-linea-b1-stazione-conca-d-oro.html",
+    "https://www.romametropolitane.it/articolo.asp?CodArt=441&CodMenu=0",
+    "https://it.wikipedia.org/wiki/Conca_d'Oro_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Libia",
+   "layout": "stacked",
+   "roof": "flat",
+   "wall": "#d9d9d8",
+   "floor": "#717479",
+   "column": "#e86d2b",
+   "ceiling": "#bdbfc2",
+   "band": "#353b43",
+   "detail": "Orange and blue square columns frame the stairs between angular white seats and paired yellow floor strips.",
+   "features": [
+    "orange",
+    "blue",
+    "square-columns",
+    "sculpted-benches",
+    "spotlights",
+    "double-tactile"
+   ],
+   "refs": [
+    "https://www.urbanrail.net/eu/it/rom/roma2.htm",
+    "https://www.archilovers.com/projects/62557/metro-linea-b1-stazione-libia.html",
+    "https://www.archilovers.com/projects/62557/metro-linea-b1-stazione-libia-gallery?445145",
+    "https://it.wikipedia.org/wiki/Libia_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Sant'Agnese/Annibaliano",
+   "layout": "stacked",
+   "roof": "flat",
+   "wall": "#dddad3",
+   "floor": "#595b60",
+   "column": "#d96428",
+   "ceiling": "#b8bdc0",
+   "band": "#3c4248",
+   "detail": "Sculpted white seats project from the back wall beside orange piers beneath a silver soffit lit by spotlights.",
+   "features": [
+    "orange",
+    "columns",
+    "sculpted-benches",
+    "spotlights",
+    "double-tactile"
+   ],
+   "refs": [
+    "https://www.urbanrail.net/eu/it/rom/roma2.htm",
+    "https://commons.wikimedia.org/wiki/Metropolitana_di_Roma",
+    "https://archidiap.com/opera/stazioni-annibaliano-libia-e-conca-doro-della-linea-b1-della-metropolitana/",
+    "https://it.wikipedia.org/wiki/Sant'Agnese/Annibaliano_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Bologna",
+   "layout": "stacked",
+   "roof": "vault",
+   "wall": "#929293",
+   "floor": "#48484b",
+   "column": "#be4731",
+   "ceiling": "#2b3544",
+   "band": "#132d53",
+   "detail": "Red piers and yellow striped panels mark stair openings between the two levels under long rows of fluorescent lights.",
+   "features": [
+    "red",
+    "pillars",
+    "yellow",
+    "stripes",
+    "stairs",
+    "studded"
+   ],
+   "refs": [
+    "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1450s",
+    "https://commons.wikimedia.org/wiki/File:Bologna_Rome_Metro.JPEG",
+    "https://mindtrip.ai/attraction/rome-lazio/bologna-metro-station/at-ZdQK0GV1",
+    "https://mapcarta.com/36059082",
+    "https://it.wikipedia.org/wiki/Bologna_(metropolitana_di_Roma)"
+   ],
+   "confidence": "high"
+  }
+ ]
+}

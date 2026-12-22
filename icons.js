@@ -1,0 +1,27 @@
+const icons={
+ people:'<circle cx="9" cy="7" r="3.3"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 4a3.3 3.3 0 0 1 0 6.5M18 14q4 1 4 6"/>',
+ wheel:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2"/><path d="M3 9q9-2 18 0M3 12q6-1 7 9m11-9q-6-1-7 9"/>',
+ map:'<path d="M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17M16 5v17"/>',
+ circle:'<circle cx="12" cy="12" r="9.5"/><path d="M12 16v-5m0-4v.4"/>',
+ sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+ mute:'<path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/>',
+ sliders:'<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
+ full:'<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>',
+ play:'<path stroke="none" fill="currentColor" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1z"/>',
+ pause:'<path stroke-width="4" d="M8 5v14m8-14v14"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M10 2h4l.6 2.4 2 .9 2.3-1.1 2.8 3.6-1.6 2 .2 2.5L22 14l-2 4-2.6-.4-2.1 1.4-.7 2.8H10L9 19l-2.1-1.4-2.7.4-2-4 1.7-1.8.1-2.4-1.6-2 2.8-3.6 2.3 1.1 1.9-.9z"/>',
+ image:'<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m3 17 4-3 3 2 6-6 6 6"/>',
+ close:'<path d="m5 5 14 14m0-14L5 19"/>',
+ next:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m15 6-6 6 6 6"/>',
+ check:'<path d="m4 12 6 6L20 6"/>',
+ camera:'<path d="M3 6h4l2-3h6l2 3h4q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V7q0-1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+ train:'<rect x="4" y="2" width="16" height="17" rx="4"/><path d="M4 11h16m-12 4h.2m7.8 0h.2M12 2v9M5 22l3-3m11 3-3-3"/>',
+ doors:'<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M12 3v18M8 8v3m8-3v3"/>',
+ skip:'<path fill="currentColor" stroke="none" d="M4 4v16l13-8z"/><path d="M19 5v14" stroke-width="3"/>',
+ horn:'<path d="M3 7h6l9-4v14l-9-4H3zM6 13l2 7h4l-2-6m11-7v6"/>',
+ reset:'<path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/>',
+ minus:'<path d="M4 12h16"/>',plus:'<path d="M4 12h16M12 4v16"/>',
+ look:'<circle cx="12" cy="12" r="4"/><path d="M2 12q10-16 20 0-10 16-20 0z"/>',
+ swap:'<path d="M3 7h17l-4-4M21 17H4l4 4"/>'
+}
+export function icon(name){return '<svg xmlns="http://www.w3.org/2000/svg" class="svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'}

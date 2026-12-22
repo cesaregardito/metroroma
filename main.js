@@ -1,0 +1,401 @@
+import {Renderer,clamp} from './engine.js'
+import {assemble,Route,lineColors as colors} from './route.js'
+import {Service} from './service.js'
+import {Train} from './train.js'
+import {World} from './world.js'
+import {Sound} from './sound.js'
+import {cab} from './cab.js'
+import {icon} from './icons.js'
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
+const show=(q,v)=>$(q).hidden=!v
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const link=(url,txt)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(txt)+'</a>'
+const badge=l=>'<span class="badge tinybadge" style="--line:'+colors[l]+'">'+l+'</span>'
+const keys=new Set(),audio=new Sound(),dialog=$('#dialog')
+let line='A',start=0,reverse=false,driver=false,sound=true,announcements=true,clock=1,helpful=true
+let editLine,editStart,editDir,gline,gindex,net,track,shapes,photos,game,world,engine,train,drag,dirty=true,lastRender=0,pausedFrom
+let lastTime=0,controlKey='',currentModal='',timer=null
+const lines=['A','B','B1'],views={platform:'Platform',car:'Carriage',cab:'Cab',front:'Track',outside:'Exterior'}
+function report(e){$('#error').textContent='The simulator could not continue. '+(e.message||e);show('#error',true);console.error(e)}
+window.addEventListener('error',e=>report(e.error||e.message))
+function soundIcon(){
+ let a=$('button[data-a=sound]')
+ a.innerHTML=icon(sound?'sound':'mute');a.setAttribute('aria-label',sound?'Mute':'Enable sound');a.title=sound?'Mute sound':'Enable sound'
+}
+function selectHome(){
+ let a=net[line]
+ if(start==0)reverse=false
+ if(start==a.length-1)reverse=true
+ $('#routeBadge').textContent=line
+ document.documentElement.style.setProperty('--line',colors[line])
+ $('#from').textContent=a[start].name;$('#to').textContent='Towards '+(reverse?a[0]:a.at(-1)).name
+ $$('#mode button').forEach((b,i)=>b.setAttribute('aria-pressed',!!i===driver))
+ $$('.lines button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.a==line);b.style.setProperty('--bg',colors[b.dataset.a])})
+ let src=line=='A'?'A.webp':'B.webp'
+ if($('#scene').getAttribute('src')!==src)$('#scene').src=src
+}
+async function init(){
+ for(let i of $$('i[data-i]'))i.innerHTML=icon(i.dataset.i)
+ soundIcon()
+ let styles
+ ;[track,shapes,styles,photos]=await Promise.all(['track','shapes','styles','gallery/index'].map(n=>fetch(n+'.json').then(r=>r.json())))
+ net=assemble(track,styles)
+ selectHome();$('#go').disabled=false
+ if(!document.fullscreenEnabled)$('[data-a=full]').hidden=true
+ document.addEventListener('click',click)
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
+ dialog.addEventListener('click',e=>{if(e.target===dialog)close()})
+}
+function play(){
+ close()
+ selectHome()
+ engine=engine||new Renderer($('#world'))
+ let route=new Route(net,shapes,line,reverse)
+ audio.enable(sound);audio.update({paused:false})
+ game=new Service(route,reverse?route.stops.length-1-start:start,driver,{
+  door:open=>audio.door(open),announce:text=>{if(announcements)audio.announce(text)}
+ })
+ game.rate=clock
+ world=new World(route)
+ train=new Train(route,world.a)
+ $('#hud .badge').textContent=line
+ document.body.classList.add('running')
+ show('#home',false);show('#sim',true);show('#pause',true)
+ controlKey='';lastTime=performance.now();dirty=true
+ if(helpful)game.note(driver?'Close doors to depart':'Drag to look around',5)
+ window.cancelAnimationFrame(timer);timer=requestAnimationFrame(loop)
+}
+function home(){
+ close();window.cancelAnimationFrame(timer)
+ if(game){start=net[line].findIndex(x=>x.code===game.at.code)}
+ game=world=train=null;audio.update({paused:true})
+ show('#home',true);show('#sim',false);show('#pause',false);document.body.classList.remove('running')
+ selectHome()
+}
+function modal(name,title,content,wide=false){
+ currentModal=name
+ if(game){audio.update({paused:true});keys.clear();drag=null}
+ dialog.classList.toggle('wide',wide)
+ $('#modal').innerHTML='<header><h2 id="dialogTitle">'+title+'</h2><button class="iconbtn" data-a="close" aria-label="Close">'+icon('close')+'</button></header><div class="content">'+content+'</div>'
+ if(!dialog.open)dialog.showModal()
+}
+function close(){
+ if(dialog.open)dialog.close()
+ currentModal='';dirty=true;lastTime=performance.now()
+ if(game)audio.update({paused:false})
+}
+function linebar(selected){
+ return '<div class="linebar">'+lines.map(l=>'<button data-line="'+l+'" style="--bg:'+colors[l]+'" class="'+(l==selected?'active':'')+'">'+badge(l)+' Line '+l+'</button>').join('')+'</div>'
+}
+function dropdown(stops,selection,id){
+ return '<select aria-label="Station" id="'+id+'">'+stops.map((s,i)=>'<option value="'+i+'" '+(selection==i?'selected':'')+'>'+s.name+'</option>').join('')+'</select>'
+}
+const stopCount=n=>n+(n===1?' stop':' stops')
+const duration=t=>Math.floor(t/60)+' min '+Math.floor(t%60)+' s'
+function choose(){
+ let a=net[editLine],end=a.length-1
+ if(editStart===0)editDir=false
+ if(editStart===end)editDir=true
+ let target=editDir?0:end,dist=Math.abs(a[target].s-a[editStart].s)/1000
+ modal('choose','Choose your journey',`<div class="stack">${linebar(editLine)}
+  <label><span class="label">Starting station</span>${dropdown(a,editStart,'pick')}</label>
+  <div><span class="label">Direction</span>
+  <div class="segment"><button data-a="rev" ${editStart==0?'disabled':''} aria-pressed="${editDir}">${a[0].name}</button><button data-a="fwd" ${editStart==end?'disabled':''} aria-pressed="${!editDir}">${a[end].name}</button></div></div>
+  <div class="row"><span class="small">${stopCount(Math.abs(target-editStart))} · ${dist.toFixed(1)} km</span><button data-a="swap">${icon('swap')} Reverse trip</button></div>
+  <button class="hot" data-a="confirm">${game?'Start new journey':'Confirm journey'}</button>
+ </div>`)
+ $('#pick').onchange=e=>{editStart=+e.target.value;choose()}
+}
+function beginChoose(l=line,i=start,dir=reverse){
+ editLine=l;editStart=i;editDir=dir;choose()
+}
+function stationName(s){
+ return {'Santa Maria del Soccorso':'S. Maria del Soccorso','Sant’Agnese/Annibaliano':'Sant’Agnese','Porta Furba - Quadraro':'Porta Furba'}[s]||s
+}
+function mapArt(l,idx){
+ let point=(lat,lon)=>[60+(lon-12.412)*1800,42+(41.951-lat)*2400]
+ let pt=s=>point(s.lat,s.lon)
+ let svg='<svg viewBox="0 0 442 382" xmlns="http://www.w3.org/2000/svg" aria-label="Network map of Metro A, B and B1">'
+ svg+='<path d="M104 -10 Q145 41 156 78 T180 104 T173 133 Q159 172 195 183 T163 232 Q129 265 151 278 T149 308 Q105 321 102 395" fill="none" stroke="#203344" stroke-width="8" opacity=".8"/>'
+ for(let k of lines){
+  let path=shapes[k].map((p,i)=>(i?'L':'M')+point(p[1],p[2]).map(n=>n.toFixed(1)).join(' ')).join('')
+  svg+='<path d="'+path+'" stroke-linejoin="round" stroke="'+colors[k]+'" fill="none" stroke-width="5"/>'
+ }
+ for(let k of lines)for(let [i,s] of net[k].entries()){
+  if(k=='B1'&&i>=4)continue
+  let [x,y]=pt(s),o=l=='B1'&&k=='B'&&i>=7?'B1':k,j=o!=k?i-3:i
+  let name=s.name,titles={Battistini:[-8,-14],Anagnina:[-38,24],Rebibbia:[-26,-15],Laurentina:[-40,25],Jonio:[14,4],Bologna:[9,-9],Termini:[14,8],Colosseo:[-69,10],Spagna:[-58,-11],Piramide:[9,7],'EUR Magliana':[19,-8],'San Giovanni':[13,4]}
+  let sel=o==l&&j==idx
+  if(sel)svg+='<circle cx="'+x+'" cy="'+y+'" r="9" stroke="#fff" fill="#121921" stroke-width="2"/>'
+  svg+='<circle data-stop="'+o+':'+j+'" cx="'+x+'" cy="'+y+'" r="'+(sel?5:3.6)+'" fill="'+(sel?colors[k]:'#faf8f3')+'" stroke="#16202d" stroke-width="1.3"><title>'+name+'</title></circle>'
+  if(titles[name]&&!(k=='B'&&name=='Termini')){
+   let [dx,dy]=titles[name];svg+='<text x="'+(x+dx)+'" y="'+(y+dy)+'" style="fill:#f4f4f4;font-size:13px;font-weight:600;paint-order:stroke;stroke:#0f141b;stroke-width:3;pointer-events:none">'+name+'</text>'
+  }
+ }
+ if(game){
+  let a=game.at,b=game.target,q=clamp((game.s-a.s)/(b.s-a.s||1))
+  let [x,y]=point(a.lat+q*(b.lat-a.lat),a.lon+q*(b.lon-a.lon))
+  svg+='<circle cx="'+x+'" cy="'+y+'" r="6" stroke="white" fill="#fd4d30" stroke-width="2"/>'
+ }
+ return svg+'</svg>'
+}
+function map(){
+ let a=net[gline],s=a[gindex]
+ modal('map','Network map',`<div class="mapgrid"><div class="stack"><div class="mapboard">${mapArt(gline,gindex)}</div>
+ <div class="row">${badge(gline)}<h3 style="flex:1">${s.name}</h3><button class="iconbtn" data-a="photo" aria-label="Station photo">${icon('image')}</button></div>
+ <button class="hot" data-a="fromHere">${game?'Plan new journey':'Start from here'}</button></div>
+ <div>${linebar(gline)}<div class="list">${a.map((v,i)=>`<button data-stop="${gline}:${i}" style="--bg:${colors[gline]}" class="${i==gindex?'active':''}"><b></b>${stationName(v.name)}<small>${(v.s/1000).toFixed(1)} km</small></button>`).join('')}</div>
+ <span class="small">Distances from ${a[0].name}</span></div></div>`,true)
+ let sel=$('.list button.active')
+ $('.list').scrollTop=sel.offsetTop-$('.list').offsetTop-$('.list').clientHeight*.37
+}
+function gallery(large=false){
+ let s=net[gline][gindex],p=photos.find(v=>v.file==s.code+'.webp')
+ let pic=`<button data-a="${large?'shrink':'expand'}" class="viewphoto" aria-label="${large?'Return to station guide':'Enlarge photo'}"><img class="photo" alt="${esc(p.caption)}" src="gallery/${p.file}"><span>${icon(large?'minus':'full')}</span></button>
+ <div class="credit">${esc(p.caption)}<br>${link(p.url,p.author)} · ${link(p.licUrl,p.license)} · Wikimedia Commons<br>Resized and converted to WebP</div>`
+ if(large){
+  modal('expanded',s.name,`<div class="stack expanded">${pic}
+  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button><button data-a="shrink">Station guide</button><button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div></div>`,true)
+  return
+ }
+ let transfer=''
+ if(s.name=='Termini')transfer=gline=='A'?'B':'A'
+ if(s.name=='Bologna')transfer=gline=='B1'?'B':'B1'
+ let n=s.layout=='split'?'Separate platform tunnels':s.layout=='island'?'Island platform':s.layout=='stacked'?'Stacked platforms':'Side platforms'
+ modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
+ ${pic}
+ </div>
+ <div class="stack">${linebar(gline)}
+ <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
+ <div><h3>${s.name}</h3><span class="small">${n} · ${gindex+1} of ${net[gline].length}</span></div>
+ <p>${esc(s.detail)}</p>
+ <div class="references">${s.refs.slice(0,5).map((u,i)=>link(u,'Source '+(i+1))).join('')}</div>
+ ${transfer?'<button class="secondary" data-transfer="'+transfer+'">'+icon('swap')+'Change to line '+transfer+'</button>':''}
+ <button class="hot" data-a="fromHere">Start from here</button></div></div>`,true)
+ $('#browse').onchange=e=>{gindex=+e.target.value;gallery()}
+}
+function settings(){
+ modal('settings','Settings',`<div class="stack">
+  <label class="row">Train and station sounds<input id="audio" type="checkbox" ${sound?'checked':''}></label>
+  <label class="row">Italian announcements<input id="speech" type="checkbox" ${announcements?'checked':''}></label>
+  <p class="small">The chime plays on all devices with sound. Spoken announcements use an Italian voice when available.</p>
+  <label class="row rule">Driving prompts<input id="prompts" type="checkbox" ${helpful?'checked':''}></label>
+  <label><span class="label">Simulation speed</span><select id="clock">${[1,2,4,8].map(n=>'<option value="'+n+'" '+(clock==n?'selected':'')+'>'+n+'×'+(n==1?'  Real time':'')+'</option>').join('')}</select></label>
+  <button data-a="close" class="hot">Done</button>
+ </div>`)
+ $('#audio').onchange=toggleSound;$('#speech').onchange=e=>announcements=e.target.checked
+ $('#prompts').onchange=e=>helpful=e.target.checked
+ $('#clock').onchange=e=>{clock=+e.target.value;if(game)game.rate=clock}
+}
+function help(){
+ modal('help','How to play',`<div class="guide">
+ <h3>Passenger</h3><p>Walk along the platform with W and S or the on-screen controls. Select Board train to depart. The train calls at every station. Step off during a stop to explore, then board again to continue.</p>
+ <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
+ <p>Use assisted driving to let the train drive itself. In either mode, Skip goes to the approach to the next station.</p>
+ <div class="row rule"><span>Look around · zoom</span><b>Drag · wheel</b></div>
+ ${[['Walk or change power','W / S'],['Board or doors','Space'],['Change camera','C'],['Reset view','R'],['Next approach','N'],['Horn','H'],['Map','M'],['Station photo','G'],['Pause','Esc']].map(([t,k])=>'<div class="row">'+t+'<kbd>'+k+'</kbd></div>').join('')}
+ <button class="secondary" data-a="credits">About the reconstruction</button></div>`)
+}
+function credits(){
+ modal('credits','About Roma in Metro',`<div class="stack">
+ <p>An independent simulation of Rome’s A, B and B1 passenger services, inspired by ${link('https://joelwarren.co.uk/london-tube-sim/','Joel Warren’s London by Rail')}. The train, station models and driving controls are original interpretations.</p>
+ <p>Stop positions, distances and smoothed paths were adapted from ${link(track.sources[0],'Roma Servizi per la Mobilità, GTFS, 21 December 2026')} under ${link(track.sources[1],'CC BY 3.0 Italia')}. Portals and platform lengths follow the ${link(track.sources[3],'A')} and ${link(track.sources[4],'B')} track diagrams. Portal positions, the map’s river, train performance, speed limits, signals, traffic and timings are approximate.</p>
+ <p>Station models draw on platform photos and video from different years. Details such as artwork, advertisements, lighting, platform furniture and streetscapes are illustrative. Explore each stop’s sources in the station guide.</p>
+ <p>The cab is based on ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_MA300_(RA_389.0)_-_Cabina.jpg','MA300 cab')} and ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_MA300_(RA_392.0)_-_dashboard.jpg','instrument')} photos.</p>
+ <p>Menu photographs by Valerio171006 on Wikimedia Commons, ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_Line_A_305.jpg','Battistini')} and ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_403_(B).jpg','Cavour')}, resized and displayed with shading under ${link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}. Individual station photographs have separate credits in the guide.</p>
+ <p>Barlow and Barlow Condensed by the Barlow Project Authors · ${link('OFL.txt','OFL 1.1')}</p>
+ <button class="hot" data-a="gallery">Station guide</button></div>`)
+}
+function pause(){
+ if(!game)return
+ modal('pause','Journey paused',`<div class="stack">
+ <div class="row">${badge(line)}<h3 style="flex:1">${game.at.name} · ${game.r.dest}</h3></div>
+ <p>${game.index-game.start} stops completed · ${Math.round(game.elapsed/60)} min simulated</p>
+ <button class="hot" data-a="close">${icon('play')} Resume</button>
+ <button class="secondary" data-a="choose">Change journey</button>
+ <button class="secondary" data-a="gallery">Station guide</button>
+ <button class="secondary" data-a="help">Controls and credits</button>
+ <button class="secondary" data-a="home">Main menu</button></div>`)
+}
+
+function toggleSound(){sound=!sound;soundIcon();if(game)audio.enable(sound)}
+function setG(){
+ gline=line
+ let st=game?(game.state=='run'&&game.dist<game.s-game.at.s?game.target:game.at):net[line][start]
+ gindex=net[gline].findIndex(x=>x.code==st.code)
+}
+function click(e){
+ let b=e.target.closest('[data-a],[data-stop],[data-line],[data-transfer]')
+ if(!b||b.disabled)return
+ let {a,line:l,stop,transfer}=b.dataset
+ if(transfer){let name=net[gline][gindex].name;gline=transfer;gindex=net[transfer].findIndex(v=>v.name==name);gallery();return}
+ if(l){
+  if(currentModal=='choose'){if(editLine!==l){let name=net[editLine][editStart].name;editLine=l;editStart=Math.max(0,net[l].findIndex(s=>s.name==name));editDir=false;choose()}}
+  else {let name=net[gline][gindex].name;gline=l;gindex=Math.max(0,net[l].findIndex(s=>s.name==name));currentModal=='map'?map():gallery()}
+  return
+ }
+ if(stop){[gline,gindex]=stop.split(':');gindex=+gindex;map();return}
+ if(lines.includes(a)){if(a!=line){line=a;start=0;reverse=false;selectHome()}return}
+ if(a=='close'){close();return}
+ if(a=='sound'){toggleSound();return}
+ if(a=='full'){
+  try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{if(game)game.note('Full screen unavailable')})}catch{}
+  return
+ }
+ if(a=='map'){setG();map();return}
+ if(a=='gallery'){setG();gallery();return}
+ if(a=='photo'||a=='shrink'||a=='expand'){gallery(a=='expand');return}
+ if(a=='prev'||a=='next'){gindex=(gindex+(a=='prev'?-1:1)+net[gline].length)%net[gline].length;gallery(currentModal=='expanded');return}
+ if(a=='choose'){beginChoose(line,game?net[line].findIndex(x=>x.code==game.at.code):start);return}
+ if(a=='fromHere'){beginChoose(gline,gindex,gline==line?reverse:false);return}
+ if(a=='swap'){let end=net[editLine].length-1;if(editStart===0||editStart===end)editStart=editDir?0:end;editDir=!editDir;choose();return}
+ if(a=='rev'||a=='fwd'){editDir=a=='rev';choose();return}
+ if(a=='confirm'){line=editLine;start=editStart;reverse=editDir;close();if(game)play();else selectHome();return}
+ if(a=='settings'){settings();return}
+ if(a=='help'){help();return}
+ if(a=='credits'){credits();return}
+ if(a=='passenger'||a=='driver'){driver=a=='driver';selectHome();return}
+ if(a=='play'){play();return}
+ action(a)
+}
+function action(a){
+ if(!game)return
+ dirty=true
+ let u=game
+ switch(a){
+  case 'pause':pause();break
+  case 'home':home();break
+  case 'enter':u.enter();break
+  case 'leave':if(u.state=='dwell'){u.holds=true;u.select('platform')}break
+  case 'camera':{
+   let choices=['car','cab','front','outside']
+   if(u.state=='dwell'&&!u.driver)choices.push('platform')
+   modal('views','Camera','<div class="stack">'+choices.map(v=>'<button class="secondary" data-a="view-'+v+'">'+(v==u.view?icon('check'):'')+views[v]+'</button>').join('')+'<button class="hot" data-a="reset">Reset view</button></div>')
+   break}
+  case 'cycle':u.select(({car:'cab',cab:'front',front:'outside',outside:'car',platform:'car'})[u.view]);u.holds=false;if(u.state=='dwell')u.timer=0;break
+  case 'reset':u.pan=0;u.tilt=0;u.zoom=1;close();break
+  case 'horn':audio.horn();break
+  case 'assist':u.assist=!u.assist;u.power=0;u.note(u.assist?'Assisted driving on':'Manual driving');break
+  case 'more':u.adjust(.25);break
+  case 'less':u.adjust(-.25);break
+  case 'neutral':u.power=0;break
+  case 'brake':if(u.state=='run')u.power=-1;break
+  case 'walkf':walk(3.5);break
+  case 'walkb':walk(-3.5);break
+  case 'skip':u.skip();break
+  case 'hold':u.holds=!u.holds;u.timer=0;break
+  case 'retry':u.retry();break
+  case 'turn':start=reverse?0:net[line].length-1;reverse=!reverse;play();break
+  case 'rate':clock=clock===8?1:clock*2;u.rate=clock;break
+  default:if(a&&a.startsWith('view-')){u.select(a.slice(5));u.holds=false;if(u.state=='dwell')u.timer=0;close()}
+ }
+}
+const btn=(a,img,txt,cls='ctrl',title=txt)=>'<button data-a="'+a+'" class="'+cls+'" title="'+title+'" aria-label="'+title+'">'+(img?icon(img):'')+(txt?'<span>'+txt+'</span>':'')+'</button>'
+function controls(u){
+ let stop=u.state=='dwell',ready=u.state=='run',foot=u.view=='platform'
+ let key=[u.view,u.state,u.holds,u.assist,u.index,u.rate,ready&&u.stopped,u.next?.name].join('|')
+ if(controlKey===key)return
+ controlKey=key
+ $('#toolbar').innerHTML=btn('camera','camera',views[u.view],'ctrl','Camera')+btn('gallery','image','','ctrl','Station guide')+
+ (u.driver?btn('horn','horn','','ctrl','Horn'):'')+btn('rate','',u.rate+'×','ctrl','Simulation speed')+
+ (u.next?btn('skip','skip','','ctrl','Skip to next approach'):'')
+ let c=''
+ show('#end',false)
+ if(u.state=='missed'){
+  $('#end').innerHTML='<div class="stack"><h2>Missed stop</h2><p>You passed the stopping point at '+u.next.name+'. Brake earlier on the approach.</p>'+btn('retry','reset','Retry approach','hot')+btn('home','','Main menu','secondary')+'</div>';show('#end',true)
+ }else if(u.ended&&!foot){
+  let manual=u.performance.filter(a=>!a.assisted)
+  $('#end').innerHTML='<div class="stack"><span class="small">End of the line</span><h2>'+u.at.name+'</h2><p>'+stopCount(u.performance.length)+' · '+((u.at.s-u.r.stops[u.start].s)/1000).toFixed(1)+' km · '+duration(u.elapsed)+'</p>'+
+  (manual.length?'<p>'+manual.length+(manual.length===1?' manual stop · ':' manual stops · ')+(manual.reduce((a,b)=>a+b.error,0)/manual.length).toFixed(1)+' m mean error<br>'+Math.round(manual.reduce((a,b)=>a+b.limit,0))+' s over limit</p>':'')+
+  btn('turn','swap','Return journey','hot')+btn('leave','doors','Step onto platform','secondary')+btn('home','','Main menu','secondary')+'</div>';show('#end',true)
+ }else if(foot){
+  c+=btn('walkf','back','','ctrl','Walk along platform')+btn('walkb','next','','ctrl','Walk back')+(u.ended?btn('turn','swap','Return trip','primary'):btn('enter','train','Board train','primary'))
+ }else if(u.driver){
+  c+=btn('assist','wheel',u.assist?'Manual':'Assist','ctrl',u.assist?'Take control':'Assisted driving')
+  if(stop||ready&&u.stopped)c+=btn('enter','doors',stop?'Close doors':'Open doors','primary')
+  if(ready&&!u.assist)c+='<div class="traction"><b id="notch"></b>'+btn('less','','−')+btn('more','','+')+btn('neutral','','Coast')+btn('brake','','Brake')+'</div>'
+ }else if(stop){
+  c+=btn('leave','doors','Step off')+btn('hold',u.holds?'play':'pause',u.holds?'Resume':'Wait')+btn('enter','play','Depart','primary')
+ }else if(ready)c+=btn('cycle','camera','Change view')
+ $('#controls').innerHTML=c
+ $('#speed').innerHTML=foot?'<div><strong style="font-size:18px">Platform</strong><small>Walk · W / S</small></div>':'<div><strong id="kmh"></strong><small>km/h</small></div><b class="limit"></b>'
+}
+function hud(u,cam){
+ controls(u)
+ let moving=u.state=='run'||u.state=='missed',foot=u.view=='platform'
+ $('#eyebrow').textContent=moving?'Next stop':u.ended?'Terminus':u.state=='closing'?'Doors closing':u.state=='opening'?'Doors opening':'Now at'
+ $('#station').textContent=moving?u.target.name:u.at.name
+ $('#meta').textContent=moving?Math.max(0,Math.round(u.dist))+' m · '+u.r.dest:u.ended?'End of the line':'Towards '+u.r.dest
+ $('#progress b').style.width=(u.next?100*clamp((u.s-u.at.s)/(u.next.s-u.at.s)):100)+'%'
+ if(!foot){
+  $('#kmh').textContent=Math.round(u.v*3.6);$('#kmh').classList.toggle('danger',u.overspeed)
+  $('.limit').textContent=u.limit
+ }
+ let title=''
+ if($('#notch'))$('#notch').textContent=u.power==0?'Coasting':(u.power<0?'Brake ':'Power ')+Math.round(Math.abs(u.power)*100)+'%'
+ if(u.state=='closing')title='Stand clear of the doors'
+ else if(u.hintEnd>u.elapsed)title=u.hint
+ else if(u.state=='dwell'&&!foot&&!u.ended){
+  title=u.driver&&!u.assist?'Doors open':u.holds?'Waiting at station':'Departure in '+Math.ceil(7-u.timer)+' s'
+ }else if(moving&&u.driver&&!u.assist&&helpful){
+  title=u.overspeed?'Speed limit exceeded':u.dist<=(u.r.line=='A'?5:10)&&u.stopped?'Open doors · Space':u.stopped?'Increase power · W':u.dist<=u.brakeAt+6?'Brake now':u.dist<u.brakeAt+44?'Prepare to brake':''
+ }
+ $('#hint').textContent=title
+ show('#cab',u.view=='cab')
+ if(u.view=='cab')cab($('#cab'),{speed:u.v*3.6,limit:u.limit,power:u.power,distance:u.dist,doors:u.door>.01,tunnel:u.tunnel,line,destination:u.r.dest,station:u.target.name})
+}
+function walk(amount){
+ let u=game
+ if(u.view=='platform')u.walk=clamp(u.walk-amount,-u.r.half-58,u.r.half-60)
+ else if(u.view=='car')u.walk=clamp(u.walk+amount,-7.7,6.6)
+ dirty=true
+}
+function loop(t){
+ let u=game;if(!u)return
+ timer=requestAnimationFrame(loop)
+ let dt=clamp((t-lastTime)/1000,0,.26);lastTime=t
+ if(dialog.open||document.hidden)return
+ if(keys.has('KeyA')||keys.has('ArrowLeft')){u.pan-=dt*1.6;dirty=true}
+ if(keys.has('KeyD')||keys.has('ArrowRight')){u.pan+=dt*1.6;dirty=true}
+ if(!u.driver||u.ended&&u.view==='platform'){
+  if(keys.has('KeyW')||keys.has('ArrowUp'))walk(dt*4)
+  if(keys.has('KeyS')||keys.has('ArrowDown'))walk(-dt*4)
+ }
+ let state=u.state,s=u.s
+ u.update(dt*u.rate)
+ audio.update({speed:u.v,accel:u.a,mode:u.view,tunnel:u.tunnel,passing:u.passing,paused:false})
+ let cam=u.camera()
+ if(Math.abs(u.opposite-u.s)<260||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
+ if(dirty||t-lastRender>500){
+  engine.begin(cam,u.r.open(cam.s)?'#a6d7ef':'#11141d',!!(u.v>.01||drag||keys.size))
+  world.render(engine,cam.s);train.draw(engine,u);engine.end()
+  lastRender=t;dirty=false
+ }
+ hud(u,cam)
+}
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||dialog.open)return
+ if(!game){if(e.code=='KeyM'&&net){setG();map()}return}
+ if(e.code=='Tab'||e.code=='Enter')return
+ let key=e.code
+ if(key==='Space'||key.startsWith('Arrow'))e.preventDefault()
+ keys.add(key)
+ if(e.repeat&&!(driver&&['KeyW','KeyS','ArrowUp','ArrowDown'].includes(key)))return
+ let mapKey={Space:'enter',KeyH:'horn',KeyC:'cycle',KeyN:'skip',KeyR:'reset',Escape:'pause',KeyP:'pause',KeyX:'neutral'}
+ if(driver&&!game.ended){mapKey.KeyW=mapKey.ArrowUp='more';mapKey.KeyS=mapKey.ArrowDown='less'}
+ if(mapKey[key])action(mapKey[key])
+ if(key=='KeyG'||key=='KeyM'){setG();key=='KeyG'?gallery():map()}
+})
+window.addEventListener('keyup',e=>keys.delete(e.code))
+window.addEventListener('resize',()=>{dirty=true})
+window.addEventListener('blur',()=>{keys.clear();drag=null})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!dialog.open)pause()})
+let canvas=$('#world')
+canvas.onpointerdown=e=>{if(!game)return;drag=[e.clientX,e.clientY,game.pan,game.tilt];canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{if(!game||!drag)return
+ let k=1.69/(Math.min(innerHeight,innerWidth)*game.zoom)
+ game.pan=drag[2]-(e.clientX-drag[0])*k;game.tilt=clamp(drag[3]+(e.clientY-drag[1])*k,-1,1);dirty=true}
+canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;dirty=true}
+canvas.ondblclick=()=>action('reset')
+canvas.onwheel=e=>{e.preventDefault();game.zoom=clamp(game.zoom*Math.exp(-e.deltaY*.001),.64,1.9);dirty=true}
+init().catch(report)

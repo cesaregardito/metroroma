@@ -1,0 +1,340 @@
+{
+  "A": [
+    {
+      "name": "Battistini",
+      "lat": 41.90622,
+      "lon": 12.414848,
+      "km": 0.0
+    },
+    {
+      "name": "Cornelia",
+      "lat": 41.900602,
+      "lon": 12.42629,
+      "km": 1.207
+    },
+    {
+      "name": "Baldo degli Ubaldi",
+      "lat": 41.899107,
+      "lon": 12.434508,
+      "km": 2.003
+    },
+    {
+      "name": "Valle Aurelia",
+      "lat": 41.902711,
+      "lon": 12.441318,
+      "km": 2.702
+    },
+    {
+      "name": "Cipro",
+      "lat": 41.907467,
+      "lon": 12.447394,
+      "km": 3.441
+    },
+    {
+      "name": "Ottaviano",
+      "lat": 41.909352,
+      "lon": 12.458104,
+      "km": 4.364
+    },
+    {
+      "name": "Lepanto",
+      "lat": 41.911325,
+      "lon": 12.466186,
+      "km": 5.07
+    },
+    {
+      "name": "Flaminio",
+      "lat": 41.912611,
+      "lon": 12.476364,
+      "km": 5.932
+    },
+    {
+      "name": "Spagna",
+      "lat": 41.907777,
+      "lon": 12.482235,
+      "km": 6.676
+    },
+    {
+      "name": "Barberini",
+      "lat": 41.903694,
+      "lon": 12.488578,
+      "km": 7.395
+    },
+    {
+      "name": "Repubblica",
+      "lat": 41.902553,
+      "lon": 12.496241,
+      "km": 8.06
+    },
+    {
+      "name": "Termini",
+      "lat": 41.900965,
+      "lon": 12.499871,
+      "km": 8.424
+    },
+    {
+      "name": "Vittorio Emanuele",
+      "lat": 41.894504,
+      "lon": 12.50426,
+      "km": 9.235
+    },
+    {
+      "name": "Manzoni",
+      "lat": 41.890543,
+      "lon": 12.506333,
+      "km": 9.708
+    },
+    {
+      "name": "San Giovanni",
+      "lat": 41.885539,
+      "lon": 12.50944,
+      "km": 10.322
+    },
+    {
+      "name": "Re di Roma",
+      "lat": 41.881726,
+      "lon": 12.513994,
+      "km": 10.889
+    },
+    {
+      "name": "Ponte Lungo",
+      "lat": 41.877664,
+      "lon": 12.518899,
+      "km": 11.496
+    },
+    {
+      "name": "Furio Camillo",
+      "lat": 41.874615,
+      "lon": 12.522853,
+      "km": 11.968
+    },
+    {
+      "name": "Colli Albani",
+      "lat": 41.869648,
+      "lon": 12.529369,
+      "km": 12.74
+    },
+    {
+      "name": "Arco di Travertino",
+      "lat": 41.865937,
+      "lon": 12.535897,
+      "km": 13.421
+    },
+    {
+      "name": "Porta Furba - Quadraro",
+      "lat": 41.86374,
+      "lon": 12.548119,
+      "km": 14.483
+    },
+    {
+      "name": "Numidio Quadrato",
+      "lat": 41.861942,
+      "lon": 12.552541,
+      "km": 14.907
+    },
+    {
+      "name": "Lucio Sestio",
+      "lat": 41.859617,
+      "lon": 12.557053,
+      "km": 15.363
+    },
+    {
+      "name": "Giulio Agricola",
+      "lat": 41.856514,
+      "lon": 12.562563,
+      "km": 15.936
+    },
+    {
+      "name": "Subaugusta",
+      "lat": 41.853571,
+      "lon": 12.567956,
+      "km": 16.491
+    },
+    {
+      "name": "Cinecittà",
+      "lat": 41.849423,
+      "lon": 12.573801,
+      "km": 17.161
+    },
+    {
+      "name": "Anagnina",
+      "lat": 41.84284,
+      "lon": 12.585758,
+      "km": 18.403
+    }
+  ],
+  "B": [
+    {
+      "name": "Rebibbia",
+      "lat": 41.925726,
+      "lon": 12.572617,
+      "km": 0.0
+    },
+    {
+      "name": "Ponte Mammolo",
+      "lat": 41.920976,
+      "lon": 12.565083,
+      "km": 0.85
+    },
+    {
+      "name": "Santa Maria del Soccorso",
+      "lat": 41.916183,
+      "lon": 12.561243,
+      "km": 1.478
+    },
+    {
+      "name": "Pietralata",
+      "lat": 41.914133,
+      "lon": 12.555642,
+      "km": 2.036
+    },
+    {
+      "name": "Monti Tiburtini",
+      "lat": 41.916109,
+      "lon": 12.547616,
+      "km": 2.736
+    },
+    {
+      "name": "Quintiliani",
+      "lat": 41.914934,
+      "lon": 12.538864,
+      "km": 3.476
+    },
+    {
+      "name": "Tiburtina FS",
+      "lat": 41.910247,
+      "lon": 12.530286,
+      "km": 4.388
+    },
+    {
+      "name": "Bologna",
+      "lat": 41.913665,
+      "lon": 12.52081,
+      "km": 5.287
+    },
+    {
+      "name": "Policlinico",
+      "lat": 41.908876,
+      "lon": 12.512187,
+      "km": 6.226
+    },
+    {
+      "name": "Castro Pretorio",
+      "lat": 41.906264,
+      "lon": 12.505364,
+      "km": 6.92
+    },
+    {
+      "name": "Termini",
+      "lat": 41.901026,
+      "lon": 12.500052,
+      "km": 7.656
+    },
+    {
+      "name": "Cavour",
+      "lat": 41.895137,
+      "lon": 12.493609,
+      "km": 8.498
+    },
+    {
+      "name": "Colosseo",
+      "lat": 41.89129,
+      "lon": 12.491474,
+      "km": 8.959
+    },
+    {
+      "name": "Circo Massimo",
+      "lat": 41.883486,
+      "lon": 12.487731,
+      "km": 9.903
+    },
+    {
+      "name": "Piramide",
+      "lat": 41.875651,
+      "lon": 12.481967,
+      "km": 10.947
+    },
+    {
+      "name": "Garbatella",
+      "lat": 41.866523,
+      "lon": 12.483034,
+      "km": 12.01
+    },
+    {
+      "name": "Basilica San Paolo",
+      "lat": 41.855981,
+      "lon": 12.47811,
+      "km": 13.251
+    },
+    {
+      "name": "Marconi",
+      "lat": 41.848836,
+      "lon": 12.475439,
+      "km": 14.087
+    },
+    {
+      "name": "EUR Magliana",
+      "lat": 41.839597,
+      "lon": 12.463477,
+      "km": 15.551
+    },
+    {
+      "name": "EUR Palasport",
+      "lat": 41.830075,
+      "lon": 12.46597,
+      "km": 16.891
+    },
+    {
+      "name": "EUR Fermi",
+      "lat": 41.82864,
+      "lon": 12.470875,
+      "km": 17.328
+    },
+    {
+      "name": "Laurentina",
+      "lat": 41.827156,
+      "lon": 12.480614,
+      "km": 18.16
+    }
+  ],
+  "B1": [
+    {
+      "name": "Jonio",
+      "lat": 41.947262,
+      "lon": 12.527682,
+      "km": 0.0
+    },
+    {
+      "name": "Conca d’Oro",
+      "lat": 41.938985,
+      "lon": 12.527365,
+      "km": 0.99
+    },
+    {
+      "name": "Libia",
+      "lat": 41.931722,
+      "lon": 12.519144,
+      "km": 2.078
+    },
+    {
+      "name": "Sant’Agnese/Annibaliano",
+      "lat": 41.923799,
+      "lon": 12.516149,
+      "km": 3.048
+    },
+    {
+      "name": "Bologna",
+      "lat": 41.913665,
+      "lon": 12.52081,
+      "km": 4.425
+    }
+  ],
+  "sources": [
+    "https://romamobilita.it/sites/default/files/rome_static_gtfs.zip",
+    "https://creativecommons.org/licenses/by/3.0/it/",
+    "https://www.romametropolitane.it/articolo.asp?CodArt=10836&CodMenu=0",
+    "https://www.romametropolitane.it/gare/20190304/10%20TF001%20-%20Piano%20schematico%20Linea%20A-signed.pdf",
+    "https://www.romametropolitane.it/gare/20190304/12%20TF002%20-%20Piano%20schematico%20Linea%20B-signed.pdf"
+  ],
+  "notes": "Stop coordinates and cumulative distances adapted from Roma Servizi per la Mobilità, GTFS, 21 December 2026 (CC BY 3.0 Italia). Outbound shape IDs 50818, 50820 and 56083. These are service distances, not engineering chainages. B1 joins B at Bologna. Shared stations beyond Bologna are B km minus 0.862. Tunnel estimates derived from Roma Metropolitane schematic drawings TF001 and TF002 (2019), rescaled to GTFS stop spacing."
+}

@@ -1,0 +1,532 @@
+[
+  {
+    "name": "Battistini",
+    "line": "A",
+    "file": "A01.webp",
+    "author": "Sergio D’Afflitto",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Roma_metro_A_Battistini_banchina.jpg",
+    "caption": "Dark columns along the terminal platforms, 2015"
+  },
+  {
+    "name": "Cornelia",
+    "line": "A",
+    "file": "A02.webp",
+    "author": "Notafly",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Cornelia_Metro_Station_internal_escalator.jpg",
+    "caption": "The long escalator shaft, 2008"
+  },
+  {
+    "name": "Baldo degli Ubaldi",
+    "line": "A",
+    "file": "A03.webp",
+    "author": "Guybrush Threepwood",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Baldo_degli_Ubaldi.JPEG",
+    "caption": "Rust-coloured panels beside the track, 2014"
+  },
+  {
+    "name": "Valle Aurelia",
+    "line": "A",
+    "file": "A04.webp",
+    "author": "Lalupa",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:M18_MA_Valle_Aurelia_binari_1180041.JPG",
+    "caption": "Red and cream cladding along the platform, 2010"
+  },
+  {
+    "name": "Cipro",
+    "line": "A",
+    "file": "A05.webp",
+    "author": "Alexdevil",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cipro.jpg",
+    "caption": "Station entrance and ticket hall, 2011"
+  },
+  {
+    "name": "Ottaviano",
+    "line": "A",
+    "file": "A06.webp",
+    "author": "Chabe01",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Station_M%C3%A9tro_Ligne_A_Ottaviano_San_Pietro_-_Rome_(IT62)_-_2021-08-29_-_2.jpg",
+    "caption": "View through the columns to the opposite platform, 2021"
+  },
+  {
+    "name": "Lepanto",
+    "line": "A",
+    "file": "A07.webp",
+    "author": "Mint0ri",
+    "license": "CC0 1.0",
+    "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_A_-_Lepanto_-_Platform_02.jpg",
+    "caption": "Battistini-bound platform and seating, 2024"
+  },
+  {
+    "name": "Flaminio",
+    "line": "A",
+    "file": "A08.webp",
+    "author": "Mint0ri",
+    "license": "CC0 1.0",
+    "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_A_-_Flaminio_-_Platform_01.jpg",
+    "caption": "A train beside the curved tunnel lining, 2024"
+  },
+  {
+    "name": "Spagna",
+    "line": "A",
+    "file": "A09.webp",
+    "author": "Chabe01",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Station_M%C3%A9tro_Ligne_A_Spagna_-_Rome_(IT62)_-_2021-08-29_-_1.jpg",
+    "caption": "A train alongside the tiled platform, 2021"
+  },
+  {
+    "name": "Barberini",
+    "line": "A",
+    "file": "A10.webp",
+    "author": "Mint0ri",
+    "license": "CC0 1.0",
+    "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_A_-_Barberini_-_Platform_01.jpg",
+    "caption": "Anagnina-bound platform, 2024"
+  },
+  {
+    "name": "Repubblica",
+    "line": "A",
+    "file": "A11.webp",
+    "author": "Guybrush Threepwood",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Repubblica_(banchina).jpeg",
+    "caption": "Ribbed vault above the tracks, 2008"
+  },
+  {
+    "name": "Termini",
+    "line": "A",
+    "file": "A12.webp",
+    "author": "Guybrush Threepwood",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Termini_(line_A_platform).jpg",
+    "caption": "Line A platform and tunnel mouth, 2017"
+  },
+  {
+    "name": "Vittorio Emanuele",
+    "line": "A",
+    "file": "A13.webp",
+    "author": "Chabe01",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Station_M%C3%A9tro_Ligne_A_Vittorio_Emanuele_-_Rome_(IT62)_-_2021-08-29_-_2.jpg",
+    "caption": "Orange signs above the connecting passage, 2021"
+  },
+  {
+    "name": "Manzoni",
+    "line": "A",
+    "file": "A14.webp",
+    "author": "Sergio D’Afflitto",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Roma_Metro_A_Manzoni_platform.jpg",
+    "caption": "The panelled tunnel wall, 2022"
+  },
+  {
+    "name": "San Giovanni",
+    "line": "A",
+    "file": "A15.webp",
+    "author": "Chabe01",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Station_M%C3%A9tro_Ligne_A_San_Giovanni_-_Rome_(IT62)_-_2021-08-29_-_10.jpg",
+    "caption": "Line A platform with exposed tunnel lining, 2021"
+  },
+  {
+    "name": "Re di Roma",
+    "line": "A",
+    "file": "A16.webp",
+    "author": "Daniele Schirmo aka Frankie688",
+    "license": "CC BY-SA 2.5 it",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/2.5/it/",
+    "url": "https://commons.wikimedia.org/wiki/File:S_300_(dietro_-_in_transito).jpg",
+    "caption": "A CAF train on Line A, 2006"
+  },
+  {
+    "name": "Ponte Lungo",
+    "line": "A",
+    "file": "A17.webp",
+    "author": "Ripetto",
+    "license": "Public domain",
+    "licUrl": "https://commons.wikimedia.org/wiki/File:Ponte_Lungo-Metropolitana_di_Roma.jpg#Licensing",
+    "url": "https://commons.wikimedia.org/wiki/File:Ponte_Lungo-Metropolitana_di_Roma.jpg",
+    "caption": "Station lettering and exit signs, 2009"
+  },
+  {
+    "name": "Furio Camillo",
+    "line": "A",
+    "file": "A18.webp",
+    "author": "Nicholas Gemini",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Metropolitana_di_Roma_linea_A_-_Furio_Camillo.JPG",
+    "caption": "Grey tunnel panels and a red nameplate, 2014"
+  },
+  {
+    "name": "Colli Albani",
+    "line": "A",
+    "file": "A19.webp",
+    "author": "Ripetto",
+    "license": "Public domain",
+    "licUrl": "https://commons.wikimedia.org/wiki/File:Colli_Albani-Metropolitana_di_Roma.jpg#Licensing",
+    "url": "https://commons.wikimedia.org/wiki/File:Colli_Albani-Metropolitana_di_Roma.jpg",
+    "caption": "View from the train (uploaded in 2009)"
+  },
+  {
+    "name": "Arco di Travertino",
+    "line": "A",
+    "file": "A20.webp",
+    "author": "Lalupa",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Metro_A_-_Arco_di_Travertino.jpg",
+    "caption": "Mosaic by the Via Arco di Travertino exit, 2008"
+  },
+  {
+    "name": "Porta Furba - Quadraro",
+    "line": "A",
+    "file": "A21.webp",
+    "author": "Ripetto",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:PortaFurba-Quadraro_inside.jpg",
+    "caption": "A row of dark columns divides the tracks, 2010"
+  },
+  {
+    "name": "Numidio Quadrato",
+    "line": "A",
+    "file": "A22.webp",
+    "author": "Daniele.Brundu",
+    "license": "CC BY 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Rome_Metro_Line_A_-_Numidio_Quadrato.jpg",
+    "caption": "Mosaics and signs on the Battistini side, 2014"
+  },
+  {
+    "name": "Lucio Sestio",
+    "line": "A",
+    "file": "A23.webp",
+    "author": "LittleT889",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Lucio_Sestio_(Rome_Metro)_-_Interior.jpg",
+    "caption": "The concourse and ticket booth, 2019"
+  },
+  {
+    "name": "Giulio Agricola",
+    "line": "A",
+    "file": "A24.webp",
+    "author": "Fabyrav",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Metro_A_-_Giulio_Agricola.jpg",
+    "caption": "Orange sign across the tracks, 2012"
+  },
+  {
+    "name": "Subaugusta",
+    "line": "A",
+    "file": "A25.webp",
+    "author": "Mint0ri",
+    "license": "CC0 1.0",
+    "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_A_-_Subaugusta_-_Platform_02.jpg",
+    "caption": "Battistini-bound platform, 2024"
+  },
+  {
+    "name": "Cinecittà",
+    "line": "A",
+    "file": "A26.webp",
+    "author": "Ripetto",
+    "license": "Public domain",
+    "licUrl": "https://commons.wikimedia.org/wiki/File:Cinecitta-Metropolitana_di_Roma.jpg#Licensing",
+    "url": "https://commons.wikimedia.org/wiki/File:Cinecitta-Metropolitana_di_Roma.jpg",
+    "caption": "A platform beneath the orange station band, 2009"
+  },
+  {
+    "name": "Anagnina",
+    "line": "A",
+    "file": "A27.webp",
+    "author": "Andreas.",
+    "license": "CC BY-SA 2.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Roma_Metro_at_Anagnina_Station.jpg",
+    "caption": "Train at the line’s south-eastern terminus, 2008"
+  },
+  {
+    "name": "Rebibbia",
+    "line": "B",
+    "file": "B01.webp",
+    "author": "Croberto68",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Roma_Metropolitana_B_-_Stazione_Rebibbia_01.JPG",
+    "caption": "The brick-lined approach to the entrance, 2010"
+  },
+  {
+    "name": "Ponte Mammolo",
+    "line": "B",
+    "file": "B02.webp",
+    "author": "Lalupa",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Metro_B_-_stazione_Ponte_Mammolo_1010801.JPG",
+    "caption": "Daylight on the elevated platforms, 2007"
+  },
+  {
+    "name": "Santa Maria del Soccorso",
+    "line": "B",
+    "file": "B03.webp",
+    "author": "Nicholas Gemini",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Metropolitana_di_Roma_linea_B_-_Santa_Maria_del_Soccorso.jpg",
+    "caption": "Blue station sign above the entrance, 2014"
+  },
+  {
+    "name": "Pietralata",
+    "line": "B",
+    "file": "B04.webp",
+    "author": "Fabyrav",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Stazione_Pietralata-interno.jpg",
+    "caption": "Yellow and grey bands on the platform walls, 2014"
+  },
+  {
+    "name": "Monti Tiburtini",
+    "line": "B",
+    "file": "B05.webp",
+    "author": "Sergio D’Afflitto",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Roma_-_Metro_B_Monti_Tiburtini_panoramica_ingresso.jpg",
+    "caption": "Recessed entrance between brick walls, 2015"
+  },
+  {
+    "name": "Quintiliani",
+    "line": "B",
+    "file": "B06.webp",
+    "author": "Sergio D’Afflitto",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Roma_-_Quintiliani_Metro_B_-_Esterno.jpg",
+    "caption": "Metro sign above the entrance stairs, 2015"
+  },
+  {
+    "name": "Tiburtina FS",
+    "line": "B",
+    "file": "B07.webp",
+    "author": "CAPTAIN RAJU",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Tiburtina_Metro_B_Station_in_2021.04.jpg",
+    "caption": "Parallel platforms under a low concrete roof, 2021"
+  },
+  {
+    "name": "Bologna",
+    "line": "B",
+    "file": "B08.webp",
+    "author": "Guybrush Threepwood",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Bologna_Rome_Metro.JPEG",
+    "caption": "A red column at the junction station, 2014"
+  },
+  {
+    "name": "Policlinico",
+    "line": "B",
+    "file": "B09.webp",
+    "author": "Alexdevil",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Policlinico_(metropolitana_di_Roma).jpg",
+    "caption": "Station lettering on the tunnel wall, 2012"
+  },
+  {
+    "name": "Castro Pretorio",
+    "line": "B",
+    "file": "B10.webp",
+    "author": "Sergio D’Afflitto",
+    "license": "CC BY-SA 3.0 it",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/it/",
+    "url": "https://commons.wikimedia.org/wiki/File:2012-07-04_Roma_Metro_B_Castro_Pretorio_scalinata.jpg",
+    "caption": "Street entrance with a blue station sign, 2012"
+  },
+  {
+    "name": "Termini",
+    "line": "B",
+    "file": "B11.webp",
+    "author": "Sergio D’Afflitto",
+    "license": "CC BY-SA 3.0 it",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/it/",
+    "url": "https://commons.wikimedia.org/wiki/File:2013-04-25_Roma_Termini_Metro_B.jpg",
+    "caption": "Line B platforms beneath the illuminated vault, 2013"
+  },
+  {
+    "name": "Cavour",
+    "line": "B",
+    "file": "B12.webp",
+    "author": "Ripetto",
+    "license": "Public domain",
+    "licUrl": "https://commons.wikimedia.org/wiki/File:Cavour-Metropolitana_di_Roma.jpg#Licensing",
+    "url": "https://commons.wikimedia.org/wiki/File:Cavour-Metropolitana_di_Roma.jpg",
+    "caption": "Exposed stone wall and platform signs, 2009"
+  },
+  {
+    "name": "Colosseo",
+    "line": "B",
+    "file": "B13.webp",
+    "author": "Mint0ri",
+    "license": "CC0 1.0",
+    "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_B_-_Colosseo_-_Platform_02.jpg",
+    "caption": "Looking across to the Rebibbia-bound platform, 2024"
+  },
+  {
+    "name": "Circo Massimo",
+    "line": "B",
+    "file": "B14.webp",
+    "author": "Lalupa",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Metro_B_-_Circo_Massimo_00888.JPG",
+    "caption": "The two platforms seen along the tracks, 2006"
+  },
+  {
+    "name": "Piramide",
+    "line": "B",
+    "file": "B15.webp",
+    "author": "Chabe01",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Station_M%C3%A9tro_Ligne_B_Piramide_-_Rome_(IT62)_-_2021-08-29_-_7.jpg",
+    "caption": "Canopies over the open cutting, 2021"
+  },
+  {
+    "name": "Garbatella",
+    "line": "B",
+    "file": "B16.webp",
+    "author": "Luca F.",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:METRO_B_GARBATELLA_ROMA.JPG",
+    "caption": "A train under the translucent canopy, 2010"
+  },
+  {
+    "name": "Basilica San Paolo",
+    "line": "B",
+    "file": "B17.webp",
+    "author": "CAPTAIN RAJU",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Basilica_San_Paolo_Metro_B_Station_in_2021.04.jpg",
+    "caption": "Skylights over the platforms, 2021"
+  },
+  {
+    "name": "Marconi",
+    "line": "B",
+    "file": "B18.webp",
+    "author": "Sergio D’Afflitto",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Roma_Metro_B_Marconi_banchina_1.jpg",
+    "caption": "Red wall panels and a band of skylights, 2017"
+  },
+  {
+    "name": "EUR Magliana",
+    "line": "B",
+    "file": "B19.webp",
+    "author": "Blackcat (Sergio D’Afflitto)",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2013-02-14_Banchina_EUR_Magliana.jpg",
+    "caption": "The platform and overhead wires, 2013"
+  },
+  {
+    "name": "EUR Palasport",
+    "line": "B",
+    "file": "B20.webp",
+    "author": "Sergio D’Afflitto",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Roma_Metro_B_EUR_Palasport_marciapiede.jpg",
+    "caption": "Red tail lights beside the arched openings, 2017"
+  },
+  {
+    "name": "EUR Fermi",
+    "line": "B",
+    "file": "B21.webp",
+    "author": "Lalupa",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Metro_B_EUR_Fermi_1140968.JPG",
+    "caption": "Blue walls and arched openings, 2009"
+  },
+  {
+    "name": "Laurentina",
+    "line": "B",
+    "file": "B22.webp",
+    "author": "Guybrush Threepwood",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Laurentina.JPEG",
+    "caption": "The end of the covered platforms, 2014"
+  },
+  {
+    "name": "Jonio",
+    "line": "B1",
+    "file": "B101.webp",
+    "author": "Guybrush Threepwood",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Jonio_(Rome_Metro).jpeg",
+    "caption": "A wide view across the terminal tracks, 2015"
+  },
+  {
+    "name": "Conca d’Oro",
+    "line": "B1",
+    "file": "B102.webp",
+    "author": "Daniele.Brundu",
+    "license": "CC BY 2.0",
+    "licUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Inaugurazione_metro_B1.jpg",
+    "caption": "A train at the opening of the B1 branch, 2012"
+  },
+  {
+    "name": "Libia",
+    "line": "B1",
+    "file": "B103.webp",
+    "author": "Lalupa",
+    "license": "CC BY-SA 4.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Q17_-_v_le_Libia_-_Metro_B_Libia_-_scale,_mobili_e_non_P1060167.JPG",
+    "caption": "Escalators linking the station levels, 2014"
+  },
+  {
+    "name": "Sant’Agnese/Annibaliano",
+    "line": "B1",
+    "file": "B104.webp",
+    "author": "Nick-D",
+    "license": "CC BY-SA 3.0",
+    "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Southbound_platform_at_Sant'Agnese-Annibaliano_station_in_November_2013.JPG",
+    "caption": "Southbound platform towards Bologna, 2013"
+  }
+]

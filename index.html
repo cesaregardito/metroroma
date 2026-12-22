@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roma in Metro · Metro Simulator</title>
+<meta name="description" content="Explore Rome’s Metro A, B and B1 in an interactive 3D rail simulator. Drive from the cab, ride as a passenger, or visit the stations in photographs.">
+<meta name="theme-color" content="#101215">
+<link rel="icon" href="mark.svg"><link rel="preload" href="display.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="design.css">
+</head><body>
+<div id="home">
+  <img id="scene" src="A.webp" alt="">
+  <div class="shade"></div>
+  <div class="mark"><img src="mark.svg" alt="M"><strong>Metropolitana di Roma</strong></div>
+  <main>
+   <div id="brand"><h1>ROMA</h1><div id="sub"><span></span>METRO SIMULATOR</div></div>
+   <div class="setup">
+    <div class="segment" id="mode" role="group" aria-label="Play as">
+     <button data-a="passenger" aria-pressed="true"><i data-i="people"></i>Passenger</button>
+     <button data-a="driver" aria-pressed="false"><i data-i="wheel"></i>Driver</button>
+    </div>
+    <button id="choose" data-a="choose" title="Choose line, starting station and direction">
+     <span id="routeBadge" class="badge">A</span><span class="stop"><strong id="from">Battistini</strong><span id="to">Towards Anagnina</span></span>
+     <i data-i="sliders"></i>
+    </button>
+    <button class="hot" id="go" data-a="play" disabled><i data-i="play"></i><span>Start journey</span></button>
+   </div>
+  </main>
+  <footer>
+    <button data-a="map"><i data-i="map"></i>Network map</button>
+    <button data-a="gallery"><i data-i="image"></i>Stations</button>
+    <button data-a="help"><i data-i="circle"></i>Guide</button>
+  </footer>
+  <div class="lines" aria-label="Select line"><button data-a="A">A</button><button data-a="B">B</button><button data-a="B1">B1</button></div>
+</div>
+<div id="sim" hidden>
+ <canvas id="world" aria-label="Interactive railway. Drag to look around."></canvas><div id="shade"></div>
+ <canvas id="cab" hidden></canvas>
+ <button id="hud" data-a="map"><span class="badge"></span><span class="stop"><span id="eyebrow"></span><strong id="station"></strong><small id="meta"></small></span><i data-i="map"></i><span id="progress"><b></b></span></button>
+ <div id="hint"></div><div id="toolbar"></div>
+ <div id="controls"></div><div id="speed"></div>
+ <div id="end" hidden></div>
+</div>
+<nav>
+ <button data-a="sound" title="Sound" aria-label="Sound"></button>
+ <button data-a="settings" title="Settings" aria-label="Settings"><i data-i="settings"></i></button>
+ <button data-a="full" title="Full screen" aria-label="Full screen"><i data-i="full"></i></button>
+ <button data-a="pause" id="pause" title="Pause" aria-label="Pause" hidden><i data-i="pause"></i></button>
+</nav>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div id="modal"></div></dialog>
+<div id="error" hidden></div>
+<script type="module" src="main.js"></script>
+</body></html>
