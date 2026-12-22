@@ -1,3 +1,4 @@
+import {islandBoreLength} from './route.js?v=colli'
 import {stripRatio} from './segnaletica.js?v=pulizia'
 import {poster} from './manifesti.js?v=pulizia'
 import {platformLayout} from './walking.js?v=pulizia'
@@ -296,7 +297,10 @@ function station(m,r,s,a,t,d,i){
      let pt=(t,z)=>[x-sign*.19+sign*2.85*(t-.5)**2,t*4.76-.34,z]
      m.quad(pt(u,0),pt(u,d),pt(v,d),pt(v,0),type,.64+.19*u,2,1)
     }
-   }else m.side(x,-.38,0,d,4.84,type,.71,2,1)
+   }else{
+    m.side(x,-.38,0,d,4.84,type,.71,2,1)
+    if(s.layout==='island')m.side(x,4.46,0,d,.67,t.ceil,.72,2,.25)
+   }
    let h=/thin-band|white-stripe/.test(f)?.32:.46
    if(s.code.length!==4)m.side(x+sign*.043,2.5,0,d,h,/white-stripe/.test(f)?'#e5e3d9':s.band,.9)
    if(s.code.length!==4)m.side(x+sign*.068,2.49,d*.5-sign*2,d*.5+sign*2,h+.03,t.plaque,1.07)
@@ -377,6 +381,34 @@ function signal(m,x,z,stop){
  for(let j=0;j<3;j++){
   let col=stop?j==0?'#ff3321':black:j==2?'#66ff9c':black
   m.box(x,2.426-j*.25,z-.156,.161,.156,.06,col,1.4)
+ }
+}
+// A second tunnel runs past each end of the island. Its lining and rails
+// follow the return track as the two bores gradually converge.
+const boreWidth=2.25,spring=3.12,rise=1.77,archSteps=12
+function islandTunnel(m,a,r,s,end,d,depth){
+ const frame=m.transform,startX=r.separation(s),endX=r.separation(end)
+ m.transform=(x,y,z)=>frame(x+mix(startX,endX,z/d),y,z)
+ const light=.63*(1-clamp(depth/65))**2+.038
+ rail(m,a,0,0,d,light)
+ m.flat(-.31,-boreWidth,boreWidth,0,d,black,light)
+ tube(m,0,spring,rise,boreWidth,d,a.lining,light,0,Math.PI,archSteps)
+ for(const side of [-1,1]){
+  const x=side*boreWidth
+  m.side(x,-.31,0,d,spring+.31,a.tunnel,light,2,1)
+  m.box(x-side*.16,-.3,d/2,.32,.7,d,'#434042',light)
+  for(const y of [1.08,1.22,2.65])m.box(x-side*.08,y,d/2,.08,.08,d,'#252328',light)
+ }
+ m.transform=frame
+}
+
+function islandPortal(m,a,z,gap){
+ // Fill only the spandrels above the arch and the outer pier.
+ m.front(z,-.3,gap+boreWidth,gap+3,5.26,a.tunnel,.57)
+ const point=i=>[gap+boreWidth*Math.cos(i*Math.PI/archSteps),spring+rise*Math.sin(i*Math.PI/archSteps),z]
+ for(let i=0;i<archSteps;i++){
+  const p=point(i),q=point(i+1)
+  m.quad(p,q,[q[0],4.96,z],[p[0],4.96,z],a.tunnel,.57,.21,.6)
  }
 }
 function tunnel(m,a,d,i,r,s){
@@ -523,7 +555,7 @@ export class World{
   let r=this.r,a=this.a,open=r.open(mid)
   let m=new Mesh((x,y,z)=>{let p=r.pos(s+z,x,y);return [p.x,p.y,p.z]})
   m.people=[];m.flights=[];let lit=st?1:open?1.12:i%3===1?.79:.59
-  m.flat(-.325,-2.72,7.44,0,d,black)
+  m.flat(-.325,-2.72,st?.layout==='island'?r.separation(st.s)+2.72:7.44,0,d,black)
   rail(m,a,0,0,d,lit)
   const siding=r.line!=='A'&&r.original(mid)>18235
   let double=st?['side','island','split'].includes(st.layout):!r.single(mid)&&r.separation(mid)<5.4
@@ -542,13 +574,17 @@ export class World{
    const mouth=(at,z)=>r.original(at)===14162?marconiPortal(m,a,z):portal(m,z,double)
    if(r.open(s-.5))mouth(s,.01)
    if(r.open(end+.5))mouth(end,d-.01)
-   let prev=r.closest(mid),offset=Math.abs(mid-prev.s)-r.half
+   const prev=r.closest(mid),offset=Math.abs(mid-prev.s)-r.half
+   const island=prev.layout==='island'
+   if(island&&offset<islandBoreLength)islandTunnel(m,a,r,s,end,d,offset)
    if(offset<d*.65){
-    let z=mid>prev.s?.005:d-.005
+    const inset=island?0:.005,z=mid>prev.s?inset:d-inset
     const split=prev.layout==='split',gap=r.separation(prev.s)
-    m.front(z,4.95,-12,split?gap+3:16,6,a.tunnel,.73,5,2)
+    m.front(z,4.95,-12,split||island?gap+3:16,6,a.tunnel,.73,5,2)
     m.front(z,-.3,-9,-2.53,5.26,a.tunnel,.57,2,2)
-    m.front(z,-.3,double?6.82:2.53,split?gap-2.53:17,5.26,a.tunnel,.57,3,2)
+    const right=island?gap-boreWidth:split?gap-2.53:17
+    m.front(z,-.3,double?6.82:2.53,right,5.26,a.tunnel,.57,3,2)
+    if(island)islandPortal(m,a,z,gap)
     if(split){
      // Recess the black end behind the mouth so a car can roll out of sight.
      rail(m,a,gap,gap,d,.36)

@@ -1,3 +1,4 @@
+import {islandBoreLength} from './route.js?v=colli'
 import {carCount,lastCar,carCenter,doors,seatRows,seatPosition,concertCar} from './carriage.js?v=pulizia'
 import {Mesh,clamp} from './engine.js?v=pulizia'
 import {fleet} from './materials.js?v=pulizia'
@@ -232,12 +233,21 @@ export class Train{
    for(let j=0;j<carCount;j++){
     let d=opp-carCenter(j),k=r.closest(d)
     // Keep an entire car while either end is visible in the far bore.
-    const split=k.layout==='split'&&Math.abs(k.s-d)<r.half+10
+    const depth=Math.abs(k.s-d)-r.half
+    const split=k.layout==='split'&&depth<10
+    const island=k.layout==='island'&&depth<islandBoreLength-15
     if(stop&&(!split||k!==stop))continue
-    if(!split&&(Math.abs(k.s-d)<r.half?k.layout==='stacked':r.single(d)||r.separation(d)>5.4))continue
-    let p=r.pos(d,r.separation(split?k.s:d));if(!visible(g,p))continue
+    if(!split&&!island&&(depth<0?k.layout==='stacked':r.single(d)||r.separation(d)>5.4))continue
+    const p=r.pos(d,r.separation(split?k.s:d))
+    if(!visible(g,p))continue
+    if(island&&depth>-9){
+     // The return rail bends inwards. Align the car to that rail, not
+     // the heading of the player's parallel track.
+     const a=r.pos(d-9,r.separation(d-9)),b=r.pos(d+9,r.separation(d+9))
+     p.yaw=Math.atan2(b.x-a.x,b.z-a.z)
+    }
     if(j!==lastCar)p.yaw+=Math.PI
-    let l=r.open(d)||Math.abs(d-k.s)<r.half?1:.7
+    const l=island?.025+.975*(1-clamp(depth/75))**2:r.open(d)||depth<0?1:.7
     g.draw(j===0||j===lastCar?this.opposite:this.middle,p,l)
     g.draw(door?(j===lastCar?this.farTail:this.farDoors):this.shut,p,l)
     if(Math.abs(d-g.cam.s)<50)drawRiders(g,r,j,p,l,true)
