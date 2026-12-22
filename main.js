@@ -1,10 +1,10 @@
 import {Renderer,clamp} from './engine.js'
 import {assemble,Route,lineColors as colors} from './route.js?v=roma50'
-import {Service} from './service.js?v=roma50'
+import {Service} from './service.js?v=boarding1'
 import {Train} from './train.js?v=roma50'
-import {World} from './world.js?v=roma47'
-import {Sound} from './sound.js?v=folla1'
-import {concertDraw} from './atmosphere.js'
+import {World} from './world.js?v=boarding1'
+import {Sound} from './sound.js?v=boarding1'
+import {concertDraw} from './atmosphere.js?v=boarding1'
 import {cab} from './cab.js'
 import {icon} from './icons.js'
 import {currentExit,exitVector,isArcade} from './access.js?v=roma50'
@@ -257,7 +257,7 @@ function help(){
  <p>Listen for a busker on one train in five. The original, synthesised song is loudest in the third carriage, near the portable speaker. Board train takes you there on these journeys.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
  <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
- <p>Use assisted driving to let the train drive itself. In either mode, Skip goes to the approach to the next station.</p>
+ <p>Use assisted driving to let the train drive itself. Skip is available on board once you are clear of the doorway. From the platform, the train cameras are previews. Return to Platform to continue walking.</p>
  <div class="row rule"><span>Look around · zoom</span><b>Drag · wheel</b></div>
  ${[['Walk','W A S D'],['Turn','← / →'],['Change power','W / S'],['Board or doors','Space'],['Change camera','C'],['Reset view','R'],['Next approach','N'],['Horn','H'],['Map','M'],['Station photo','G'],['Pause','Esc']].map(([t,k])=>'<div class="row">'+t+'<kbd>'+k+'</kbd></div>').join('')}
  <button class="secondary" data-a="credits">About the reconstruction</button></div>`)
@@ -335,7 +335,7 @@ function action(a){
   case 'platform':{
    const gate=currentExit(u)
    if(!gate)break
-   u.select('platform')
+   u.pan=0;u.tilt=0;u.zoom=1
    const s=u.at
    u.walker.z=gate.z+(s.layout==='island'?-6.1:isArcade(u.r,s,false)?2.5:0)
    u.walker.x=s.side*2.08
@@ -346,13 +346,16 @@ function action(a){
   case 'pause':pause();break
   case 'home':home();break
   case 'enter':u.enter();break
-  case 'leave':if(u.state=='dwell'){u.holds=true;u.select('platform')}break
+  case 'leave':u.stepOff();if(dialog.open)close();break
+  case 'depart':u.close();break
   case 'camera':{
+   if(u.inDoor){u.note('Step clear of the doorway');break}
    let choices=['car','cab','front','outside']
-   if(u.state=='dwell'&&!u.driver)choices.push('platform')
-   modal('views','Camera','<div class="stack">'+choices.map(v=>'<button class="secondary" data-a="view-'+v+'">'+(v==u.view?icon('check'):'')+views[v]+'</button>').join('')+'<button class="hot" data-a="reset">Reset view</button></div>')
+   if(u.onPlatform)choices.unshift('platform')
+   const leave=u.state==='dwell'&&u.onBoard&&!u.driver?btn('leave','doors','Step off','secondary'):''
+   modal('views','Camera','<div class="stack">'+(u.onPlatform?'<p>Preview the train without leaving the platform.</p>':'')+choices.map(v=>'<button class="secondary" data-a="view-'+v+'">'+(v==u.view?icon('check'):'')+views[v]+'</button>').join('')+leave+'<button class="hot" data-a="reset">Reset view</button></div>')
    break}
-  case 'cycle':u.select(({car:'cab',cab:'front',front:'outside',outside:'car',platform:'car'})[u.view]);u.holds=false;if(u.state=='dwell')u.timer=0;break
+  case 'cycle':u.select(({car:'cab',cab:'front',front:'outside',outside:u.onPlatform?'platform':'car',platform:'car'})[u.view]);break
   case 'reset':u.pan=0;u.tilt=0;u.zoom=1;close();break
   case 'horn':audio.horn();break
   case 'assist':u.assist=!u.assist;u.power=0;u.note(u.assist?'Assisted driving on':'Manual driving');break
@@ -366,20 +369,20 @@ function action(a){
   case 'turn':start=reverse?0:net[line].length-1;reverse=!reverse;play();break
   case 'rate':clock=clock===8?1:clock*2;u.rate=clock;break
   default:if(a?.startsWith('guide-')){u.exitTarget=u.at.gates[+a.slice(6)];u.hintEnd=0;close()}
-  else if(a?.startsWith('view-')){u.select(a.slice(5));u.holds=false;if(u.state=='dwell')u.timer=0;close()}
+  else if(a?.startsWith('view-')){u.select(a.slice(5));close()}
  }
 }
 const btn=(a,img,txt,cls='ctrl',title=txt)=>'<button data-a="'+a+'" class="'+cls+'" title="'+title+'" aria-label="'+title+'">'+(img?icon(img):'')+(txt?'<span>'+txt+'</span>':'')+'</button>'
 function controls(u,inside){
- let stop=u.state=='dwell',ready=u.state=='run',foot=u.view=='platform'
- let key=[u.view,u.state,u.holds,u.assist,u.index,u.rate,ready&&u.stopped,u.next?.name,!!inside].join('|')
+ let stop=u.state=='dwell',ready=u.state=='run',foot=u.onPlatform
+ let key=[u.view,u.state,foot,u.inDoor,u.holds,u.assist,u.index,u.rate,ready&&u.stopped,u.next?.name,!!inside].join('|')
  if(controlKey===key)return
  controlKey=key
  show('#joystick',u.onFoot)
  if(!u.onFoot)releaseStick()
  $('#toolbar').innerHTML=btn('camera','camera',views[u.view],'ctrl','Camera')+btn('gallery','image','','ctrl','Station guide')+
  (u.driver?btn('horn','horn','','ctrl','Horn'):'')+btn('rate','',u.rate+'×','ctrl','Simulation speed')+
- (u.next?btn('skip','skip','','ctrl','Skip to next approach'):'')
+ (u.canSkip?btn('skip','skip','','ctrl','Skip to next approach'):'')
  let c=''
  show('#end',false)
  if(u.state=='missed'){
@@ -389,26 +392,30 @@ function controls(u,inside){
   $('#end').innerHTML='<div class="stack"><span class="small">End of the line</span><h2>'+u.at.name+'</h2><p>'+stopCount(u.performance.length)+' · '+((u.at.s-u.r.stops[u.start].s)/1000).toFixed(1)+' km · '+duration(u.elapsed)+'</p>'+
   (manual.length?'<p>'+manual.length+(manual.length===1?' manual stop · ':' manual stops · ')+(manual.reduce((a,b)=>a+b.error,0)/manual.length).toFixed(1)+' m mean error<br>'+Math.round(manual.reduce((a,b)=>a+b.limit,0))+' s over limit</p>':'')+
   btn('turn','swap','Return journey','hot')+btn('leave','doors','Step onto platform','secondary')+btn('home','','Main menu','secondary')+'</div>';show('#end',true)
+ }else if(u.previewing){
+  c=btn('view-platform','back','Back to platform','primary')
+  if(!u.ended)c+=btn('enter','train','Board train')
  }else if(inside){
   c=btn('platform','back','Platform','primary')
  }else if(foot){
   c+=btn('exits','','Exits')
-  c+=(u.ended?btn('turn','swap','Return trip','primary'):btn('enter','train','Board train','primary'))
+  if(!u.inDoor)c+=(u.ended?btn('turn','swap','Return trip','primary'):btn('enter','train','Board train','primary'))
  }else if(u.driver){
   c+=btn('assist','wheel',u.assist?'Manual':'Assist','ctrl',u.assist?'Take control':'Assisted driving')
   if(stop||ready&&u.stopped)c+=btn('enter','doors',stop?'Close doors':'Open doors','primary')
   if(ready&&!u.assist)c+='<div class="traction"><b id="notch"></b>'+btn('less','','−')+btn('more','','+')+btn('neutral','','Coast')+btn('brake','','Brake')+'</div>'
  }else if(stop){
-  c+=btn('leave','doors','Step off')+btn('hold',u.holds?'play':'pause',u.holds?'Resume':'Wait')+btn('enter','play','Depart','primary')
+  c+=btn('leave','doors','Step off')+btn('hold',u.holds?'play':'pause',u.holds?'Resume':'Wait')
+  if(u.onBoard)c+=btn('depart','play','Depart','primary')
  }else if(ready)c+=btn('cycle','camera','Change view')
  $('#controls').innerHTML=c
  $('#speed').innerHTML=foot?'':'<div><strong id="kmh"></strong><small>km/h</small></div><b class="limit"></b>'
 }
 function hud(u,cam){
  const inside=currentExit(u)
- if(inside||u.view!=='platform'||(u.exitTarget&&!u.at.gates.includes(u.exitTarget)))u.exitTarget=null
+ if(inside||!u.onPlatform||(u.exitTarget&&!u.at.gates.includes(u.exitTarget)))u.exitTarget=null
  controls(u,inside)
- let moving=u.state=='run'||u.state=='missed',foot=u.view=='platform'
+ let moving=u.state=='run'||u.state=='missed',foot=u.onPlatform
  $('#eyebrow').textContent=moving?'Next stop':u.ended?'Terminus':u.state=='closing'?'Doors closing':u.state=='opening'?'Doors opening':'Now at'
  $('#station').textContent=moving?u.target.name:u.at.name
  $('#meta').textContent=moving?Math.max(0,Math.round(u.dist))+' m · '+u.r.dest:u.ended?'End of the line':'Towards '+u.r.dest
@@ -421,13 +428,14 @@ function hud(u,cam){
  if($('#notch'))$('#notch').textContent=u.power==0?'Coasting':(u.power<0?'Brake ':'Power ')+Math.round(Math.abs(u.power)*100)+'%'
  if(u.state=='closing')title='Stand clear of the doors'
  else if(u.inDoor)title='Step clear of the doorway'
+ else if(u.previewing)title='Preview · You’re on the platform'
  else if(u.hintEnd>u.elapsed)title=u.hint
  else if(u.state=='dwell'&&!foot&&!u.ended){
   title=u.driver&&!u.assist?'Doors open':u.holds?'Waiting at station':'Departure in '+Math.ceil(7-u.timer)+' s'
  }else if(moving&&u.driver&&!u.assist&&helpful){
   title=u.overspeed?'Speed limit exceeded':u.dist<=(u.r.line=='A'?5:10)&&u.stopped?'Open doors · Space':u.stopped?'Increase power · W':u.dist<=u.brakeAt+6?'Brake now':u.dist<u.brakeAt+44?'Prepare to brake':''
  }
- if(u.exitTarget)showDirection(u)
+ if(u.exitTarget&&!u.previewing)showDirection(u)
  else {
   $('#hint').classList.remove('guidance')
   if(inside)title=inside.label
@@ -482,7 +490,7 @@ function loop(t){
  }
  let state=u.state,s=u.s
  u.update(dt*u.rate)
- audio.update({speed:u.v,accel:u.a,mode:u.view,tunnel:u.tunnel,passing:u.passing,paused:false})
+ audio.update({speed:u.v,accel:u.a,mode:u.soundView,tunnel:u.tunnel,passing:u.passing,paused:false})
  const cue=audio.onboard(u,announcements),caption=$('#soundtrack')
  if(caption.textContent!==cue)caption.textContent=cue
  if(u.concert){
@@ -490,8 +498,8 @@ function loop(t){
   else if(u.songTime>=0){
    u.silentPlayed=true
    u.songTime=u.songTime+dt<19?u.songTime+dt:-1
-  }else if(!u.silentPlayed&&u.view==='car')u.songTime=0
-  const nearby=u.view==='car'?u.walker.car===2:u.view==='platform'&&Math.abs(u.walker.z-1.94)<9
+  }else if(!u.silentPlayed&&u.soundView==='car')u.songTime=0
+  const nearby=u.soundView==='car'?u.walker.car===2:u.soundView==='platform'&&Math.abs(u.walker.z-1.94)<9
   if(nearby&&t-lastRender>(u.songTime>=0?30:115))dirty=true
  }
  let cam=u.camera()

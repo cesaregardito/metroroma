@@ -27,14 +27,14 @@ export class Atmosphere{
   this.playAt=null
  }
  next(u,t,announcements,quiet,performing){
-  const atDoor=u.view==='platform'&&u.door>.75&&Math.abs(u.walker.z-1.94)<4.4&&Math.abs(u.walker.x)<4.2
-  if(this.concert&&this.playAt===null&&(u.view==='car'||atDoor||(u.driver&&u.state==='run')))this.playAt=t+.65
+  const atDoor=u.soundView==='platform'&&u.door>.75&&Math.abs(u.walker.z-1.94)<4.4&&Math.abs(u.walker.x)<4.2
+  if(this.concert&&this.playAt===null&&(u.soundView==='car'||atDoor||(u.driver&&u.state==='run')))this.playAt=t+.65
   if(!quiet||performing||u.ended)return
-  const onTrain=u.view==='car'||(u.driver&&u.view==='cab')
+  const onTrain=u.soundView==='car'||(u.driver&&u.soundView==='cab')
   if(this.playAt!==null&&t>=this.playAt&&(onTrain||atDoor))return 'song'
   if(t<this.warningAt||!announcements||u.state==='opening'||u.state==='closing')return
   // Leave the departure and arrival calls clear.
-  if(u.state==='dwell'&&u.view!=='platform'&&!u.holds&&u.auto&&7-u.timer<4.2*u.rate)return
+  if(u.state==='dwell'&&u.soundView!=='platform'&&!u.holds&&u.auto&&7-u.timer<4.2*u.rate)return
   if(u.state==='run'&&u.dist<4.2*u.rate*(u.v+2))return
   return 'warning'
  }
@@ -47,10 +47,10 @@ export class Atmosphere{
 // The loudspeaker is in car 3, 1.94 metres ahead of the train centre.
 // Once it starts, you can still hear it through the open doors as you walk past.
 export function musicLevel(u){
- if(u.view==='car'){
+ if(u.soundView==='car'){
   const d=Math.abs(45-18*u.walker.car+u.walker.z-1.94)
   return .30+.46/(1+d/15)
  }
- if(u.view==='platform')return .36*u.door/(1+Math.hypot(u.walker.x-1,u.walker.z-1.94)/6)
- return u.view==='cab'?.12:.035
+ if(u.soundView==='platform')return .36*u.door/(1+Math.hypot(u.walker.x-1,u.walker.z-1.94)/6)
+ return u.soundView==='cab'?.12:.035
 }

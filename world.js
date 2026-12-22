@@ -1,5 +1,5 @@
 import {poster} from './manifesti.js?v=roma47'
-import {fixtures} from './walking.js?v=roma50'
+import {fixtures} from './walking.js?v=boarding1'
 import {platformWidth} from './access.js?v=roma50'
 import {eurHall,platformDetails,entrance} from './architecture.js?v=roma47'
 import {overpass,marconiPortal,sharedPlatform} from './south.js?v=roma47'

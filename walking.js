@@ -80,9 +80,10 @@ export class Walker{
  constructor(){
   this.x=0;this.z=0;this.car=0;this.travel=0;this.speed=0
  }
- reset(u){
+ reset(u,onPlatform){
+  this.onPlatform=onPlatform
   this.speed=0;this.travel=0;this.car=0;this.bearing=null
-  if(u.view==='platform'){
+  if(onPlatform){
    this.x=u.at.side*(isArcade(u.r,u.at,false)?2.84:u.r.line==='A'?3.74:3.88);this.z=59
    this.prepare(u)
   }else{
@@ -102,13 +103,15 @@ export class Walker{
  // On the platform z is relative to the stop. In a car it is relative to
  // that car's centre. Keep the same world pose on crossing an open doorway.
  step(u,dx,dz){
-  const platform=u.view==='platform',side=u.at.side,offset=u.s-u.at.s
+  if(!u.onFoot)return
+  const platform=this.onPlatform,side=u.at.side,offset=u.s-u.at.s
   const p={x:this.x+dx,z:this.z+dz}
   const j=platform?nearestCar(p.z-offset):this.car,center=carCenter(j)+offset
   const localZ=platform?p.z-center:p.z
   const door=clamp(Math.round((localZ+6)/4),0,3)*4-6
   const open=!u.driver&&!u.ended&&u.state==='dwell'&&u.door===1
-  const between=side*this.x>carWall+.0001&&side*this.x<platformEdge-.0001
+  const between=side*this.x>carWall+.0001&&side*this.x<platformEdge-.0001&&
+   Math.abs(this.z-(platform?center:0)-door)<=.46001
   // Only intentional movement towards an opening crosses the tactile edge.
   const allowed=open&&(between||(Math.abs(localZ-door)<.46&&Math.abs(dx)>.55*Math.abs(dz)))
   let x=side*p.x
@@ -124,7 +127,7 @@ export class Walker{
    stationArea(u,p,this)
    p.z=clamp(p.z,-u.r.half+.5,u.r.half-.5)
    if(allowed&&side*p.x<1.46){
-    p.z-=center;this.car=j;u.view='car';u.timer=0;u.holds=false;u.hintEnd=0
+    p.z-=center;this.car=j;this.onPlatform=false;u.view='car';u.timer=0;u.holds=false;u.hintEnd=0
    }
   }else{
    p.x=side*clamp(x,-carWall,allowed?platformEdge:carWall)
@@ -133,8 +136,11 @@ export class Walker{
    for(const b of seats)separate(p,b)
    for(const b of riders(u.r,j))if(!b.seated)separate(p,b)
    if(u.concert&&j===2){separate(p,speaker);separate(p,busker)}
+   // A passenger or a seat can push us back towards the wall. Only a
+   // genuine doorway can extend the walking area beyond the saloon.
+   p.x=side*clamp(side*p.x,-carWall,allowed?platformEdge:carWall)
    if(allowed&&side*p.x>=1.46){
-    p.z+=center;u.view='platform';this.prepare(u);u.holds=true;u.hintEnd=0
+    p.z+=center;this.onPlatform=true;u.view='platform';this.prepare(u);u.holds=true;u.timer=0;u.hintEnd=0
    }
   }
   this.x=p.x;this.z=p.z
@@ -144,7 +150,7 @@ export class Walker{
   if(!length||dt<=0){this.speed=0;return false}
   if(this.bearing===null)this.bearing=this.heading(u)
   const angle=this.bearing+u.pan,c=Math.cos(angle),s=Math.sin(angle)
-  const speed=(u.view==='platform'?3.8:2.35)*Math.min(1,length)
+  const speed=(this.onPlatform?3.8:2.35)*Math.min(1,length)
   const prev=this.speed;this.speed=Math.min(speed,this.speed+dt*19)
   const distance=(this.speed+Math.min(prev,speed))*.5*dt
   const steps=Math.max(1,Math.ceil(distance/.055)),scale=distance/steps/length
@@ -156,10 +162,10 @@ export class Walker{
   }
   return true
  }
- get threshold(){return Math.abs(this.x)>carWall+.0001&&Math.abs(this.x)<platformEdge-.0001}
+ get threshold(){return this.onPlatform?Math.abs(this.x)<platformEdge-.0001:Math.abs(this.x)>carWall+.0001}
  // Rigid carriage coordinates keep the aisle aligned even on tight curves.
  pose(u){
-  if(u.view==='platform'){
+  if(this.onPlatform){
    const s=u.at.s+this.z
    return {...u.r.pos(s,this.x,2.58),s}
   }

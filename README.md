@@ -33,7 +33,7 @@ Choose a line and tap the departure station to set the starting point and direct
 | Space | Board or operate the doors |
 | X / H | Coast or sound the horn |
 | C / R | Cycle cameras or reset the view |
-| N | Skip to the next station approach |
+| N | Skip to the next station approach once aboard |
 | M / G | Open the map or station guide |
 | Esc | Pause |
 
@@ -41,7 +41,9 @@ On a phone, drag the stick at bottom left with one thumb and use the other to lo
 
 Each group of five new journeys includes one randomly chosen train with a singing guitarist. The browser remembers which slots remain between visits when local storage is available. You can [try the performance at EUR Palasport](https://cesaregardito.github.io/metroroma/?v=roma50&station=B20&concerto=1) outside the normal rotation. Tap **Start journey** and **Board train** to enter carriage three on a musical journey. Boarding on foot always puts you in the carriage you choose. The music gets quieter farther from the speaker and during announcements.
 
-On the platform, tap **Exits** and pick a destination. The yellow arrow tracks the direction to push the stick as you turn. Follow the platform signs through the passages and halls, then retrace your steps or tap **Platform** to return. The train waits for you. Approaching a carriage, crossing the threshold and looking out through a window use the same six-car model.
+The train waits while you are on the platform or in a doorway. Camera views from the platform are previews. Tap **Back to platform** to resume walking from the same spot. Once aboard, **Wait** stays on across camera changes until you resume or request departure.
+
+On the platform, tap **Exits** and pick a destination. The yellow arrow tracks the direction to push the stick as you turn. Follow the platform signs through the passages and halls, then retrace your steps or tap **Platform** to return. Approaching a carriage, crossing the threshold and looking out through a window use the same six-car model.
 
 Try EUR Palasport [towards Laurentina](https://cesaregardito.github.io/metroroma/?station=B20) for the blue arcade, ticket gates and two flights towards Viale America, or [towards Rebibbia](https://cesaregardito.github.io/metroroma/?station=B20&dir=reverse) for the hall facing the lake. Any station can be preselected with its code from [access.json](access.json) in the station query parameter.
 
@@ -56,6 +58,8 @@ The [poster gallery](https://cesaregardito.github.io/metroroma/stazioni.html?v=r
 ## Check the routes
 
 Run `node test.mjs` with Node.js 24. The tests cover automatic service in both directions on each route, stop accuracy, speed limits, manual departure, a missed stop, recovery, gallery file coverage and walking through open doors in both directions.
+
+Run `node test-boarding.mjs` to check camera previews, departure interlocks, walking off just before closing and exterior camera clearance at station portals.
 
 Run `node test-access.mjs` to check guidance, approaches to the first step of each stair or escalator, return walks, the twin exits at EUR Palasport and EUR Fermi, the island at Colli Albani and the connected halls at Cipro and Numidio Quadrato.
 

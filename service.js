@@ -1,4 +1,4 @@
-import {Walker} from './walking.js?v=roma50'
+import {Walker} from './walking.js?v=boarding1'
 import {clamp} from './engine.js'
 const opensec=1.15,closesec=2
 export class Service{
@@ -7,15 +7,21 @@ export class Service{
   this.start=start;this.driver=driver;this.audio=sound;this.v=0;this.a=0;this.power=0
   this.state='dwell';this.door=1;this.timer=0;this.elapsed=0;this.holds=false
   this.faceSide=this.at.side;this.walker=new Walker();this.rate=1;this.opposite=this.s+688;this.hint='';this.hintEnd=0
-  this.view=driver?'cab':'platform';this.performance=[];this.pan=0;this.tilt=0;this.zoom=1;this.walker.reset(this)
+  this.view=driver?'cab':'platform';this.performance=[];this.pan=0;this.tilt=0;this.zoom=1;this.walker.reset(this,!driver)
  }
  get at(){return this.r.stops[this.index]}
  get next(){return this.r.stops[this.index+1]}
  get target(){return this.next||this.at}
  get dist(){return this.target.s-this.s}
  get limit(){return this.r.limit(this.s+54)}
- get onFoot(){return this.view==='platform'||(this.view==='car'&&!this.driver&&!this.ended)}
- get inDoor(){return this.view==='car'&&this.walker.threshold}
+ // Only the walker's physical location grants permission to depart.
+ get onPlatform(){return this.walker.onPlatform}
+ get inDoor(){return this.walker.threshold}
+ get onBoard(){return !this.onPlatform&&!this.inDoor}
+ get previewing(){return this.onPlatform&&this.view!=='platform'}
+ get soundView(){return this.onPlatform?'platform':this.view}
+ get onFoot(){return this.onPlatform?this.view==='platform':this.view==='car'&&!this.driver&&!this.ended}
+ get canSkip(){return !!this.next&&this.onBoard&&this.state!=='missed'}
  get boarding(){return this.state=='dwell'||this.state=='opening'}
  get stopped(){return this.v<.014}
  get auto(){return !this.driver||this.assist}
@@ -25,28 +31,42 @@ export class Service{
  get tunnel(){return this.r.open(this.s+44)?0:1}
  get overspeed(){return this.v*3.6-this.limit>1}
  select(view){
-  this.view=view;this.pan=0;this.tilt=0;this.zoom=1;this.walker.reset(this)
-  // Only the boarding shortcut or a camera selection changes carriage.
-  // Walking through a door always keeps its real position and direction.
-  if(view==='car'){
-   if(this.concert)this.walker.car=2
-   this.walker.x=0;this.walker.z=this.concert?-5.85:2
-   this.walker.bearing=Math.PI-(this.concert?.367:0)
-   this.tilt=this.concert?-.175:-.026
-  }
+  if(this.inDoor){this.note('Step clear of the doorway');return}
+  if(view===this.view||view==='platform'&&!this.onPlatform)return
+  if(this.onFoot)this.savedLook={pan:this.pan,tilt:this.tilt,zoom:this.zoom}
+  this.view=view;this.pan=0;this.tilt=0;this.zoom=1
+  if(this.driver&&view==='car'&&!this.onPlatform)this.carriageView()
+  if(this.onFoot&&this.savedLook){Object.assign(this,this.savedLook);this.savedLook=null}
+ }
+ carriageView(){
+  this.walker.car=this.concert?2:0
+  this.walker.x=0;this.walker.z=this.concert?-5.85:2
+  this.walker.bearing=Math.PI-(this.concert?.367:0)
+  this.pan=0;this.tilt=this.concert?-.175:-.026;this.zoom=1
+ }
+ stepOff(){
+  if(this.onPlatform||this.state!=='dwell'||this.door!==1||this.driver&&!this.ended)return
+  this.view='platform';this.walker.reset(this,true);this.savedLook=null
+  this.pan=0;this.tilt=0;this.zoom=1;this.holds=true;this.timer=0;this.hintEnd=0
  }
  note(t,d=2.9){this.hint=t;this.hintEnd=this.elapsed+d}
  enter(){
   if(this.ended)return
   if(this.state=='dwell'){
-   if(this.view=='platform'){this.select('car');this.hintEnd=0;this.timer=0;this.holds=false;return}
+   if(this.onPlatform){
+    if(this.door!==1||this.inDoor)return
+    // Board train is the only shortcut. Walking keeps the actual carriage.
+    this.view='car';this.walker.reset(this,false);this.savedLook=null
+    this.carriageView()
+    this.hintEnd=0;this.timer=0;this.holds=false;return
+   }
    this.close()
   }else if(this.state=='run'&&this.stopped&&this.dist<=(this.r.line=='A'?5:10)){this.arrive()}
   else if(this.state=='run'&&this.stopped&&Math.abs(this.s-this.at.s)<=3){this.state='opening';this.timer=0;this.power=0;this.audio.door(true)}
   else if(this.state=='run')this.note(this.stopped?'Stop closer to the platform marker':'Stop the train to open doors')
  }
- close(){if(!this.next||this.state!='dwell'||this.view=='platform')return
-  if(this.inDoor){this.note('Step clear of the doorway');return}
+ close(){
+  if(!this.next||this.state!=='dwell'||!this.onBoard)return
   this.hintEnd=0;this.state='closing';this.holds=false;this.timer=0;this.power=0;this.audio.door(false)
  }
  arrive(){
@@ -64,8 +84,10 @@ export class Service{
   this.power=clamp(Math.round((this.power+n)*4)/4,-1,1)
  }
  skip(){
-  if(!this.next||this.state=='missed')return
-  if(this.view=='platform'||this.inDoor)this.select('car')
+  if(!this.canSkip){
+   if(this.onPlatform&&!this.ended)this.note('Board the train before skipping')
+   return
+  }
   this.s=this.next.s-Math.min(this.dist,148);this.faceSide=this.next.side
   this.door=0;this.state='run';this.v=Math.min(13.5,Math.sqrt(Math.max(0,this.dist)*1.44))
   this.power=0;this.timer=0;this.a=0;this.skipUsed=true;this.holds=false
@@ -85,8 +107,8 @@ export class Service{
    this.door=clamp(this.timer/opensec)
    if(this.door>=1){this.state='dwell';this.timer=0}
   }else if(this.state==='dwell'){
-   if(this.inDoor)this.timer=0
-   if(this.auto&&this.timer>7&&!this.holds&&this.next&&this.view!='platform')this.close()
+   if(!this.onBoard||this.holds)this.timer=0
+   else if(this.auto&&this.timer>7&&this.next)this.close()
   }else if(this.state==='closing'){
    this.door=clamp((closesec-this.timer)/1.07)
    if(this.timer>=closesec){this.state='run';this.timer=0;this.door=0;this.audio.announce('Prossima fermata. '+this.next.name)}
@@ -119,15 +141,18 @@ export class Service{
   let {s,r,view,at,walker}=this,angle=0,pitch=-.071,focal=.86
   let lateral=0,z=s+53.54,y=2.43
   let p
-  if(view==='platform'||view==='car'){
+  if(view==='car'&&this.onPlatform){
+   // A stationary preview, independent of the platform walker's coordinates.
+   z=at.s+47;y=2.58;angle=Math.PI;focal=.82
+  }else if(view==='platform'||view==='car'){
    p=walker.pose(this);z=p.s;angle=walker.heading(this)
    pitch=-.074;focal=.82
    if(walker.speed>0)p.y+=.012*Math.sin(walker.travel*8.6)
   }else if(view=='outside'){
-   let station=r.closest(s+59),on=Math.abs(station.s-s-59)<=r.half
-   let side=on?station.side:-1
-   lateral=(on?3.73:r.open(s+59)?2.84:1.885)*side;z=s+58.42
-   y=on?2.54:2.16;angle=Math.PI+side*(on?.414:.238);pitch=-.033;focal=.89
+   // Look back from inside the track clearance. Platform sides, columns
+   // and tunnel portals must never change the lateral offset in motion.
+   lateral=-1.12;z=s+58.42
+   y=2.54;angle=Math.PI-.235;pitch=-.033;focal=.89
   }else if(view=='cab'){focal=.83;pitch=-.078}
   if(this.v>0&&!p){
    y+=.008*Math.sin(s*1.21)*this.v/18;lateral+=.013*Math.sin(s*.42)

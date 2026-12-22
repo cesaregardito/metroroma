@@ -1,5 +1,5 @@
 // Procedural railway soundscape. All distances in metres, all times in seconds.
-import {Atmosphere, warning, musicLevel} from './atmosphere.js';
+import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=boarding1';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = (param, value, now, tau = .075) => param.setTargetAtTime(value, now, tau);
 
