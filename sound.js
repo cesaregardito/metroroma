@@ -50,6 +50,8 @@ export class Sound {
       // Detach scheduled door, horn and chime sounds so they cannot resume mid-cue.
       this.events.disconnect();
       this.events = this._gain(this.mix, 1);
+      this.pa.disconnect();
+      this.pa = this._gain(this.output, 1);
       smooth(this.master.gain, 0, t, .008);
       this.suspendTimer = setTimeout(() => c.suspend().catch(() => {}), 100);
     }
@@ -182,17 +184,17 @@ export class Sound {
     if (!this.enabled || this.paused || this.ctx.state !== 'running') return '';
     const t = this.ctx.currentTime;
     if (this.atmosphere.concert && !this.song) this._startSong(t);
-    let quiet = t >= this.busyUntil && (!this.utterance || t > this.lastLineTime + 12);
-    const cue = this.atmosphere.next(u, t, announcements, quiet);
+    // Leave space between announcements without interrupting the concert.
+    const paFree = t >= this.busyUntil && (!this.utterance || t > this.lastLineTime + 12);
+    const cue = this.atmosphere.next(u, t, announcements, paFree);
     if (cue === 'warning') {
       this.announce(warning);
       this.atmosphere.played(cue, t);
-      quiet = false;
     }
     const caption = announcements && t < this.captionUntil ? warning : '';
     if (this.song) {
       const level = musicLevel(u);
-      smooth(this.musicGain.gain, level * (quiet ? 1 : .16), t, quiet ? .14 : .035);
+      smooth(this.musicGain.gain, level, t, .14);
       if (!caption && level > .09) {
         const time = this.songTime();
         return '♫ ' + (level > .8 ? verseAt(time) : songAt(time).title);
@@ -239,13 +241,25 @@ export class Sound {
     const data = this.buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
+    // The PA bypasses the train compressor so speech and chimes cannot
+    // pull down the music. Round off only peaks above 90% of full scale.
+    const peaks = c.createWaveShaper();
+    peaks.curve = Float32Array.from({length: 4097}, (_, i) => {
+      const x = i / 1024 - 2;
+      if (Math.abs(x) <= .9) return x;
+      return Math.sign(x) * (.9 + .1 * Math.tanh((Math.abs(x) - .9) * 10));
+    });
+    peaks.connect(c.destination);
+    // Fit the sum in the shaper's input range. Its linear section restores unity.
+    this.output = this._gain(peaks, .5);
+    this.pa = this._gain(this.output, 1);
     const compressor = c.createDynamicsCompressor();
     compressor.threshold.value = -13;
     compressor.knee.value = 12;
     compressor.ratio.value = 4;
     compressor.attack.value = .003;
     compressor.release.value = .16;
-    compressor.connect(c.destination);
+    compressor.connect(this.output);
     this.master = this._gain(compressor, 0);
     this.mix = this._filter(this.master, 'highpass', 28, -2);
     this.events = this._gain(this.mix, 1);
@@ -347,8 +361,8 @@ export class Sound {
     this.speed = v;
   }
 
-  _envelope(start, duration, level, pan, attack = .006) {
-    const g = this._gain(this._pan(this.events, pan), 0);
+  _envelope(dest, start, duration, level, pan, attack = .006) {
+    const g = this._gain(this._pan(dest, pan), 0);
     g.gain.setValueAtTime(0, start);
     g.gain.linearRampToValueAtTime(level, start + attack);
     g.gain.exponentialRampToValueAtTime(.00001, start + duration);
@@ -357,15 +371,15 @@ export class Sound {
 
   _burst(offset, duration, hz, q, level, pan = 0) {
     const t = this.ctx.currentTime + offset;
-    const g = this._envelope(t, duration, level, pan, Math.min(.04, duration * .06));
+    const g = this._envelope(this.events, t, duration, level, pan, Math.min(.04, duration * .06));
     const n = this._noise(this._filter(g, 'bandpass', hz, q), false);
     n.start(t, Math.random() * 2);
     n.stop(t + duration);
   }
 
-  _note(offset, duration, hz, level, hold = 0, endHz = hz, pan = 0) {
+  _note(dest, offset, duration, hz, level, hold = 0, endHz = hz, pan = 0) {
     const t = this.ctx.currentTime + offset;
-    const g = this._envelope(t, duration, level, pan);
+    const g = this._envelope(dest, t, duration, level, pan);
     if (hold) {
       g.gain.cancelScheduledValues(t + duration);
       g.gain.setValueAtTime(level, t + duration * hold);
@@ -386,14 +400,14 @@ export class Sound {
     if (!open) {
       for (let i = 0; i < 3; i++) {
         const offset = delay * i / 3;
-        this._note(offset, delay / 4, 992, .052, .65);
-        this._note(offset, delay / 4, 1984, .009, .65);
+        this._note(this.events, offset, delay / 4, 992, .052, .65);
+        this._note(this.events, offset, delay / 4, 1984, .009, .65);
       }
     }
     this._burst(delay, .67, 1590, 1.1, .24);
     this._burst(delay, .18, 245, 1.4, .76);
     const slide = duration - delay;
-    this._note(delay, slide, open ? 229 : 335, .019, .74, open ? 322 : 192);
+    this._note(this.events, delay, slide, open ? 229 : 335, .019, .74, open ? 322 : 192);
     for (const side of [-.68, .68]) {
       this._burst(delay + slide * .24, slide * .86, 644, 1.5, .23, side);
       this._burst(duration + side * .04, .23, open ? 218 : 141, 1.3, .86, side);
@@ -406,9 +420,9 @@ export class Sound {
     if (this.ctx.currentTime < this.nextHorn) return;
     this.nextHorn = this.ctx.currentTime + .42;
     for (const hz of [368, 461]) {
-      this._note(0, .57, hz, .077, .68, hz - 4);
-      this._note(.008, .48, 2 * hz, .029, .72, 2 * hz - 8);
-      this._note(.009, .48, 3 * hz, .013, .72, 3 * hz - 11);
+      this._note(this.events, 0, .57, hz, .077, .68, hz - 4);
+      this._note(this.events, .008, .48, 2 * hz, .029, .72, 2 * hz - 8);
+      this._note(this.events, .009, .48, 3 * hz, .013, .72, 3 * hz - 11);
     }
     this._burst(0, .51, 1420, 1.1, .117);
   }
@@ -435,15 +449,15 @@ export class Sound {
     this._cancelSpeech();
     this.busyUntil = t + (text === warning ? 3.2 : 4.5);
     for (const [offset, hz] of [[0, 659.25], [.195, 523.25]]) {
-      this._note(offset, 1.22, hz, .091);
-      this._note(offset, .83, 2.004 * hz, .022);
-      this._note(offset, .58, 2.987 * hz, .007);
+      this._note(this.pa, offset, 1.22, hz, .091);
+      this._note(this.pa, offset, .83, 2.004 * hz, .022);
+      this._note(this.pa, offset, .58, 2.987 * hz, .007);
     }
     if (text === warning) {
       this.captionUntil = t + 3.8;
       const clip = this.clips.get('avviso');
       if (clip) {
-        this.recorded = this._clip(clip, this._gain(this.events, .91), .575);
+        this.recorded = this._clip(clip, this.pa, .575);
         return;
       }
     }
@@ -458,7 +472,7 @@ export class Sound {
       if (italian.length) line.voice = italian.find(v => v.localService) || italian[0];
       line.lang = 'it-IT';
       line.rate = .98;
-      line.volume = .72;
+      line.volume = 1;
       line.onend = line.onerror = () => {
         if (this.utterance === line) this.utterance = null;
       };

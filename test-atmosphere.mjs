@@ -5,7 +5,7 @@ import {Sound} from './sound.js'
 import {assemble,Route} from './route.js'
 import {Service} from './service.js'
 import {riders} from './passengers.js'
-import {songs,songAt,playing,duration} from './rhythm.js'
+import {songs,songAt,verseAt,playing,duration} from './rhythm.js'
 const load=f=>JSON.parse(fs.readFileSync(f+'.json'))
 const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes')
 const noop={door(){},announce(){}}
@@ -63,9 +63,11 @@ assert.equal(busker.next(u,138,true,true),undefined)
 const gain=()=>({connect(dest){this.dest=dest},disconnect(){this.dest=null},gain:{cancelScheduledValues(){},setTargetAtTime(v){this.target=v}}})
 const audio=new Sound(),game=new Service(route,0,false,noop)
 audio.ctx={currentTime:0,state:'running',createGain:gain,createBufferSource(){
- return {connect(){},disconnect(){},start(t,offset){this.offset=offset},stop(){this.stopped=true}}
+ return {connect(dest){this.dest=dest},disconnect(){this.dest=null},start(t,offset){this.offset=offset},stop(){this.stopped=true}}
 }}
-audio.master=gain();audio.mix=gain();audio.events=gain();audio._note=()=>{}
+audio.master=gain();audio.mix=gain();audio.events=gain();audio.output=gain()
+audio.pa=audio._gain(audio.output,1)
+audio._note=dest=>assert.equal(dest,audio.pa)
 audio.clips.set('avviso',{duration:2})
 audio.clips.set('canto',null)
 audio.journey(true)
@@ -91,12 +93,31 @@ audio.onboard(game,false)
 assert(audio.musicGain.gain.target<loud/5)
 game.select('car')
 assert.equal(audio.onboard(game,true),warning)
-assert(audio.musicGain.gain.target>0&&audio.musicGain.gain.target<loud/4)
-audio.ctx.currentTime+=5
+assert.equal(audio.recorded.dest,audio.pa)
+assert.equal(audio.pa.gain.value,1)
+assert.equal(audio.musicGain.gain.target,loud)
+audio.ctx.currentTime+=1
+assert.equal(audio.onboard(game,true),warning)
+assert.equal(audio.musicGain.gain.target,loud)
+assert.equal(audio.song,first)
+audio.ctx.currentTime+=4
+audio.announce('Prossima fermata. Colosseo')
+assert(audio.busyUntil>audio.ctx.currentTime)
+assert.equal(audio.onboard(game,true),'♫ '+verseAt(6.5))
+assert.equal(audio.musicGain.gain.target,loud)
+assert.equal(audio.song,first)
+game.walker.car=1
+audio.onboard(game,true)
+assert.equal(audio.musicGain.gain.target,musicLevel(game))
+game.walker.car=2
 audio.onboard(game,true)
 assert.equal(audio.musicGain.gain.target,loud)
 assert.equal(audio.songTime(),6.5)
+const oldPA=audio.pa
 audio.update({paused:true})
+assert.equal(oldPA.dest,null)
+assert.equal(audio.pa.dest,audio.output)
+assert.equal(audio.pa.gain.value,1)
 assert.equal(audio.songTime(10),6.5)
 audio.paused=false;audio._gate()
 audio.onboard(game,true)

@@ -38,24 +38,24 @@ Choose a line and tap the departure station to set the starting point and direct
 | M / G | Open the map or station guide |
 | Esc | Pause |
 
-In the [driver’s cab at Colosseo](https://cesaregardito.github.io/metroroma/?v=cammino&station=B13&mode=driver), drag to look out either side window, inspect the instruments or turn towards the cab door. The instrument panel, windscreen and wiper stay with the train. Double-tap the scene, select **Camera → Reset view** or press **R** to face forward again.
+In the [driver’s cab at Colosseo](https://cesaregardito.github.io/metroroma/?v=volume&station=B13&mode=driver), drag to look out either side window, inspect the instruments or turn towards the cab door. The instrument panel, windscreen and wiper stay with the train. Double-tap the scene, select **Camera → Reset view** or press **R** to face forward again.
 
 On a phone, drag the stick at bottom left with one thumb and use the other to look around. Push the stick farther to walk faster. Release it to stop. Station names use the device’s speech synthesiser when available. The occasional “Attenzione ai borseggiatori” message includes its own Italian audio and a short caption. Turn off Italian announcements in Settings to silence both types of announcement.
 
-A guitarist performs on one of every two new journeys in random order. In the third carriage he sings six stornelli in a continuous loop lasting 4 minutes and 28 seconds. The opening song changes each time you get a musical journey. Lyrics appear beside the station name. The music fades as you move to another carriage or step onto the platform, and announcements briefly lower the volume.
+A guitarist performs on one of every two new journeys in random order. In the third carriage he sings six stornelli in a continuous loop lasting 4 minutes and 28 seconds. The opening song changes each time you get a musical journey. Lyrics appear beside the station name. Station announcements and the pickpocket warning play at full volume while the music continues at its usual level. The music fades as you move to another carriage or step onto the platform.
 
 Choose a song below for a preview at EUR Palasport. Tap **Start journey** and **Board train** to join the guitarist. Walking through a doorway always puts you in the carriage you choose. Preview links leave the usual rotation unchanged.
 
 | Opening song | Length | Audio |
 | --- | --- | --- |
-| [Le osterie](https://cesaregardito.github.io/metroroma/?v=cammino&station=B20&concerto=1&brano=osterie) | 64 s | [Listen](https://cesaregardito.github.io/metroroma/osterie.mp3?v=cammino) |
-| [Er Giubileo](https://cesaregardito.github.io/metroroma/?v=cammino&station=B20&concerto=1&brano=giubileo) | 36 s | [Listen](https://cesaregardito.github.io/metroroma/giubileo.mp3?v=tris) |
-| [Fior de limone](https://cesaregardito.github.io/metroroma/?v=cammino&station=B20&concerto=1&brano=limone) | 32 s | [Listen](https://cesaregardito.github.io/metroroma/canto.mp3?v=dieci) |
-| [Destra e sinistra](https://cesaregardito.github.io/metroroma/?v=cammino&station=B20&concerto=1&brano=destra) | 32 s | [Listen](https://cesaregardito.github.io/metroroma/destra.mp3?v=sette) |
-| [L’urtima corsa](https://cesaregardito.github.io/metroroma/?v=cammino&station=B20&concerto=1&brano=urtima) | 40 s | [Listen](https://cesaregardito.github.io/metroroma/urtima.mp3?v=osterie) |
-| [Roma, nun fa’ la stupida stamattina](https://cesaregardito.github.io/metroroma/?v=cammino&station=B20&concerto=1&brano=stamattina) | 64 s | [Listen](https://cesaregardito.github.io/metroroma/stamattina.mp3?v=sette) |
+| [Le osterie](https://cesaregardito.github.io/metroroma/?v=volume&station=B20&concerto=1&brano=osterie) | 64 s | [Listen](https://cesaregardito.github.io/metroroma/osterie.mp3?v=cammino) |
+| [Er Giubileo](https://cesaregardito.github.io/metroroma/?v=volume&station=B20&concerto=1&brano=giubileo) | 36 s | [Listen](https://cesaregardito.github.io/metroroma/giubileo.mp3?v=tris) |
+| [Fior de limone](https://cesaregardito.github.io/metroroma/?v=volume&station=B20&concerto=1&brano=limone) | 32 s | [Listen](https://cesaregardito.github.io/metroroma/canto.mp3?v=dieci) |
+| [Destra e sinistra](https://cesaregardito.github.io/metroroma/?v=volume&station=B20&concerto=1&brano=destra) | 32 s | [Listen](https://cesaregardito.github.io/metroroma/destra.mp3?v=sette) |
+| [L’urtima corsa](https://cesaregardito.github.io/metroroma/?v=volume&station=B20&concerto=1&brano=urtima) | 40 s | [Listen](https://cesaregardito.github.io/metroroma/urtima.mp3?v=osterie) |
+| [Roma, nun fa’ la stupida stamattina](https://cesaregardito.github.io/metroroma/?v=volume&station=B20&concerto=1&brano=stamattina) | 64 s | [Listen](https://cesaregardito.github.io/metroroma/stamattina.mp3?v=sette) |
 
-At [Ottaviano](https://cesaregardito.github.io/metroroma/?v=cammino&station=A06&view=scale) and Lepanto, turn at the recessed landing to face the staircase running along the tracks. Walking stops at the first step. The stairs and finishes were reconstructed from photographs, so dimensions and placement are approximate. Cipro and Spagna also have distinct platform fittings and ceiling designs.
+At [Ottaviano](https://cesaregardito.github.io/metroroma/?v=volume&station=A06&view=scale) and Lepanto, turn at the recessed landing to face the staircase running along the tracks. Walking stops at the first step. The stairs and finishes were reconstructed from photographs, so dimensions and placement are approximate. Cipro and Spagna also have distinct platform fittings and ceiling designs.
 
 About one in five people on each platform paces along it, turning at the ends of a short walk and yielding to you. Passengers aboard the train stay in their places. The newspaper has four distinct pages, with *Er Binario* and *Sport* outside, *Cronaca* and *Meteo* inside.
 
@@ -65,7 +65,7 @@ Each new journey has an independent 1% chance of featuring Francesco Totti in th
 
 The train waits while you are on the platform or in a doorway. Camera views from the platform are previews. Tap **Back to platform** to resume walking from the same spot. Once aboard, **Wait** stays on across camera changes until you resume or request departure.
 
-At [Spagna](https://cesaregardito.github.io/metroroma/?v=cammino&station=A09&view=scale), [Policlinico](https://cesaregardito.github.io/metroroma/?v=cammino&station=B09&view=scale) and [Castro Pretorio](https://cesaregardito.github.io/metroroma/?v=cammino&station=B10&view=scale), tap **Start journey** to start beside the stairs. Walk across the landing and through either arch back to your platform. You can watch the opposite train arrive, open its doors and depart. The cones at the far arch and the first stair mark the walking limits. The train cycle and the positions of the openings are illustrative. This view also works at Cornelia, Baldo degli Ubaldi and every A stop from Flaminio through Furio Camillo.
+At [Spagna](https://cesaregardito.github.io/metroroma/?v=volume&station=A09&view=scale), [Policlinico](https://cesaregardito.github.io/metroroma/?v=volume&station=B09&view=scale) and [Castro Pretorio](https://cesaregardito.github.io/metroroma/?v=volume&station=B10&view=scale), tap **Start journey** to start beside the stairs. Walk across the landing and through either arch back to your platform. You can watch the opposite train arrive, open its doors and depart. The cones at the far arch and the first stair mark the walking limits. The train cycle and the positions of the openings are illustrative. This view also works at Cornelia, Baldo degli Ubaldi and every A stop from Flaminio through Furio Camillo.
 
 On the platform, tap **Exits** and pick a destination. The yellow arrow tracks the direction to push the stick as you turn. Follow the platform signs through the passages and halls, then retrace your steps or tap **Platform** to return. Approaching a carriage, crossing the threshold and looking out through a window use the same six-car model.
 
