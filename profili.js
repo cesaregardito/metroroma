@@ -1,5 +1,8 @@
 import {rand} from './engine.js'
 
+function measurements([shoulder,chest,depth,waist,belly,hip,leg,arm=1,shift=0]){
+ return {shoulder,chest,depth,waist,belly,hip,leg,arm,shift}
+}
 // Dimensions in metres at the shoulder, ribs and hips. Printed shirts and
 // walking limbs take their anchors from the same measurements as the body.
 export const builds=[
@@ -10,7 +13,20 @@ export const builds=[
  [.247,.244,.157,.171,.123,.193,1.04],
  [.233,.230,.158,.212,.155,.224,1.09],
  [.222,.227,.169,.245,.191,.234,1.14]
-].map(([shoulder,chest,depth,waist,belly,hip,leg])=>({shoulder,chest,depth,waist,belly,hip,leg}))
+].map(measurements)
+
+// Same six builds, with separate ribcage, pelvis and sleeve measurements.
+// The forward shift of the chest leaves the back nearly straight.
+const femaleBuilds=[
+ // shoulder, chest, depth, waist, waist depth, hip, leg, arm, chest shift
+ [.160,.163,.124,.119,.091,.182,.87,.72,.020],
+ [.171,.174,.135,.131,.099,.197,.93,.76,.023],
+ [.180,.185,.146,.148,.110,.213,1,.80,.025],
+ [.196,.192,.141,.142,.105,.205,1.02,.85,.020],
+ [.192,.202,.155,.171,.129,.232,1.10,.88,.025],
+ [.201,.216,.169,.199,.158,.246,1.15,.96,.023]
+].map(measurements)
+export const bodyFor=p=>(p.female?femaleBuilds:builds)[p.build]
 
 // Use the original six high bits for colours, clothing and glasses. The
 // extra four bits give each palette sixteen independently shaped riders.
@@ -21,13 +37,16 @@ export function appearance(seed){
  if(profiles[id])return profiles[id]
  const palette=id>>4
  const height=1.5+.05*pick(rand(id+1.317),[.02,.065,.16,.31,.50,.70,.85,.94,.98])
+ // Retain every existing haircut. Both silhouettes occur with all cuts,
+ // heights and builds, with the same one-time choice in every pose.
+ const hair=pick(rand(id+6.392),[.53,.67,.87])
  return profiles[id]={
-  id,palette,height,
+  id,palette,height,hair,
+  female:rand(id+7.61)<(hair?.88:.18),
   build:pick(rand(id+2.146),[.08,.29,.62,.75,.91]),
   face:Math.floor(rand(id+3.516)*6),
   nose:Math.floor(rand(id+4.831)*5),
   eyes:Math.floor(rand(id+5.057)*4),
-  hair:pick(rand(id+6.392),[.53,.67,.87]),
   glasses:rand(22+palette*3.332)<.24
  }
 }
@@ -148,7 +167,9 @@ function eye(m,index,side,chin,depth,cheek,h,sleep,hair){
 }
 
 export function head(m,form,p,h,skin,hair,activity,k,torso){
- const [base,point,jaw,cheek,temple,depth]=faces[p.face]
+ const [bottom,tip,width,cheek,temple,depth]=faces[p.face]
+ const base=p.female?bottom+.007:bottom
+ const point=p.female?tip*.82:tip,jaw=p.female?width*.87:width
  const chin=activity==='phone'?-.059:-.032
  form(0,chin,[[base,point,.072,0,-.02],[1.498,jaw,.102],[1.558,cheek,depth],[1.634,temple,.106],[1.676,.052,.086]],skin,10)
  // Leave the ears visible on the tucked cut. Part the longest cut at

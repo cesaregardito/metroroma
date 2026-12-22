@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import {assemble,Route} from './route.js'
 import {Service} from './service.js'
 import {riders,drawPassenger} from './passengers.js'
-import {appearance} from './profili.js?v=occhi'
+import {appearance,bodyFor} from './profili.js?v=sagome'
 import {rand} from './engine.js'
 import {activityFor,gesture,passLift,searchSeconds} from './azioni.js'
 import {guestDraw} from './atmosphere.js'
@@ -36,6 +36,13 @@ for(let seed=0;seed<30000&&profiles.size<1024;seed++){
 }
 assert.equal(profiles.size,1024)
 const faces=[...profiles.values()]
+for(const female of [true,false]){
+ const group=faces.filter(p=>p.female===female)
+ assert.equal(new Set(group.map(p=>p.height)).size,10)
+ assert.equal(new Set(group.map(p=>p.hair)).size,4)
+ assert.equal(new Set(group.map(p=>p.build)).size,6)
+}
+assert.equal(new Set(faces.map(bodyFor)).size,12)
 for(const [key,n] of Object.entries({height:10,build:6,face:6,nose:5,eyes:4,hair:4})){
  const values=new Set(faces.map(p=>p[key]))
  assert.equal(values.size,n)

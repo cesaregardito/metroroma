@@ -136,7 +136,7 @@ function design(c,index){
 }
 
 const cache=[]
-export function printShirt(m,index,hue,body){
+export function printShirt(m,index,hue,layers){
  if(!cache[index]){
   // Both faces start at U=0. Shift the second texture by half a turn so
   // filtering and mipmaps sample matching colours at the centre seam.
@@ -149,10 +149,10 @@ export function printShirt(m,index,hue,body){
  // Match the chest of the ten-sided torso in passengers.js, offset 3 mm
  // from the fabric. Reverse the horizontal axis when printing the back.
  for(let side of [1,-1]){
-  const row=(y,w,d)=>[-1,0,1].map(i=>[
-   side*i*w*Math.sin(Math.PI/5),y*hue,-side*(d*(i?Math.cos(Math.PI/5):1)+.003)
+  const row=([y,w,d,dx=0,dz=0])=>[-1,0,1].map(i=>[
+   dx+side*i*w*Math.sin(Math.PI/5),y*hue,dz-side*(d*(i?Math.cos(Math.PI/5):1)+.003)
   ])
-  const a=row(1.272,body.chest,body.depth),b=row(1.04,body.waist,body.belly)
+  const a=row(layers[3]),b=row(layers[2])
   m.quad(a[0],a[1],b[1],b[0],left,1,.5)
   m.quad(a[1],a[2],b[2],b[1],right,1,.5)
  }

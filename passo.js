@@ -1,5 +1,5 @@
 import {Mesh,clamp} from './engine.js'
-import {arms} from './azioni.js?v=volti'
+import {arms} from './azioni.js?v=sagome'
 
 const {sin,cos,sqrt,PI}=Math
 const smooth=x=>x*x*(3-2*x)
@@ -97,8 +97,8 @@ function leg(h,side,far,pants,shoe,scale){
 function walkingArms(h,far,print,coat,skin,shape){
  const m=new Mesh((x,y,z)=>[x,(y-1.312)*h,z])
  if(far)for(const side of [-1,1]){
-  m.box(side*(shape.shoulder+.007),1.04,-.01,.117,.325,.133,coat)
-  m.box(side*(shape.hip+.03),.788,-.055,.10,.262,.102,print>=0?skin:coat)
+  m.box(side*(shape.shoulder+.007),1.04,-.01,.117*shape.arm,.325,.133*shape.arm,coat)
+  m.box(side*(shape.hip+.03),.788,-.055,.10*shape.arm,.262,.102*shape.arm,print>=0?skin:coat)
  }else arms(m,'rest',0,0,false,print>=0,coat,skin,h,null,shape)
  m.seal()
  const dst=m.batches.get(null),src=dst.slice()
