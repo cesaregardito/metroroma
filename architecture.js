@@ -1,7 +1,7 @@
 import {poster} from './manifesti.js?v=roma47'
 import {Mesh,texture,rand} from './engine.js'
 import {sign} from './materials.js?v=roma50'
-import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=giubileo2'
+import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=passeggio1'
 import {west} from './west.js?v=giubileo2'
 import {renovated} from './ciprospagna.js?v=giubileo2'
 import {ottaviano} from './ottaviano.js?v=giubileo2'

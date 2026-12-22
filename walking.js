@@ -1,13 +1,14 @@
-import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=giubileo2'
+import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=passeggio1'
 import {clamp,rand} from './engine.js'
-import {riders} from './passengers.js?v=giubileo2'
+import {riders} from './passengers.js?v=passeggio1'
+import {makeWalkers} from './banchina.js?v=passeggio1'
 
 // Metres in track coordinates. Each island is made from two back-to-back halves.
 // The renderer and the collision model share the same furniture placements.
-export function fixtures(route,stop,i,d,seed,other=false){
+function fixtures(route,stop,i,d,seed,other){
  const f=stop.features.join(' '),island=stop.layout==='island'
  const side=other?-stop.side:stop.side
- const edge=(other?route.separation(stop.s):0)+side*1.52,back=edge+side*platformWidth(route,stop)
+ const originX=other?route.separation(stop.s):0,edge=originX+side*1.52,back=edge+side*platformWidth(route,stop)
  const out=[]
  function add(kind,x,z,w,depth=w){out.push({kind,x,z,w,depth})}
  const gate=(other?stop.farGates:stop.gates)?.find(e=>e.i===i)
@@ -40,25 +41,42 @@ export function fixtures(route,stop,i,d,seed,other=false){
   const local=along-carCenter(nearestCar(along))
   if(Math.abs(local-(clamp(Math.round((local+6)/4),0,3)*4-6))<1.02)continue
   if(island&&stop.gates.some(g=>Math.abs(along-g.z)<7.46))continue
-  const x=edge+side*(arcade?1.37+rand(k+5)*.09:1.2+rand(k+5)*1.12)
+  // Wait beyond the walkers. At the EUR arcades stand between piers.
+  if(arcade&&(Math.abs(along)>53.8||Math.abs(along-Math.round(along/5)*5)<1.17))continue
+  const x=edge+side*(2.02+rand(k+5)*(arcade?.21:Math.min(.94,Math.abs(back-edge)-3.36)))
+  if(eur&&!arcade&&Math.abs(along-Math.round((along+5)/10)*10+5)<1.07&&Math.abs(x-originX)>4.1)continue
   if(out.some(b=>Math.abs(x-b.x)<b.w/2+.83&&Math.abs(z-b.z)<b.depth/2+.83))continue
   out.push({kind:'person',x,z,w:.52,depth:.52,k:k+17,yaw:side*(.4+rand(k+9)*2.34)})
   wanted--
  }
  return out
 }
+// Section geometry, pedestrian rendering and player collisions all refer
+// to the same people, even when the station mesh is discarded and rebuilt.
+const layouts=new WeakMap()
+export function platformLayout(route,stop,other=false){
+ let sides=layouts.get(stop)
+ if(!sides){sides=[];layouts.set(stop,sides)}
+ const id=+other
+ if(!sides[id]){
+  const bays=Array.from({length:route.half/5},(_,i)=>{
+   const seed=Math.round(stop.s+10*i-route.half+5)+711
+   return fixtures(route,stop,i,10,seed+(other?33:0),other)
+  })
+  const walkers=makeWalkers(route,stop,bays,other)
+  sides[id]={bays:bays.map(b=>b.filter(item=>!item.moving)),walkers}
+ }
+ return sides[id]
+}
 const radius=.25, platformEdge=1.52+radius, carWall=1.03, gravity=9.81
 const carCenter=j=>45-18*j
 export const nearestCar=z=>clamp(Math.round((45-z)/18),0,5)
 function obstacles(route,stop){
  const blocks=[...gateObstacles(route,stop),{kind:'stop sign',x:stop.side*2.36,z:route.half-.6,w:.42,depth:.06}]
- for(let i=0;i<route.half/5;i++){
-  const start=10*i-route.half,seed=Math.round(stop.s+start+5)+711
-  for(const other of stop.layout==='island'?[false,true]:[false]){
-   for(const a of fixtures(route,stop,i,10,seed+(other?33:0),other)){
-    blocks.push({...a,z:start+a.z})
-   }
-  }
+ for(const other of stop.layout==='island'?[false,true]:[false]){
+  const {bays,walkers}=platformLayout(route,stop,other)
+  for(const [i,bay] of bays.entries())for(const a of bay)blocks.push({...a,z:10*i-route.half+a.z})
+  blocks.push(...walkers)
  }
  return blocks
 }

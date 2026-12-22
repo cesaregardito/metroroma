@@ -1,6 +1,7 @@
 import {Mesh,rand} from './engine.js'
-import {shirts,shirtNumber,printShirt} from './maglie.js?v=giubileo2'
-import {activityFor,pairPassengers,gesture,arms,headphones} from './azioni.js?v=giubileo2'
+import {shirts,shirtNumber,printShirt} from './maglie.js?v=passeggio1'
+import {activityFor,pairPassengers,gesture,arms,headphones} from './azioni.js?v=passeggio1'
+import {walker} from './passo.js?v=passeggio1'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
 const models=new Map()
 // Rings around the vertical axis form rounded clothing, heads and bags.
@@ -15,8 +16,8 @@ function person(seed,seated,far,print,activity,k,side){
  let m=new Mesh(),tan=rnd(9)*.11-.055,spread=.088+rnd(2)*.027
  // At a distance keep each silhouette, clothing palette and pose, but don't
  // send every strap, hair layer and shoe seam through the rasterizer.
- const rise=seated?.48-.75*hue:0
- if(far){
+ const rise=seated?.48-.75*hue:0,walking=activity==='walk'
+ if(far&&!walking){
   for(let b of [-1,1]){
    m.box(b*spread,.035,seated?-.36:tan*b,.16,seated?.53:.82*hue,.16,pants)
    if(seated)m.box(b*spread,.475,-.17,.18,.15,.46,pants)
@@ -39,7 +40,7 @@ function person(seed,seated,far,print,activity,k,side){
    }
   }
  }
- for(let side of [-1,1]){
+ if(!walking)for(let side of [-1,1]){
   let x=side*spread,z=tan*side-(seated?.37:0)
   form(x,z-.041,[[0,.079,.153],[.024,.083,.15],[.079,.077,.131,0,.01],[.112,.065,.09,0,.04]],shoe,6)
   if(seated){
@@ -53,8 +54,13 @@ function person(seed,seated,far,print,activity,k,side){
  const offsetY=seated?.025:0
  m.transform=(x,y,z)=>[x+lean*Math.max(0,(y/hue-.79)/.67),y+rise,z-offsetY]
  const jacket=print<0&&!seated&&rnd(141)>.65,pack=print<0&&!seated&&rnd(35)>.42
- form(0,0,[[jacket?.626:.753,.198,.136],[.817,.204,.137],[1.04,small?.159:.194,.129],[1.272,.218,.14],[1.365,.218,.113],[1.405,.091,.092],[1.416,.032,.066]],coat,10)
+ form(0,0,[[walking?.764:jacket?.626:.753,.198,.136],[.817,.204,.137],[1.04,small?.159:.194,.129],[1.272,.218,.14],[1.365,.218,.113],[1.405,.091,.092],[1.416,.032,.066]],coat,10)
  if(print>=0)printShirt(m,print,hue)
+ if(walking&&far){
+  m.box(0,1.389*hue,-.038,.2,.26*hue,.181,skin)
+  m.box(0,1.591*hue,-.028,.225,.11*hue,.223,hair)
+  return walker(m.seal(),hue,far,print,coat,skin,pants,shoe)
+ }
  form(0,-.017,[[1.366,.069,.062],[1.505,.058,.061]],skin)
  if(pack){
   form(0,.15,[[.877,.1,.043],[.91,.158,.092],[1.168,.155,.095],[1.256,.136,.075],[1.289,.071,.04]],bag)
@@ -62,9 +68,10 @@ function person(seed,seated,far,print,activity,k,side){
  }
  if(pack)for(const s of [-1,1])form(s*.135,0,[[1.03,.026,.13],[1.28,.032,.134],[1.424,.023,.013]],bag,6)
  m.transform=(x,y,z)=>[x,y*hue+rise,z-offsetY]
- arms(m,activity,k,side,seated,print>=0,coat,skin,hue)
+ if(!walking)arms(m,activity,k,side,seated,print>=0,coat,skin,hue)
  let turn=(rnd(32)-.5)*1.04,nod=.11*rnd(18)-.04,tilt=0
  switch(activity){
+  case 'walk':turn*=.28;nod=.05;break
   case 'phone':turn=0;nod=.36-.06*k;break
   case 'paper':case 'book':turn=.18*(k-.5);nod=activity==='book'?.43:.29;break
   case 'sleep':nod=.67+.09*k;turn=.08;tilt=.27;break
@@ -108,16 +115,17 @@ function person(seed,seated,far,print,activity,k,side){
   m.transform=(x,y,z)=>face(x,y*hue,z)
   headphones(m)
  }
- return m.seal()
+ return walking?walker(m.seal(),hue,far,print,coat,skin,pants,shoe):m.seal()
 }
 export function drawPassenger(g,p,seed,seated,lit,rider){
  const dx=p.x-g.cam.x,dz=p.z-g.cam.z,dy=p.y+(seated?.76:.91)-g.cam.y
  const x=dx*g.ca-dz*g.sa,l=dx*g.sa+dz*g.ca,y=dy*g.cb-l*g.sb,z=l*g.cb+dy*g.sb
  if(z< -1.12||Math.abs(x)>g.rx*z+1.12*Math.hypot(1,g.rx)||Math.abs(y)>g.ry*z+1.12*Math.hypot(1,g.ry))return
  const n=Math.floor(rand(seed)*64),d2=dx*dx+dz*dz,far=d2>144
- const print=shirtNumber(seed),activity=far?'rest':rider?.activity||activityFor(seed,seated)
+ const walking=!seated&&rider?.activity==='walk'
+ const print=shirtNumber(seed),activity=walking?'walk':far?'rest':rider?.activity||activityFor(seed,seated)
  const side=far?0:rider?.side||0
- const k=d2>64?0:gesture(activity,rider?.sync??seed,side,g.peopleTime||0)
+ const k=walking||d2>64?0:gesture(activity,rider?.sync??seed,side,g.peopleTime||0)
  const key=[n,+!!seated,+far,print,activity,side,k].join('/')
  let model=models.get(key)
  if(model)models.delete(key)
@@ -126,7 +134,8 @@ export function drawPassenger(g,p,seed,seated,lit,rider){
   if(models.size>=420)models.delete(models.keys().next().value)
  }
  models.set(key,model)
- g.draw(model,p,lit)
+ if(walking)model(g,p,lit,rider.stride,rider.pace)
+ else g.draw(model,p,lit)
 }
 
 // Positions in the same carriage frame used by the walker. Keep them for

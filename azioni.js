@@ -38,8 +38,7 @@ export function gesture(activity,seed,side,seconds){
 }
 
 const news=[]
-function newspaper(front){
- const page=front?0:1
+function newspaper(page){
  if(!news[page])news[page]=texture(256,512,(c,w,h)=>{
   c.scale(1,4/3)
   const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
@@ -48,7 +47,35 @@ function newspaper(front){
    c.fillStyle=color;c.fillText(s,w/2,y,w-18)
   }
   rect(0,0,w,h,'#eee9d9')
-  if(!front){
+  if(page===1||page===2){
+   const meteo=page===2
+   rect(8,9,240,46,meteo?'#276677':'#962d29')
+   type(meteo?'METEO':'CRONACA',44,34,'#fff7e2')
+   type(meteo?'Piove soltanto':'Trovato un posto!',93,32,'#171c27')
+   type(meteo?'se stendi i panni':'Era un passo carrabile',123,24,'#171c27')
+   const disk=(x,y,r,col)=>{
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()
+   }
+   if(meteo){
+    rect(10,135,236,99,'#83adc7')
+    disk(92,173,29,'#fad16a')
+    for(const [x,y,r] of [[108,187,16],[138,173,30],[166,184,19]])disk(x,y,r,'#f5f4ed')
+    rect(108,186,58,17,'#f5f4ed')
+    for(let i=0;i<5;i++)rect(99+19*i,209+5*(i%2),5,12,'#275884')
+   }else{
+    rect(10,135,236,99,'#ba854d')
+    for(let j=0;j<20;j++)rect(15+j*12,135,2,99,'#966332')
+    rect(87,140,82,89,'#f5f4ed')
+    disk(128,178,34,'#bb382e');disk(128,178,26,'#1c527c')
+    c.save();c.translate(128,178);c.rotate(Math.PI/4)
+    rect(-32,-4,64,8,'#bb382e');c.restore()
+    type('PASSO CARRABILE',224,10,'#171c27')
+   }
+   for(let i=0;i<3;i++)for(let j=0;j<18;j++)
+    rect(10+80*i,245+7*j,74-(j%6===4?15:0),3,'#696973')
+   return
+  }
+  if(page===3){
    rect(8,9,240,46,'#194e6a')
    type('SPORT',44,34,'#fff7e2')
    type('Derby rinviato',93,32,'#171c27')
@@ -181,11 +208,19 @@ export function arms(m,activity,k,side,seated,short,coat,skin,hue){
   const h=paper?.162:.098,z=paper?-.392:-.357
   both(w-.014,y-.032,z+.027)
   for(const s of [-1,1]){
-   const page=(x,b)=>[s*x,y+b*h,z+.061*x/w-b*.049]
+   const page=(x,b,d=0)=>[s*x,y+b*h,z+.061*x/w-b*.049+d]
    const left=s>0?0:w,right=w-left
-   const face=(l,r,t,b,c)=>m.quad(page(l,t),page(r,t),page(r,b),page(l,b),c,s>0?.96:1)
-   face(left,right,1,-1,paper?newspaper(s>0):s>0?'#266875':'#14475b')
-   if(!paper){
+   const face=(l,r,d,c)=>m.quad(page(l,1,d),page(r,1,d),page(r,-1,d),page(l,-1,d),c,s>0?.96:1)
+   if(paper){
+    // Both renderers draw both sides of a quad. Give the folded newspaper
+    // thickness and reverse the horizontal order only on the reader's spread.
+    const depth=.004,edge='#d8d1bc'
+    face(left,right,0,newspaper(s>0?0:3))
+    face(right,left,depth,newspaper(s>0?1:2))
+    for(const b of [-1,1])m.quad(page(0,b),page(w,b),page(w,b,depth),page(0,b,depth),edge)
+    m.quad(page(w,1),page(w,-1),page(w,-1,depth),page(w,1,depth),edge,.87)
+   }else{
+    face(left,right,0,s>0?'#266875':'#14475b')
     tube(m,page(0,1),page(w,1),.01,'#fff6de')
     for(const j of [0,.28,.51]){
      const a=page(.022,j),b=page(w-.022,j)

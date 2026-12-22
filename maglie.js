@@ -7,7 +7,7 @@ export const shirts=[
  ['#07544b','GRA','ME GIRA.'],
  ['#262954','AJO,','OJO','E RITARDO'],
  ['#85cdfa','SUL','64','È RUGBY'],
- ['#481860','PANNA?','DENUNCIA.'],
+ ['#481860','SCENDE?','CE PROVO!'],
  ['#c5b7ff','SO’ DE','ROMA,','SE SENTE?'],
  ['#ec3979','ZTL','TOP MODEL'],
  ['#143a85','LINEA','D','CE CREDO'],
@@ -83,12 +83,20 @@ function design(c,index){
    line(1,56,74,144,82,'#d81c39',bold)
    line(2,10,195,236,54,ink)
    break
-  case 4: // No cream in the carbonara.
-   line(0,7,6,242,56,cream)
-   dot(128,130,61,'#ff4656');dot(128,130,49,cream)
-   path('M102 163V118L117 101V94H142V102L155 117V163ZM116 145H143V128H116Z',ink)
-   c.save();c.translate(128,130);c.rotate(-Math.PI*.25);rect(-7,-57,14,114,'#ff4656');c.restore()
-   line(1,7,200,242,47,sun)
+  case 4: // Trying to squeeze out through the train doors.
+   line(0,8,7,240,50,cream)
+   rect(22,70,212,114,ink)
+   for(const x of [22,166]){
+    rect(x,70,68,114,cream);rect(x+7,80,54,60,'#2a4675')
+    rect(x,151,68,17,'#ff4751')
+    path('M'+(x+10)+' 129l27 -42h13l-27 42Z','#679ed4')
+   }
+   dot(128,105,24,sun)
+   dot(119,103,3.8,ink);dot(137,103,3.8,ink)
+   path('M118 119Q128 105 138 119Z',ink)
+   path('M104 184V152L88 128L97 118L117 137H139L159 118L168 128L152 152V184Z',sun)
+   dot(90,120,10,sun);dot(166,120,10,sun)
+   line(1,7,196,242,53,sun)
    break
   case 5: // Turn up the volume.
    line(0,10,19,144,49,ink,bold)

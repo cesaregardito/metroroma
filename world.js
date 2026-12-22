@@ -1,10 +1,11 @@
 import {poster} from './manifesti.js?v=roma47'
-import {fixtures} from './walking.js?v=giubileo2'
-import {platformWidth} from './access.js?v=giubileo2'
-import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=giubileo2'
+import {platformLayout} from './walking.js?v=passeggio1'
+import {moveWalkers} from './banchina.js?v=passeggio1'
+import {platformWidth} from './access.js?v=passeggio1'
+import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=passeggio1'
 import {overpass,marconiPortal,sharedPlatform} from './south.js?v=roma47'
 import {Mesh,rand,clamp,mix} from './engine.js'
-import {drawPassenger} from './passengers.js?v=giubileo2'
+import {drawPassenger} from './passengers.js?v=passeggio1'
 import {common,finishes,sign} from './materials.js?v=roma50'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]
@@ -141,7 +142,7 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   m.flat(4.95,x(-.65),x(width+.26),0,d,t.ceil,1.14,1,2)
   m.box(x(-.62),4.93,d/2,.14,.36,d,'#a8a398')
  }
- for(const item of fixtures(route,s,index,d,seed,other)){
+ for(const item of platformLayout(route,s,other).bays[index]){
   const {kind,x:px,z,w}=item
   if(kind==='pillar'){
    let mat=s.code==='A05'?'#a5c4ad':s.code=='B08'||s.code=='B22'?'#ad3429':f.includes('mosaic')?a.mosaic[index%3]:f.includes('orange')?'#cf511d':f.includes('red-pillars')?'#9e3026':t.column
@@ -517,12 +518,12 @@ export class World{
   if(!st&&Math.abs(mid-r.closest(mid).s)<r.half+10)signal(m,-1.73,d*.7,mid>r.len)
   return m.seal()
  }
- render(renderer,s,seconds=0){
-  let used=new Set()
+ render(renderer,s,seconds=0,player=null){
+  let used=new Map()
   for(let k of this.sections){
    let delta=Math.abs(k.mid-s)
    if(delta>222){if(delta>245)this.cache.delete(k);continue}
-   if(k.stop)used.add(k.stop.code)
+   if(k.stop)used.set(k.stop.code,k.stop)
    let p=this.r.pos(k.mid,2,2.5)
    let vis=(p.x-renderer.cam.x)*renderer.sa+(p.z-renderer.cam.z)*renderer.ca
    if(vis< (this.r.open(k.mid)?-49:k.stop?-34:-13))continue
@@ -535,6 +536,22 @@ export class World{
     let loc=this.r.pos(k.s+z,x,1.083)
     loc.yaw+=yaw
     drawPassenger(renderer,loc,seed,seated,.98)
+   }
+  }
+  // A pedestrian can cross multiple ten-metre mesh sections. Draw them
+  // once per platform, including where the next section is an exit.
+  for(const stop of used.values()){
+   if(Math.abs(stop.s-s)>136)continue
+   const near=player?.onPlatform&&player.stop===stop?player:null
+   for(const other of stop.layout==='stacked'?[false]:[false,true]){
+    const {walkers}=platformLayout(this.r,stop,other)
+    moveWalkers(walkers,renderer.peopleTime||0,near)
+    for(const p of walkers){
+     if(Math.abs(stop.s+p.z-s)>=76)continue
+     const loc=this.r.pos(stop.s+p.z,p.x,1.083)
+     loc.yaw+=p.yaw
+     drawPassenger(renderer,loc,p.k,false,.98,p)
+    }
    }
   }
   for(let k of this.trim.keys())if(!used.has(k))this.trim.delete(k)

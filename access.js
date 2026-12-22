@@ -198,8 +198,8 @@ export function exitVector(u,g){
   return target(2.12,-6.1)
  }
  if(arcade&&x<4.87){
-  if(Math.abs(z)>3.7)return target(2.32,2.5*direction)
-  if(x<=3.05&&Math.abs(Math.abs(z)-2.5)>.96)return target(2.42,2.5*direction)
+  if(Math.abs(z)>3.7)return target(2.04,2.5*direction)
+  if(x<=3.05&&Math.abs(Math.abs(z)-2.5)>.96)return target(2.04,2.5*direction)
   return target(5.35,2.5*direction)
  }
  if(Math.abs(z)>g.span/2+.24)return target(arcade?5.42:2.08,direction*(g.span/2-.62))
