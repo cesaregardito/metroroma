@@ -1,9 +1,9 @@
 import {concertCar,speakerOffset} from './carriage.js?v=pulizia'
 import {Renderer,clamp} from './engine.js?v=pulizia'
-import {assemble,Route,lineColors as colors} from './route.js?v=colli'
-import {Service} from './service.js?v=pulizia'
-import {Train} from './train.js?v=colli'
-import {World} from './world.js?v=colli'
+import {assemble,Route,lineColors as colors} from './route.js?v=binari'
+import {Service} from './service.js?v=binari'
+import {Train} from './train.js?v=binari'
+import {World} from './world.js?v=binari'
 import {Sound} from './sound.js?v=pulizia'
 import {concertOpener,songAt} from './rhythm.js?v=pulizia'
 import {concertDraw,guestDraw} from './atmosphere.js?v=pulizia'
@@ -215,7 +215,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=colli#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=colli#manifesti','49 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=binari#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=binari#manifesti','49 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -273,7 +273,7 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=colli','Foto e modelli delle stazioni')}</p>
+ <p>${link('./stazioni.html?v=binari','Foto e modelli delle stazioni')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D. Hold Shift to run and press Space to jump on the platform or in a carriage.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>Each journey has a 70% chance of featuring a guitarist. He starts with one of six Roman songs chosen at random, then continues through the playlist. Tap Board train to join him in the third carriage, or walk through any open door. Follow the lyrics on board or listen from the platform.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
@@ -539,7 +539,7 @@ function loop(t){
   if(nearby&&t-lastRender>30)dirty=true
  }
  let cam=u.camera()
- if((Math.abs(u.opposite-u.s)<260&&(opposite!==u.opposite||farDoor!==u.farDoor))||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
+ if((Math.abs(u.opposite-cam.s)<300&&(opposite!==u.opposite||farDoor!==u.farDoor))||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
  if(dirty||t-lastRender>500){
   engine.begin(cam,u.r.open(cam.s)?'#a6d7ef':'#11141d',!!(u.v>.01||drag||keys.size||stickId!==null))
   engine.peopleTime=u.crowdTime

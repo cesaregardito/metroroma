@@ -1,8 +1,8 @@
 import {Renderer} from './engine.js?v=pulizia'
-import {Train} from './train.js?v=colli'
+import {Train} from './train.js?v=binari'
 import {centralPassage,previewGate,landingView} from './access.js?v=pulizia'
-import {World} from './world.js?v=colli'
-import {Route,assemble,lineColors} from './route.js?v=colli'
+import {World} from './world.js?v=binari'
+import {Route,assemble,lineColors} from './route.js?v=binari'
 import {campaign,printPoster} from './manifesti.js?v=pulizia'
 
 const el=id=>document.getElementById(id)
@@ -104,7 +104,7 @@ function view(){
  el('stairs').hidden=stop.layout!=='split'
  el('stairs').setAttribute('aria-pressed',landing)
  const terminal=stop===route.stops.at(-1)
- el('play').href='./?v=colli&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
+ el('play').href='./?v=binari&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
  el('exit').textContent=stop.layout==='split'?'Passaggi':'Accesso'
  el('platform').setAttribute('aria-pressed',!portal)
  el('exit').setAttribute('aria-pressed',portal&&!landing)

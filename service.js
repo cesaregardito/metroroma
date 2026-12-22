@@ -1,4 +1,5 @@
 import {concertCar,halfTrain} from './carriage.js?v=pulizia'
+import {trafficRange} from './route.js?v=binari'
 import {Walker} from './walking.js?v=pulizia'
 import {clamp} from './engine.js?v=pulizia'
 const opensec=1.15,closesec=2
@@ -38,7 +39,7 @@ export class Service{
  }
  traffic(dt){
   this.lineTraffic-=dt*15.3
-  if(this.lineTraffic<this.s-320)this.lineTraffic=this.s+1380
+  if(this.lineTraffic<this.s-trafficRange)this.lineTraffic=this.s+1700-trafficRange
   const k=this.next&&this.dist<155?this.next:this.at
   if(k.layout!=='split'||Math.abs(k.s-this.s)>155){
    this.farStop=null;this.opposite=this.lineTraffic;this.farDoor=0

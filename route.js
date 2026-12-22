@@ -2,9 +2,10 @@ import {diagram} from './segnaletica.js?v=pulizia'
 import {planStation} from './access.js?v=pulizia'
 import {clamp,mix} from './engine.js?v=pulizia'
 const intervals={A:[[5420,5570]],B:[[390,1320],[10872,11103],[11385,12680],[12905,14162],[14256,16105],[18235,18450]]}
-// Where the tracks flank an island, both bores remain visible beyond
-// the platform. Keep a full car of dark tunnel past the last lit car.
-export const islandBoreLength=100
+// Leave space for the last car beyond the lit part of a return bore.
+export const returnBoreLength=100
+// A 245 m view from the far end of a 150 m platform, plus half a train.
+export const trafficRange=380
 export const lineColors={A:'#f47b20',B:'#226ed2',B1:'#278bab'}
 export function assemble(data,styles,access={}){
  let stations={}
@@ -26,6 +27,8 @@ export class Route{
   if(reverse)this.stops.reverse()
   this.first=this.stops[0].name;this.dest=this.stops.at(-1).name
   this.half=line==='A'?60:75
+  // The open cutting past Laurentina has continuing tracks instead of a buffer wall.
+  this.buffers=this.open(this.len+this.half+1)?Infinity:this.len+this.half
   for(const stop of this.stops)planStation(this,stop)
   let shape=line==='B1'?shapes.B1.concat(shapes.B.filter(p=>p[0]>5287).map(p=>[p[0]-862,p[1],p[2]])):shapes[line]
   const points=shape.map(p=>[p[0],p[2]*82780,p[1]*111120])
@@ -78,7 +81,12 @@ export class Route{
  single(s){
   if(this.line=='B1'&&this.service(s)<4425)return this.service(s)>990
   let d=this.original(s)
-  return this.line=='A'?d>644&&d<3910||d>5880&&d<13100:d>4360&&d<7650||d>17330
+  return this.line=='A'?d>644&&d<3910||d>5880&&d<13100:d>4360&&d<7650||d>17330&&d<18235
+ }
+ // Geometry and passing cars must agree about the second track, including
+ // where a double-track station gives way to two single-track tunnels.
+ returnBore(s,stop){
+  return stop.layout==='island'||stop.layout==='side'&&(this.single(s)||s>this.buffers)
  }
  separation(s){
   let k=this.closest(s),u=clamp((Math.abs(k.s-s)-this.half-5)/135)

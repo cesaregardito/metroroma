@@ -101,7 +101,7 @@ Run `node test-movement.mjs` to check jumping near doors, running and speed chan
 
 Run `node test-crossings.mjs` for alignment in both directions, the cone barriers at all 15 twin-bore stations and the independent return trains.
 
-Run `node test-colli.mjs` to check the return track, tunnel clearance and passing trains at both ends of Colli Albani in either direction.
+Run `node test-colli.mjs` to check return rails, tunnel clearance and passing trains in both directions at all 33 stations with side or island platforms. It also checks the buffer walls at covered termini and the open tracks beyond Laurentina.
 
 Run `node test-access.mjs` to check guidance, approaches to the first step of each stair or escalator, return walks, the twin exits at EUR Palasport and EUR Fermi, the island at Colli Albani and the connected halls at Cipro and Numidio Quadrato.
 
