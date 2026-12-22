@@ -1,9 +1,9 @@
 import {Renderer,clamp} from './engine.js?v=cabina3d'
 import {assemble,Route,lineColors as colors} from './route.js?v=passeggio1'
 import {Service} from './service.js?v=cabina3d'
-import {Train} from './train.js?v=fior3'
+import {Train} from './train.js?v=stornello4'
 import {World} from './world.js?v=passeggio1'
-import {Sound} from './sound.js?v=fior3'
+import {Sound} from './sound.js?v=stornello4'
 import {concertDraw} from './atmosphere.js?v=giubileo2'
 import {drawCab} from './cab.js?v=cabina3d'
 import {icon} from './icons.js'
@@ -279,7 +279,7 @@ function help(){
 }
 function credits(){
  modal('credits','About Roma in Metro',`<div class="stack">
- <p class="byline">by ${link('https://cesaregardito.eu/','Cesare G. Ardito')}</p>
+ ${$('#brand .byline').outerHTML}
  <p>An independent simulation of Rome’s A, B and B1 passenger services, inspired by ${link('https://joelwarren.co.uk/london-tube-sim/','Joel Warren’s London by Rail')}. The train, station models and driving controls are original interpretations.</p>
  <p>Stop positions, distances and smoothed paths were adapted from ${link(track.sources[0],'Roma Servizi per la Mobilità, GTFS, 21 December 2026')} under ${link(track.sources[1],'CC BY 3.0 Italia')}. Portals and platform lengths follow the ${link(track.sources[3],'A')} and ${link(track.sources[4],'B')} track diagrams. Portal positions, the map’s river, train performance, speed limits, signals, traffic and timings are approximate.</p>
  <p>Station models draw on platform photos and video from different years. Details such as artwork, advertisements, lighting, platform furniture and streetscapes are illustrative. Explore each stop’s sources in the station guide.</p>
