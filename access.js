@@ -28,6 +28,12 @@ export function approach(r,s,other=false){
   const start=3.12,run=type==='ramp'?9.6:6.48
   const end=cross?data.pier+data.aisle:twin?7.28:lift?(split?data.pier:2.32):hall?9.66:start+run+3.04
   const g={...item,cross,i,twin,hall,lift,wide,span,rise,start,run,end,z:i*bayLength-r.half+5}
+  if(item.parallel){
+   // A level recess beside the platform. The first step is at one end,
+   // parallel to the tracks, not against the far wall of the recess.
+   g.axial=item.parallel*(r.reverse?-1:1)
+   g.span=8.16;g.end=4.92;g.rise=0
+  }
   if(cross){
    // Keep the landing and longitudinal stairs fixed in station coordinates
    // when the train runs the other way. Both platforms share this space.
@@ -80,6 +86,10 @@ export function centralPassage(s){
  return s.gates.filter(g=>g.cross).sort((a,b)=>Math.abs(a.z)-Math.abs(b.z))[0]
 }
 export function landingView(s,gate){
+ if(gate?.axial){
+  const dir=gate.axial
+  return {x:s.side*(s.back+1.04),z:gate.z-dir*.62,yaw:(dir===1?0:Math.PI)+s.side*dir*.26}
+ }
  const g=gate?.flightDir?gate:s.gates.find(k=>k.flightDir&&k.minZ===gate?.minZ)||s.gates.find(k=>k.flightDir)
  if(!g)return null
  return {x:s.side*(s.back+g.pier+.16),z:g.z-g.flightDir*1.76,yaw:Math.PI/2-g.flightDir*.82}

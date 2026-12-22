@@ -11,11 +11,13 @@ const load=name=>JSON.parse(fs.readFileSync(name+'.json'))
 const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes')
 const counts={},prints=Array(10).fill(0)
 let total=0,aboard=0,tees=0
+const passPoses=new Set()
 assert.equal(shirts.length,10)
 assert.equal(new Set(shirts.map(s=>s.text)).size,10)
 function inspect(r,train){
  const action=r.activity||activityFor(r.k,r.seated)
  counts[action]=(counts[action]||0)+1
+ if(action==='pass')passPoses.add(!!r.seated)
  if(action==='sleep')assert(r.seated)
  if(r.side){
   const partner=train.find(p=>p!==r&&p.sync===r.sync)
@@ -47,7 +49,8 @@ console.log({counts,prints,total,printed,aboard,tees})
 assert(Math.abs(printed/total-.4)<.02)
 assert(Math.abs(tees/aboard-.4)<.04)
 assert(prints.every(n=>n>0))
-for(const name of ['rest','phone','paper','book','beer','sleep','chat','couple','pizza','music','fan','watch']){
+assert.equal(passPoses.size,2)
+for(const name of ['rest','phone','paper','book','beer','sleep','chat','couple','pass','music','fan','watch']){
  assert(counts[name]>0,name)
  if(name==='rest')continue
  const samples=Array.from({length:300},(_,i)=>gesture(name,53,1,i/24))

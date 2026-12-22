@@ -1,6 +1,6 @@
 import {Mesh,rand} from './engine.js'
-import {shirts,shirtNumber,printShirt} from './maglie.js?v=stornello1'
-import {activityFor,pairPassengers,gesture,arms,headphones} from './azioni.js?v=stornello1'
+import {shirts,shirtNumber,printShirt} from './maglie.js?v=giubileo2'
+import {activityFor,pairPassengers,gesture,arms,headphones} from './azioni.js?v=giubileo2'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
 const models=new Map()
 // Rings around the vertical axis form rounded clothing, heads and bags.
@@ -68,7 +68,8 @@ function person(seed,seated,far,print,activity,k,side){
   case 'phone':turn=0;nod=.36-.06*k;break
   case 'paper':case 'book':turn=.18*(k-.5);nod=activity==='book'?.43:.29;break
   case 'sleep':nod=.67+.09*k;turn=.08;tilt=.27;break
-  case 'beer':case 'pizza':turn=-.23*(1-k);nod=.12-.18*k;break
+  case 'beer':turn=-.23*(1-k);nod=.12-.18*k;break
+  case 'pass':turn=-.22*k;nod=.62-.32*k;break
   case 'chat':turn=-side*(.81+.35*k);nod=.21-.22*k;break
   case 'couple':turn=-side*.3;tilt=-side*(.38+.065*k);nod=.05;break
   case 'watch':turn*=1-k;nod=.08+.48*k;break

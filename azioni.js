@@ -1,7 +1,7 @@
 import {clamp,mix,rand,texture} from './engine.js'
 
 // A passenger's activity belongs to the passenger, not to the current camera.
-const solo=['paper','book','beer','music','pizza','watch','fan'],bench=[...solo,'sleep']
+const solo=['paper','book','beer','music','pass','watch','fan'],bench=[...solo,'sleep']
 export function activityFor(seed,seated){
  const choice=rand(seed+245.78)
  if(choice<.21)return 'rest'
@@ -24,13 +24,14 @@ export function pairPassengers(row){
  }
 }
 
-const period={beer:8.7,pizza:6.7,watch:10.1,chat:3.5,music:1.04,fan:1.36,
+const period={beer:8.7,pass:6.2,watch:10.1,chat:3.5,music:1.04,fan:1.36,
  paper:5,book:5,sleep:5.8,couple:5.7,phone:4}
 export function gesture(activity,seed,side,seconds){
  if(activity==='rest')return 0
  const t=seconds/period[activity]+rand(seed+218.71)
  let k=.5-.5*Math.cos(t*2*Math.PI)
- if(activity==='beer'||activity==='pizza'||activity==='watch')k=clamp((k-.53)*2.65)
+ if(activity==='beer'||activity==='watch')k=clamp((k-.53)*2.65)
+ if(activity==='pass')k=clamp(k*1.13)
  if(activity==='chat'&&side<0)k=1-k
  // Quantise the pose, not time, so that both halves of a gesture share meshes.
  return Math.round(k*14)/14
@@ -106,6 +107,44 @@ export function headphones(m){
  tube(m,[-.052,1.71,-.029],[.052,1.71,-.029],.014,ink)
 }
 
+const bags=[
+ {trim:'#214b56',cloth:'#f0dab0',sun:'#ed6a36'},
+ {trim:'#52203e',cloth:'#efbeb5',sun:'#dd443e'},
+ {trim:'#152e54',cloth:'#a6e2d4',sun:'#fff0af'}
+]
+let ticket
+function tote(m,base,top,z,grip,style){
+ const {trim,cloth,sun}=style
+ // A screen-printed aqueduct and stone pine on the front panel.
+ if(!style.print)style.print=texture(256,128,c=>{
+  c.fillStyle=cloth;c.fillRect(0,0,256,128)
+  c.fillStyle=sun;c.beginPath();c.arc(108,62,47,0,2*Math.PI);c.fill()
+  c.fillStyle=trim;c.fillRect(20,66,201,45);c.fillRect(189,34,6,56)
+  c.beginPath();c.ellipse(192,36,49,21,0,0,2*Math.PI);c.fill()
+  c.fillStyle=cloth
+  for(let x=40;x<=200;x+=40){
+   c.fillRect(x-14,91,28,21)
+   c.beginPath();c.arc(x,91,14,0,Math.PI*2);c.fill()
+  }
+ })
+ // The bag rests on the knees or hangs by both handles in the other hand.
+ const rim=(s,t)=>[s*.175,top,z+t*.074]
+ for(const t of [-1,1]){
+  const hem=s=>[s*.145,base+.048,z+t*.068]
+  m.quad(rim(-1,t),rim(1,t),hem(1),hem(-1),t<0?style.print:cloth)
+  for(const s of [-1,1]){
+   const tab=[s*.096,top,z+t*.074]
+   tube(m,tab,grip,.012,trim,.01,5)
+   m.box(tab[0],top-.025,tab[2],.023,.025,.008,trim)
+  }
+  const fold=[t*.142,top-.026,z]
+  const foot=s=>[t*.145,base+.048,z+s*.068]
+  m.quad(rim(t,-1),fold,foot(0),foot(-1),cloth,.72)
+  m.quad(fold,rim(t,1),foot(1),foot(0),cloth,.84)
+ }
+ m.box(0,base,z,.29,.048,.136,trim)
+}
+
 // The hands and the props use one set of anchors. Dimensions here are in
 // body coordinates before scaling to the passenger's height and seat.
 export function arms(m,activity,k,side,seated,short,coat,skin,hue){
@@ -164,23 +203,24 @@ export function arms(m,activity,k,side,seated,short,coat,skin,hue){
   tube(m,at(.043),at(.072),r+.003,'#a11d27',r+.003,10)
   hands[1]=plus(at(.113),[.031,0,.001])
   elbows[1]=blend([.24,1.02,-.096],[.25,1.23,-.243],k)
- }else if(activity==='pizza'){
-  const tip=blend([.08,1.26,-.228],[0,1.475,-.152],k)
-  const slice=(x,t)=>plus(tip,[x,-t*(.166-.065*k),-(.144+.04*k)*t])
-  const a=slice(-.086,1),b=slice(.086,1)
-  const base=p=>plus(p,[0,-.013,.003])
-  m.quad(base(a),base(b),base(tip),base(tip),'#d58932')
-  for(const p of [a,b])m.quad(p,tip,base(tip),base(p),'#de8833')
-  m.quad(a,b,tip,tip,'#ffcb44')
-  tube(m,a,b,.021,'#d08139',.021,7,true)
-  for(const [x,t] of [[-.04,.8],[.025,.69],[0,.39]]){
-   const cheese=(i)=>{
-    const a=i*Math.PI/4
-    return plus(slice(x+.02*Math.cos(a),t+.086*Math.sin(a)),[0,.003,-.002])
-   }
-   for(let i=0;i<4;i++)m.quad(cheese(i),cheese(i+1),cheese(7-i),cheese(8-i),'#c63728')
-  }
-  hands[1]=slice(.06,1);elbows[1]=[.234,1.039+k*.122,-.167]
+ }else if(activity==='pass'){
+  const base=seated?.75+.174/hue:.766+.014*k,top=base+(seated?.223:.261),z=seated?-.28:-.254
+  const lift=clamp((k-.23)/.77)
+  hands[-1]=[-.117,top+.125,z]
+  elbows[-1]=[-.23,1.05,-.115]
+  tote(m,base,top,z,hands[-1],bags[parseInt(coat.slice(1),16)%bags.length])
+  // The card follows the hand through the opening, then turns towards the eyes.
+  hands[1]=blend([.037-.021*Math.sin(k*6),top-.088,z],[.125,1.321,-.344],lift)
+  elbows[1]=blend([.247,top+.167,-.235],[.239,1.116,-.169],lift)
+  if(!ticket)ticket=texture(128,64,c=>{
+   c.fillStyle='#fff9e2';c.fillRect(0,0,128,64)
+   c.fillStyle='#e9452d';c.fillRect(0,0,128,18)
+   c.fillStyle='#174576';c.fillRect(8,24,34,32)
+   c.fillRect(48,26,70,6);c.fillRect(48,37,48,4)
+   c.fillStyle='#fff';c.font='bold 28px sans-serif';c.fillText('M',13,50)
+  })
+  const card=(x,y)=>plus(hands[1],[x-.102,y+.014,y*lift*.52])
+  m.quad(card(0,.055),card(.086,.055),card(.086,0),card(0,0),ticket)
  }else if(activity==='watch'){
   const a=hands[-1]=blend(hands[-1],[.058,1.217,-.31],k)
   const b=elbows[-1]=blend(elbows[-1],[-.208,1.131,-.167],k)

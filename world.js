@@ -1,10 +1,10 @@
 import {poster} from './manifesti.js?v=roma47'
-import {fixtures} from './walking.js?v=stornello1'
-import {platformWidth} from './access.js?v=scale1'
-import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=scale1'
+import {fixtures} from './walking.js?v=giubileo2'
+import {platformWidth} from './access.js?v=giubileo2'
+import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=giubileo2'
 import {overpass,marconiPortal,sharedPlatform} from './south.js?v=roma47'
 import {Mesh,rand,clamp,mix} from './engine.js'
-import {drawPassenger} from './passengers.js?v=stornello1'
+import {drawPassenger} from './passengers.js?v=giubileo2'
 import {common,finishes,sign} from './materials.js?v=roma50'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]
@@ -36,6 +36,7 @@ function bench(m,x,z,side,sculpt){
 }
 function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  let jonio=s.code==='B101',b1=s.code.length===4
+ const renewed=s.code==='A05'||s.code==='A06'||s.code==='A07'||s.code==='A09'
  let f=s.features.join(' '),island=s.layout=='island',outside=/surface|viaduct/.test(f)
  let edge=origin+side*1.52
  let width=platformWidth(route,s)
@@ -47,65 +48,69 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  const gate=(other?s.farGates:s.gates)?.find(e=>e.i===index)
  const shaft=island&&s.gates.some(g=>g.i===index)
  let h=s.roof=='barrel'?4.55:5.15
- m.flat(1.07,edge,back,0,d,t.ground,light,1,1)
+ if(!renewed)m.flat(1.07,edge,back,0,d,t.ground,light,1,1)
  m.side(edge,-.31,0,d,1.37,a.black,.59,4,1)
  m.side(edge-.008*side,.92,0,d,.15,'#b3aea2')
- m.flat(1.083,edge,x(.29),0,d,'#bab5a7')
- m.flat(1.081,x(.295),x(.59),0,d,/grey-tactile|white-edge|white-stripe/.test(f)||/B1[589]|B20/.test(s.code)?'#d8d6ca':a.bump,1,1,d/1.18)
- if(b1){
-  m.flat(1.083,x(1.93),x(2.22),0,d,a.bump,.96,1,d/1.18)
-  if(index%5==1)m.flat(1.086,x(2.19),x(width-.1),d*.39,d*.42,'#e9b847')
- }else if(/twin-tactile/.test(f))m.flat(1.083,x(.78),x(.83),0,d,'#e1ba51')
- if(s.code=='B08'||s.code=='B09'){
-  m.flat(1.083,x(1.38),x(1.66),0,d,a.bump,.88,1,d/1.18)
-  if(index%3==0)m.flat(1.086,x(.54),x(width-.18),d*.39,d*.42,'#deb652')
+ if(!renewed){
+  m.flat(1.083,edge,x(.29),0,d,'#bab5a7')
+  m.flat(1.081,x(.295),x(.59),0,d,/grey-tactile|white-edge|white-stripe/.test(f)||/B1[589]|B20/.test(s.code)?'#d8d6ca':a.bump,1,1,d/1.18)
+  if(b1){
+   m.flat(1.083,x(1.93),x(2.22),0,d,a.bump,.96,1,d/1.18)
+   if(index%5==1)m.flat(1.086,x(2.19),x(width-.1),d*.39,d*.42,'#e9b847')
+  }else if(/twin-tactile/.test(f))m.flat(1.083,x(.78),x(.83),0,d,'#e1ba51')
+  if(s.code=='B08'||s.code=='B09'){
+   m.flat(1.083,x(1.38),x(1.66),0,d,a.bump,.88,1,d/1.18)
+   if(index%3==0)m.flat(1.086,x(.54),x(width-.18),d*.39,d*.42,'#deb652')
+  }
+  if(index%3==1)m.flat(1.084,x(.9),x(1.64),d*.46,d*.52,'#d7c791')
  }
- if(index%3==1)m.flat(1.084,x(.9),x(1.64),d*.46,d*.52,'#d7c791')
  if(arcade)eurHall(m,route,s,a,t,side,origin,d,index,other,gate)
- if(!island&&gate)entrance(m,route,s,a,t,side,origin,gate)
+ if(!island&&gate&&s.code!=='A06'&&s.code!=='A07')entrance(m,route,s,a,t,side,origin,gate)
  platformDetails(m,route,s,a,t,side,origin,d,index,other,gate)
  if(!island&&!gate&&!arcade){
   let low=outside&&(!/red-brick|graffiti|twin-portals/.test(f)||(s.code==='B19'&&other!==route.reverse))
   if(s.code==='B17'&&other===route.reverse)low=false
-  const shared=far&&(s.code==='B17'||s.code==='B19')
-  if(!shared)m.side(back,1.05,0,d,low?1.12:h-1.05,t.wall,light,2,1)
-  if(f.includes('windows'))for(let j of [1,2.5,4,5.5,7,8.5]){
-   m.box(back,2.1,j,.083,2.54,.088,'#344861')
-   m.box(back,3.14,j,.071,.074,1.5,'#505158')
-  }
-  if(f.includes('steel-doors')&&index%3==2){
-   wall(x(width-.122),1.075,2.3,1.68,2.06,a.steel,.53)
-   m.box(x(width-.132),1.09,2.3,.064,2.05,.082,black)
-  }
-  if((low&&bay%3===1&&!shared&&s.code!=='B02')||(jonio&&bay%3===2&&index%4!==1)){
-   const mid=5
-   m.box(x(width-.14),1.48,mid,.126,1.59,2.4,'#193247')
-   wall(x(width-.208),1.53,mid,2.3,1.48,poster(s,bay,far))
-   if(low)for(const z of [mid-1.1,mid+1.1])m.box(x(width-.147),1.07,z,.079,.53,.074,'#274c73')
-  }
-  if(low&&!shared&&s.code!=='B02'){
-   for(let j=0;j<3;j++)m.box(back,2.2+.22*j,d/2,.055,.05,d,'#929da5')
-   m.box(back,2.1,d-.1,.1,.61,.09,roof)
-  }
-  if(!shared)m.box(x(width-.04),1.07,d/2,.12,striped?.59:.18,d,'#625f5d')
-  if(striped){
-   for(let i=0;i<15;i++){
-    let k=i%6
-    m.side(x(width-.015),1.68+i*.155,0,d,.145,k<2?'#9d2834':k==4?(/green/.test(f)?'#80a38d':'#d38878'):'#e3dbc6',.88)
+  if(!renewed){
+   const shared=far&&(s.code==='B17'||s.code==='B19')
+   if(!shared)m.side(back,1.05,0,d,low?1.12:h-1.05,t.wall,light,2,1)
+   if(f.includes('windows'))for(let j of [1,2.5,4,5.5,7,8.5]){
+    m.box(back,2.1,j,.083,2.54,.088,'#344861')
+    m.box(back,3.14,j,.071,.074,1.5,'#505158')
    }
+   if(f.includes('steel-doors')&&index%3==2){
+    wall(x(width-.122),1.075,2.3,1.68,2.06,a.steel,.53)
+    m.box(x(width-.132),1.09,2.3,.064,2.05,.082,black)
+   }
+   if((low&&bay%3===1&&!shared&&s.code!=='B02')||(jonio&&bay%3===2&&index%4!==1)){
+    const mid=5
+    m.box(x(width-.14),1.48,mid,.126,1.59,2.4,'#193247')
+    wall(x(width-.208),1.53,mid,2.3,1.48,poster(s,bay,far))
+    if(low)for(const z of [mid-1.1,mid+1.1])m.box(x(width-.147),1.07,z,.079,.53,.074,'#274c73')
+   }
+   if(low&&!shared&&s.code!=='B02'){
+    for(let j=0;j<3;j++)m.box(back,2.2+.22*j,d/2,.055,.05,d,'#929da5')
+    m.box(back,2.1,d-.1,.1,.61,.09,roof)
+   }
+   if(!shared)m.box(x(width-.04),1.07,d/2,.12,striped?.59:.18,d,'#625f5d')
+   if(striped){
+    for(let i=0;i<15;i++){
+     let k=i%6
+     m.side(x(width-.015),1.68+i*.155,0,d,.145,k<2?'#9d2834':k==4?(/green/.test(f)?'#80a38d':'#d38878'):'#e3dbc6',.88)
+    }
+   }
+   if(/stripes/.test(f)&&(!['B01','B02','B06','B08'].includes(s.code)||index%3==1))for(let j of [0,1,2,3])m.side(x(width-.037),1.31+j*.48,0,d,.44,j%2?'#303945':/red/.test(f)&&!/yellow/.test(f)?'#90352d':'#d7a831')
+   if(/grey-stripe|dark-stripe/.test(f))m.side(x(width-.042),1.75,0,d,.37,'#626470')
+   if(f.includes('diagonal')&&s.code!=='B22')for(let j=0;j<10;j++)m.quad([back-.02*side,4,j+2],[back-.02*side,4,j+2.05],[back-.02*side,1.2,j+.05],[back-.02*side,1.2,j],black)
+   let height=/^B(1[5-9]|22)$/.test(s.code)?.34:jonio?.23:t.narrow?.36:/white-fascia|striped-tiles/.test(f)?.45:.65
+   let top=/^B(1[5-9]|22)$/.test(s.code)?3.06:jonio?3.11:arcade?3.88:3.22
+   if(low&&s.code!=='B02')for(let u of [.25,.75])m.box(x(width-.122),2.79,d*u,.082,2.14,.087,'#777c7d')
+   m.box(x(width-.122),top,d/2,.23,height,d,t.white?'#e1dfd4':s.band)
+   wall(x(width-.25),top+.01,d/2,jonio?1.42:Math.min(5.3,2.75+s.name.length*.128),height-.02,t.name,1.08)
+   if(/double-band/.test(f))m.side(x(width-.15),4.03,0,d,.36,s.band)
+   if(/white-stripe/.test(f))m.side(x(width-.142),3.03,0,d,.073,'#f8f6dd')
   }
-  if(/stripes/.test(f)&&(!['B01','B02','B06','B08'].includes(s.code)||index%3==1))for(let j of [0,1,2,3])m.side(x(width-.037),1.31+j*.48,0,d,.44,j%2?'#303945':/red/.test(f)&&!/yellow/.test(f)?'#90352d':'#d7a831')
-  if(/grey-stripe|dark-stripe/.test(f))m.side(x(width-.042),1.75,0,d,.37,'#626470')
-  if(f.includes('diagonal')&&s.code!=='B22')for(let j=0;j<10;j++)m.quad([back-.02*side,4,j+2],[back-.02*side,4,j+2.05],[back-.02*side,1.2,j+.05],[back-.02*side,1.2,j],black)
-  let height=/^B(1[5-9]|22)$/.test(s.code)?.34:jonio?.23:t.narrow?.36:/white-fascia|striped-tiles/.test(f)?.45:.65
-  let top=/^B(1[5-9]|22)$/.test(s.code)?3.06:jonio?3.11:arcade?3.88:3.22
-  if(low&&s.code!=='B02')for(let u of [.25,.75])m.box(x(width-.122),2.79,d*u,.082,2.14,.087,'#777c7d')
-  m.box(x(width-.122),top,d/2,.23,height,d,t.white?'#e1dfd4':s.band)
-  wall(x(width-.25),top+.01,d/2,jonio?1.42:Math.min(5.3,2.75+s.name.length*.128),height-.02,t.name,1.08)
-  if(/double-band/.test(f))m.side(x(width-.15),4.03,0,d,.36,s.band)
-  if(/white-stripe/.test(f))m.side(x(width-.142),3.03,0,d,.073,'#f8f6dd')
   const faoMosaic=s.code==='B14'&&index%3===1
-  if(!low&&!jonio&&!faoMosaic&&!/^B(16|17|18|22)$/.test(s.code)){
+  if(s.code!=='A06'&&s.code!=='A07'&&!low&&!jonio&&!faoMosaic&&!/^B(16|17|18|22)$/.test(s.code)){
     // The middle of a bay stays clear of the seats and columns on both runs.
     const adZ=d/2
     m.box(x(width-.153),1.47,adZ,.27,1.57,2.38,/gold/.test(f)?'#d1a353':'#373941')
@@ -117,8 +122,8 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  if(shaft){
   m.flat(4.44,x(.06),back-side*1.6,0,d,t.ceil)
  }else if(!outside||/skylights/.test(f)){
-  if(s.roof!='barrel'||s.layout=='split')m.flat(4.44,x(.06),back,0,d,/metal/.test(f)?a.steel:t.ceil,.98,1,d/5)
-  if(/red-soffit|red-duct/.test(f))m.box(x(width-.44),4.12,d/2,.93,.35,d,'#9b3024')
+  if(!renewed&&(s.roof!='barrel'||s.layout=='split'))m.flat(4.44,x(.06),back,0,d,/metal/.test(f)?a.steel:t.ceil,.98,1,d/5)
+  if(!renewed&&/red-soffit|red-duct/.test(f))m.box(x(width-.44),4.12,d/2,.93,.35,d,'#9b3024')
   if(jonio){
    if(!gate&&index%4==1){
     wall(x(width-.25),1.085,d*.38,1.58,2.03,a.steel,.86)
@@ -139,15 +144,27 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  for(const item of fixtures(route,s,index,d,seed,other)){
   const {kind,x:px,z,w}=item
   if(kind==='pillar'){
-   let mat=s.code=='B08'||s.code=='B22'?'#ad3429':f.includes('mosaic')?a.mosaic[index%3]:f.includes('orange')?'#cf511d':f.includes('red-pillars')?'#9e3026':t.column
+   let mat=s.code==='A05'?'#a5c4ad':s.code=='B08'||s.code=='B22'?'#ad3429':f.includes('mosaic')?a.mosaic[index%3]:f.includes('orange')?'#cf511d':f.includes('red-pillars')?'#9e3026':t.column
    pillar(m,px,z,1.08,4.03,w,mat,/round/.test(f))
+   if(s.code==='A05')m.box(px,1.071,z,w+.07,.159,w+.07,'#242525')
    if(f.includes('double-stripe'))for(let dy of [1.71,2.63])m.box(px,dy,z,.71,.18,.71,'#666764')
   }else if(kind==='blue')pillar(m,px,z,1.08,3.66,w,'#21557c',false)
-  else if(kind==='stone'){
+  else if(kind==='stone'&&s.code==='A05'){
+   for(const j of [-1,0,1]){
+    m.box(px,1.116,z+j*.82,w,.42,.811,j?'#d9dada':'#b52923')
+    m.box(px,1.531,z+j*.82,w+.012,.018,.812,j?'#edefef':'#d93329')
+   }
+  }else if(kind==='stone'){
    m.box(px,1.45,z,w,.12,2.54,'#bdb7aa')
    for(let v of [1.32,3.08])m.box(px,1.08,v,.47,.37,.16,'#86837e')
   }else if(kind==='bench'){
-   if(s.code==='B22'){
+   if(s.code==='A06'){
+    for(let b of [-1,0,1]){
+     m.box(px,1.15,z+.54*b,.51,.39,.53,'#c8cbc9')
+     m.box(px,1.54,z+.54*b,.53,.019,.53,'#e1e2dc')
+    }
+    m.box(px,1.07,z,.37,.09,1.45,'#646264')
+   }else if(s.code==='B22'){
     for(let b of [-1,0,1]){
      m.box(px,1.467,z+.52*b,.47,.093,.486,'#57636b')
      m.box(px+.211*side,1.52,z+.52*b,.069,.4,.486,'#647078')
@@ -159,17 +176,17 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   else if(kind==='person')m.people.push(item)
  }
  let ly=outside?4.66:4.12
- for(let a1 of (/^A(?:1[5-9]|2[0-7])$/.test(s.code)?[]:jonio||shaft||arcade?[.53]:[.67,width-.82])){
+ for(let a1 of (renewed?[]:/^A(?:1[5-9]|2[0-7])$/.test(s.code)?[]:jonio||shaft||arcade?[.53]:[.67,width-.82])){
   m.box(x(a1),ly,d/2,.29,.12,d,'#686664')
   m.flat(ly-.014,x(a1-.084),x(a1+.084),0,d,glow,1.18)
   m.side(x(a1-.15),ly,0,d,.059,'#fffce0')
   if(f.includes('spotlights'))for(let j=0;j<4;j++)m.box(x(a1),ly-.085,j*d/4+.2,.23,.091,.24,'#ffffee')
  }
- if(f.includes('pipes')||f.includes('red-duct'))for(let j of [0,1])m.box(x(-.02-j*.15),4.32,d*.5,.092,.098,d,'#972c22')
+ if(!renewed&&(f.includes('pipes')||f.includes('red-duct')))for(let j of [0,1])m.box(x(-.02-j*.15),4.32,d*.5,.092,.098,d,'#972c22')
  let i=index%4
  const gates=other?s.farGates:s.gates
  if(gate)i=1
- if(gate||(i!==3&&index!=total-2&&(!b1||index%3===1))){
+ if(!renewed&&(gate||(i!==3&&index!=total-2&&(!b1||index%3===1)))){
   let mid=x(1.75),z=gate?.cross?d*.86:d*.54,sgn=i===1?t.exit:i===0?(other?t.returnDir:t.direction):(other?t.returnBoard:t.display)
   const near=gates?.filter(e=>!e.lift).sort((a,b)=>Math.abs(a.i-index)-Math.abs(b.i-index))[0]
   const ahead=near&&near.i>index
@@ -205,7 +222,7 @@ function station(m,r,s,a,t,d,i,seed){
  let w=other?gap/2+(/wide/.test(f)?8.3:6.65):4.5,c=other?gap/2:side*1.54
  if(other&&!outside&&s.layout=='side'&&/center-columns|dark-piers|centre-pillars|square-columns|square-pillars|transverse-beams/.test(f)&&s.code!=='B101'){
   for(let k of [1.5,d*.65]){
-   m.box(gap/2,-.25,k,.52,5.51,.64,t.column,.78)
+   m.box(gap/2,-.25,k,.52,5.51,.64,s.code==='A06'?'#b0b4b6':t.column,.78)
    m.box(gap/2,4.31,k,1.04,.62,.94,s.column,.71)
   }
   m.box(gap/2,4.72,d*.5,.96,.53,d,s.column,.7)

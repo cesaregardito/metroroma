@@ -1,9 +1,11 @@
 import {poster} from './manifesti.js?v=roma47'
 import {Mesh,texture,rand} from './engine.js'
 import {sign} from './materials.js?v=roma50'
-import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=scale1'
-import {west} from './west.js?v=scale1'
-import {east} from './east.js?v=scale1'
+import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=giubileo2'
+import {west} from './west.js?v=giubileo2'
+import {renovated} from './ciprospagna.js?v=giubileo2'
+import {ottaviano} from './ottaviano.js?v=giubileo2'
+import {east} from './east.js?v=giubileo2'
 import {north} from './north.js?v=roma47'
 import {south} from './south.js?v=roma47'
 
@@ -559,7 +561,7 @@ function trimPortal(m,s,t,a,gate,wall,side){
    m.box(x,1.29+j*.49,-.04,5-w,.49,.08,j%2?'#34353b':'#e4b535')
   }
   const jamb=s.code==='B08'?'#bb3027':s.code==='B04'?'#7cb0cb':s.code==='B06'?'#105399':s.code==='B16'?'#f8cb28':accent
-  m.box(b*(w+.08),floor,-.103,.16,2.93,.245,jamb)
+  if(s.code!=='A05'&&s.code!=='A09')m.box(b*(w+.08),floor,-.103,.16,2.93,.245,jamb)
   if(s.code==='B04'&&!gate.lift&&b===-1){
    const tessera=t.tessera??=texture(128,256,c=>{
     for(let i=0;i<16;i++)for(let j=0;j<32;j++){
@@ -575,7 +577,7 @@ function trimPortal(m,s,t,a,gate,wall,side){
  }
  if(curved){
   arch(m,0,-.045,gate.span,2.77,gate.cross?.78:1.24,4.48,gate.cross?gate.pier+.045:.65,wall)
-  for(const b of [-1,1])m.box(b*(w+.09),3.24,.42,.19,.49,1.16,accent)
+  for(const b of [-1,1])if(s.code!=='A05'&&s.code!=='A09')m.box(b*(w+.09),3.24,.42,.19,.49,1.16,accent)
  }else m.box(0,3.84,.11,gate.span,.78,.28,wall)
  m.box(0,4.08,-.125,10,.36,.25,accent)
  if(s.code==='A22'){
@@ -620,6 +622,8 @@ export function platformDetails(m,r,s,a,t,side,origin,d,i,other,gate){
  const code=s.code,trim=s.access?.trim||s.band
  const h=into(m,origin,d/2,side),outside=/surface|viaduct/.test(s.features.join(' '))
  const end=s.back
+ if(code==='A06'||code==='A07')return ottaviano(h,r,s,t,i,other,gate)
+ if(code==='A05'||code==='A09')return renovated(m,r,s,a,t,h,end,d,i,other,gate)
  if(code[0]==='A'){
   if(Number(code.slice(1))<=14)west(m,r,s,a,t,h,end,d,i,other,gate)
   else east(m,r,s,a,t,h,end,d,i,other,gate)
@@ -660,7 +664,7 @@ export function platformDetails(m,r,s,a,t,side,origin,d,i,other,gate){
    h.box(j,4.18,end/2,.24,.25,end+2,'#b9b5ad')
    if(outside)h.flat(4.39,j+.14,j+1.91,1.4,end-.8,'#e5edf1')
   }
- }else if(['A06','B13','A27','B07','B11'].includes(code)){
+ }else if(['B13','A27','B07','B11'].includes(code)){
   for(const x of [-3,0,3]){
    h.box(x,4.21,end-.76,.37,.11,.31,steel)
    h.flat(4.197,x-.12,x+.12,end-.86,end-.66,white,1.2)
@@ -678,7 +682,7 @@ export function platformDetails(m,r,s,a,t,side,origin,d,i,other,gate){
  if(!gate&&code==='B22'){
   for(let k=-4;k<=4;k+=2)h.quad([k-.54,3.16,end-.23],[k-.51,3.16,end-.23],[k+.5,1.17,end-.23],[k+.47,1.17,end-.23],'#716760')
  }
- if(!gate&&['A04','A05','B03','B04','B06','B07','B08','B10','B14'].includes(code)){
+ if(!gate&&['A04','B03','B04','B06','B07','B08','B10','B14'].includes(code)){
   h.box(0,4.24,end-.08,10,.17,.22,trim)
  }
 }

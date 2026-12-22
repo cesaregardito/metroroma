@@ -108,11 +108,11 @@
    "layout": "stacked",
    "roof": "flat",
    "wall": "#d0c3aa",
-   "floor": "#727c80",
-   "column": "#a3b8a4",
-   "ceiling": "#899884",
+   "floor": "#383839",
+   "column": "#a5c4ad",
+   "ceiling": "#596455",
    "band": "#b1b8ab",
-   "detail": "Large pale green columns support long white lighting boxes above red and cream wall tiles and grey seating.",
+   "detail": "Green ducts and long white light boxes run above glossy red and cream tiles, two yellow tactile paths and contrasting stone seats.",
    "features": [
     "round-columns",
     "striped-tiles",
@@ -134,20 +134,20 @@
    "name": "Ottaviano",
    "layout": "side",
    "roof": "flat",
-   "wall": "#e1e0de",
-   "floor": "#696866",
+   "wall": "#decfbb",
+   "floor": "#686259",
    "column": "#c5c6c6",
-   "ceiling": "#414245",
-   "band": "#8e3438",
-   "detail": "Broad pale stone piers and a grey stripe across white wall panels frame dark red lettering on white signs.",
+   "ceiling": "#797777",
+   "band": "#6c2531",
+   "detail": "White signs read Ottaviano S.Pietro - Musei Vaticani. The wide fixed stairs turn behind the travertine wall. A yellow guide climbs the steps beside the central handrail.",
    "features": [
     "stone",
     "square-columns",
     "white-signs",
-    "spotlights",
     "grey-stripe",
-    "large-tiles",
-    "resin"
+    "resin",
+    "parallel-stairs",
+    "light-boxes"
    ],
    "refs": [
     "https://www.comune.roma.it/web/it/notizia/metro-a-ottaviano-stazione-rinnovata.page",
@@ -160,24 +160,27 @@
    "name": "Lepanto",
    "layout": "side",
    "roof": "flat",
-   "wall": "#cfc2a8",
+   "wall": "#decfbb",
    "floor": "#545252",
    "column": "#777474",
    "ceiling": "#454448",
-   "band": "#e75525",
-   "detail": "A low ceiling spans rectangular track piers beside pale travertine, a dark wall rail and renewed resin paving.",
+   "band": "#6c2531",
+   "detail": "White and burgundy Lepanto signs, red ceiling pipes and a pale tactile path lead to side openings with fixed stairs running parallel to the tracks.",
    "features": [
     "travertine",
     "square-columns",
     "posters",
     "pipes",
     "white-signs",
-    "resin"
+    "resin",
+    "parallel-stairs",
+    "light-boxes"
    ],
    "refs": [
     "https://commons.wikimedia.org/wiki/File%3ACAF_MA_300_train_operating_on_Line_A_arriving_at_Lepanto_Metro_Station_in_Prati%2C_Rome%2C_Italy_-_53577595756.jpg",
     "https://commons.wikimedia.org/wiki/File%3ARome_Metro_-_Line_A_-_Lepanto_-_Platform_02.jpg",
-    "https://commons.wikimedia.org/wiki/File%3ALepanto_%28after_renaming_in_Lepanto_-_Vaticano%29_-_Rome_Metro_Line_A.jpg"
+    "https://commons.wikimedia.org/wiki/File%3ALepanto_%28after_renaming_in_Lepanto_-_Vaticano%29_-_Rome_Metro_Line_A.jpg",
+    "https://www.comune.roma.it/web/it/notizia/stazione-lepanto-inaugurazione-restyling.page"
    ],
    "confidence": "high"
   },
@@ -216,7 +219,7 @@
    "column": "#b8ad98",
    "ceiling": "#626468",
    "band": "#368581",
-   "detail": "A turquoise fascia and mirrored soffit curve above gold poster frames opposite a black tiled tunnel wall.",
+   "detail": "The dark ribbed tunnel faces a curved turquoise canopy, a silver ceiling with paired light strips and brass-coloured frames for the posters.",
    "features": [
     "turquoise",
     "black-tunnel",

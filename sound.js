@@ -1,6 +1,6 @@
 // Procedural railway soundscape. All distances in metres, all times in seconds.
-import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=stornello1';
-import {duration as songDuration, verseAt} from './rhythm.js?v=stornello1';
+import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=giubileo2';
+import {duration as songDuration, verseAt} from './rhythm.js?v=giubileo2';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = (param, value, now, tau = .075) => param.setTargetAtTime(value, now, tau);
 
@@ -69,7 +69,7 @@ export class Sound {
     for (const name of this.atmosphere.concert ? ['avviso', 'canto'] : ['avviso']) {
       if (this.clips.has(name)) continue;
       this.clips.set(name, null);
-      const file = name === 'canto' ? './canto.mp3?v=stornello1' : './avviso.mp3';
+      const file = name === 'canto' ? './canto.mp3?v=giubileo2' : './avviso.mp3';
       fetch(new URL(file, import.meta.url))
         .then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); })
         .then(data => this.ctx.decodeAudioData(data))

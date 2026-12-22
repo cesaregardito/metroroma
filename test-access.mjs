@@ -79,7 +79,12 @@ for(const line of ['A','B','B1'])for(const reverse of [false,true]){
       }
       lateral(s.back+.65);checkHeight(0)
       if(currentExit(u)!==g)err('wrong gate')
-      if(g.twin){
+      if(g.axial){
+       lateral(s.back+g.end*.5)
+       stopAt(0,g.axial*.04)
+       if(Math.abs(w.z-g.z-g.axial*(g.span/2-.29))>.01)err('longitudinal stairs')
+       along(g.z+lane);checkHeight(0)
+      }else if(g.twin){
        lateral(s.back+5.57)
        stopAt(0,sign*.04)
        if(Math.abs(w.z-g.z)>1.86||Math.abs(w.z-g.z)<1.76)err('twin stair threshold')

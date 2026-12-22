@@ -1,8 +1,8 @@
 import {Mesh,clamp} from './engine.js'
 import {fleet} from './materials.js?v=roma50'
-import {drawRiders} from './passengers.js?v=stornello1'
+import {drawRiders} from './passengers.js?v=giubileo2'
 import {amplifier} from './amplifier.js'
-import {drawMusician} from './musician.js?v=stornello1'
+import {drawMusician} from './musician.js?v=giubileo2'
 const black='#1e2228',silver='#d5d5cf',edge='#636e76',red='#bc1822'
 const bays=[-6,-2,2,6],sides=[-1,1]
 

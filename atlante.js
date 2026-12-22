@@ -1,8 +1,8 @@
 import {Renderer} from './engine.js'
-import {Train} from './train.js?v=stornello1'
-import {centralPassage,landingView} from './access.js?v=scale1'
-import {World} from './world.js?v=stornello1'
-import {Route,assemble,lineColors} from './route.js?v=scale1'
+import {Train} from './train.js?v=giubileo2'
+import {centralPassage,landingView} from './access.js?v=giubileo2'
+import {World} from './world.js?v=giubileo2'
+import {Route,assemble,lineColors} from './route.js?v=giubileo2'
 import {campaign,printPoster} from './manifesti.js?v=roma47'
 
 const el=id=>document.getElementById(id)
@@ -45,7 +45,7 @@ function cite(s){
  el('refs').replaceChildren(...links)
 }
 async function loadStations(){
- const data=await Promise.all(['track.json','styles.json?v=scale1','access.json?v=scale1','shapes.json','gallery/index.json','riscontri.json?v=scale1'].map(async url=>{
+ const data=await Promise.all(['track.json','styles.json?v=giubileo2','access.json?v=giubileo2','shapes.json','gallery/index.json','riscontri.json?v=giubileo2'].map(async url=>{
   const r=await fetch(url)
   if(!r.ok)throw Error(url)
   return r.json()
@@ -73,7 +73,7 @@ function select(s){
  el('photo').alt='Fotografia della stazione '+s.name+' · '+s.line
  el('photo').src='gallery/'+ph.file
  el('source').href=ph.url
- el('credit').replaceChildren(ph.author+' · ',link(ph.licUrl,ph.license),' · Wikimedia Commons · Foto ridimensionata e convertita in WebP.')
+ el('credit').replaceChildren((['A05','A06','A09'].includes(s.code)?'Prima dei lavori · '+ph.caption.slice(-4)+' · ':'')+ph.author+' · ',link(ph.licUrl,ph.license),' · Wikimedia Commons · Foto ridimensionata e convertita in WebP.')
  el('observed').textContent=a.observed
  el('access').textContent=a.access
  const split=s.layout==='split'
@@ -95,7 +95,7 @@ function view(){
  stop=route.stops.find(s=>s.code===code)
  if(stop!==previous){
   const gates=stop.gates
-  const preferred=centralPassage(stop)||gates.find(k=>k.twin||k.type==='interchange')||gates.find(k=>!k.lift&&!k.hall)||gates[0]
+  const preferred=centralPassage(stop)||gates.filter(k=>k.axial).sort((a,b)=>Math.abs(a.z)-Math.abs(b.z))[0]||gates.find(k=>k.twin||k.type==='interchange')||gates.find(k=>!k.lift&&!k.hall)||gates[0]
   el('gate').replaceChildren(...gates.map((g,i)=>new Option((i+1)+' · '+g.label+(g.lift?'':' · '+gateType[g.type]+(g.down?' in discesa':'')),i)))
   el('gate').value=gates.indexOf(preferred)
  }
@@ -104,7 +104,7 @@ function view(){
  el('stairs').hidden=stop.layout!=='split'
  el('stairs').setAttribute('aria-pressed',landing)
  const terminal=stop===route.stops.at(-1)
- el('play').href='./?v=stornello1&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
+ el('play').href='./?v=giubileo2&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
  el('exit').textContent=stop.layout==='split'?'Passaggi':'Accesso'
  el('flip').textContent='Altro lato ⇄'
  el('platform').setAttribute('aria-pressed',!portal)
@@ -125,6 +125,10 @@ function draw(){
   const g=stop.gates[+el('gate').value]
   z=g.z-(arc?2.5:1.18)
   yaw=side*(arc?1.22:1.39)
+  if(g.axial){
+   const pos=landingView(stop,g)
+   x=pos.x;z=pos.z;yaw=pos.yaw;zoom=.88
+  }
   if(g.cross){z=g.z;yaw=side*Math.PI/2}
   if(stairs&&stop.layout==='split'){
    const pos=landingView(stop,centralPassage(stop))

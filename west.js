@@ -145,17 +145,6 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
   rail(3.1,3.99,.76,.41,'#e9ebdc');strip(3.1,3.98,.49,white)
   rail(end-.91,4.03,.86,.35,'#d5dace');strip(end-.91,4.018,.63,white)
   tactile(h,t,end-1.72,.42,'#e8bc38')
- }else if(k==='A06'){
-  h.flat(4.4,-5,5,-.4,end,'#cdcac3')
-  glow(1.79,4.01,.185)
-  tactile(h,t,3.44,.45,'#c7c3b9')
-  if(gate?.rise)for(let j=0;j<6;j++)h.flat(1.091,-.62,-.52,end+.14+j*.5,end+.4+j*.5,'#edd355')
-  if(!gate)band(1.09,.24,'#484645')
- }else if(k==='A07'){
-  if(!gate){band(1.19,.085,'#494949');band(1.98,.095,'#77736d')}
-  cables(.78,4.005,'#a43726');cables(end-1.55,4.21,'#636d79')
-  glow(end-.59,3.95,.095)
-  tactile(h,t,3.56,.45,'#cecac0')
  }else{
   const sheet={
    A08:['#5c5853',128,11,'#aa3524',white],

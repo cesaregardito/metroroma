@@ -1,13 +1,13 @@
 import {Renderer,clamp} from './engine.js'
-import {assemble,Route,lineColors as colors} from './route.js?v=scale1'
-import {Service} from './service.js?v=stornello1'
-import {Train} from './train.js?v=stornello1'
-import {World} from './world.js?v=stornello1'
-import {Sound} from './sound.js?v=stornello1'
-import {concertDraw} from './atmosphere.js?v=stornello1'
+import {assemble,Route,lineColors as colors} from './route.js?v=giubileo2'
+import {Service} from './service.js?v=giubileo2'
+import {Train} from './train.js?v=giubileo2'
+import {World} from './world.js?v=giubileo2'
+import {Sound} from './sound.js?v=giubileo2'
+import {concertDraw} from './atmosphere.js?v=giubileo2'
 import {cab} from './cab.js'
 import {icon} from './icons.js'
-import {currentExit,exitVector,isArcade,centralPassage,landingView} from './access.js?v=scale1'
+import {currentExit,exitVector,isArcade,centralPassage,landingView} from './access.js?v=giubileo2'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const show=(q,v)=>$(q).hidden=!v
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -42,7 +42,7 @@ async function init(){
  for(let i of $$('i[data-i]'))i.innerHTML=icon(i.dataset.i)
  soundIcon()
  let styles,access
- ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json'+(n==='styles'||n==='access'?'?v=scale1':'')).then(r=>r.json())))
+ ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json'+(n==='styles'||n==='access'?'?v=giubileo2':'')).then(r=>r.json())))
  await Promise.allSettled([document.fonts.load('italic 900 48px Title'),document.fonts.load('700 28px Barlow')])
  net=assemble(track,styles,access)
  const query=new URLSearchParams(location.search),code=query.get('station')
@@ -68,11 +68,11 @@ function play(){
  game.rate=clock
  const query=new URLSearchParams(location.search)
  if(!driver&&game.at.code===query.get('station')){
-  const gate=centralPassage(game.at)
+  const gate=centralPassage(game.at)||game.at.gates.filter(g=>g.axial).sort((a,b)=>Math.abs(a.z)-Math.abs(b.z))[0]
   const landing=query.get('view')==='scale'&&landingView(game.at,gate)
   if(landing){
    game.walker.x=landing.x;game.walker.z=landing.z
-   game.walker.bearing=landing.yaw;game.zoom=.70
+   game.walker.bearing=landing.yaw;game.zoom=gate?.axial ? .90 : .70
   }else if(gate&&query.get('view')==='passaggio'){
    game.walker.x=game.at.side*2.35;game.walker.z=gate.z
    game.walker.bearing=game.at.side*Math.PI/2
@@ -197,7 +197,7 @@ function stationSources(s){
 function gallery(large=false){
  let s=net[gline][gindex],p=photos.find(v=>v.file==s.code+'.webp')
  let pic=`<button data-a="${large?'shrink':'expand'}" class="viewphoto" aria-label="${large?'Return to station guide':'Enlarge photo'}"><img class="photo" alt="${esc(p.caption)}" src="gallery/${p.file}"><span>${icon(large?'minus':'full')}</span></button>
- <div class="credit">${esc(p.caption)}<br>${link(p.url,p.author)} · ${link(p.licUrl,p.license)} · Wikimedia Commons<br>Resized and converted to WebP</div>`
+ <div class="credit">${['A05','A06','A09'].includes(s.code)?'Before refurbishment · ':''}${esc(p.caption)}<br>${link(p.url,p.author)} · ${link(p.licUrl,p.license)} · Wikimedia Commons<br>Resized and converted to WebP</div>`
  if(large){
   modal('expanded',s.name,`<div class="stack expanded">${pic}
   <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button><button data-a="shrink">Station guide</button><button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div></div>`,true)
@@ -210,7 +210,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=stornello1#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=stornello1#manifesti','47 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=giubileo2#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=giubileo2#manifesti','47 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -266,7 +266,7 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=stornello1','Foto e modelli delle stazioni')} · ${link('./stazioni.html?v=stornello1#manifesti','47 manifesti romani')}</p>
+ <p>${link('./stazioni.html?v=giubileo2','Foto e modelli delle stazioni')} · ${link('./stazioni.html?v=giubileo2#manifesti','47 manifesti romani')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D. Hold Shift to run and press Space to jump on the platform or in a carriage.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>On half the trains a guitarist sings “Fior de limone” throughout the journey. Tap Board train to join him in the third carriage, or walk through any open door. Listen for his song from the platform and the other carriages.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
