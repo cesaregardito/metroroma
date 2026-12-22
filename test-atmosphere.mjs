@@ -60,12 +60,12 @@ u.s=u.next.s-3
 assert.equal(busker.next(u,138,true,true),undefined)
 
 // Track source lifetimes, seeks and volume targets with a controllable audio clock.
-const gain=()=>({connect(){},disconnect(){},gain:{cancelScheduledValues(){},setTargetAtTime(v){this.target=v}}})
+const gain=()=>({connect(dest){this.dest=dest},disconnect(){this.dest=null},gain:{cancelScheduledValues(){},setTargetAtTime(v){this.target=v}}})
 const audio=new Sound(),game=new Service(route,0,false,noop)
 audio.ctx={currentTime:0,state:'running',createGain:gain,createBufferSource(){
  return {connect(){},disconnect(){},start(t,offset){this.offset=offset},stop(){this.stopped=true}}
 }}
-audio.master=gain();audio.events=gain();audio._note=()=>{}
+audio.master=gain();audio.mix=gain();audio.events=gain();audio._note=()=>{}
 audio.clips.set('avviso',{duration:2})
 audio.clips.set('canto',null)
 audio.journey(true)
@@ -78,6 +78,8 @@ audio.clips.set('canto',{duration})
 audio.onboard(game,true)
 const first=audio.song
 assert(first.loop&&first.offset===.5)
+// The two delayed tunnel taps are fed from the train mix only.
+assert.equal(audio.musicGain.dest,audio.master)
 assert.equal(audio.musicGain.gain.target,far)
 game.enter()
 audio.ctx.currentTime=duration*3+1
@@ -106,6 +108,7 @@ audio.enable(true)
 audio.onboard(game,true)
 const second=audio.song
 assert(second.loop&&second.offset===8.5)
+assert.equal(audio.musicGain.dest,audio.master)
 audio.journey(false)
 audio.onboard(game,true)
 assert(second.stopped&&!audio.song)

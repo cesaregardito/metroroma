@@ -92,34 +92,52 @@ for(const name of ['rest','phone','paper','book','beer','sleep','chat','couple',
  assert(new Set(samples).size>=12,name)
 }
 for(let t=0;t<duration;t+=.25)assert.deepEqual(playing(t),playing(t+duration))
-assert.equal(duration,236)
-assert.deepEqual(songs.map(s=>s.id),['limone','giubileo','gita','destra','urtima','stamattina'])
+assert.equal(duration,300)
+assert.deepEqual(songs.map(s=>s.id),['limone','giubileo','gita','destra','urtima','stamattina','osterie'])
 const store={getItem(){return this.value},setItem(_,v){this.value=v}}
 const opener=concertOpener(store)
-assert.equal(opener(),132)
+assert.equal(opener(),236)
 assert.equal(opener('limone'),0)
 assert.equal(opener('gita'),68)
 assert.equal(opener('giubileo'),32)
 for(const song of songs)assert.equal(opener(song.id),song.start)
-assert.equal(concertOpener(store)(),172)
-assert.deepEqual(Array.from({length:5},()=>opener()),[0,32,68,100,132])
-assert.equal(concertOpener(null)(),132)
+assert.equal(concertOpener(store)(),0)
+assert.deepEqual(Array.from({length:6},()=>opener()),[32,68,100,132,172,236])
+assert.equal(concertOpener(null)(),236)
 assert.equal(verseAt(132),'T’ho accompagnata a piedi a la fermata')
 assert.equal(verseAt(171.99),'«E mo’ chi m’accompagna a casa mia?»')
 for(const song of songs){
  assert.equal(songAt(song.start).id,song.id)
  assert.equal(songAt(song.start+song.length-.001).id,song.id)
- const step=song.length/song.chords.length
- assert.equal(song.chords.length,song.id==='stamattina'?32:16)
- for(const [bar,chord] of song.chords.entries())assert.equal(playing(song.start+step*bar).chord,chord)
- const peak=(first,last)=>Math.max(...Array.from({length:80},(_,i)=>Math.abs(playing(song.start+(first+(last-first)*i/80)*song.length/64).stroke)))
+ const step=song.length/song.chords.length,beats=song.beats??64
+ assert.equal(song.chords.length,song.changes?.length??(song.id==='stamattina'?32:16))
+ for(const [bar,chord] of song.chords.entries()){
+  const offset=song.changes?song.changes[bar]*song.length/beats:step*bar
+  assert.equal(playing(song.start+offset).chord,chord)
+ }
+ const peak=(first,last)=>Math.max(...Array.from({length:80},(_,i)=>Math.abs(playing(song.start+(first+(last-first)*i/80)*song.length/beats).stroke)))
  if(song.id==='giubileo')assert(peak(0,30)<.36&&peak(33,54)>.9&&peak(57,63)<.36)
  else if(song.id==='urtima'||song.id==='stamattina')assert(peak(0,64)<.31)
- else assert(peak(0,64)>.9)
- assert.equal(song.entrances.length,8)
+ else assert(peak(0,beats)>.9)
+ assert.equal(song.entrances.length,song.id==='osterie'?24:8)
+ assert.equal(song.lyrics.length,song.entrances.length)
  assert.equal(song.entrances[0],0)
- assert.equal(new Set(song.lyrics).size,8)
+ assert.equal(new Set(song.lyrics).size,song.id==='osterie'?17:8)
  for(const [i,t] of song.entrances.entries())assert.equal(verseAt(song.start+t+.001),song.lyrics[i])
- assert(song.voice.length>0&&song.voice.every(([t,d,v])=>t>=0&&t<64&&d>0&&v>=0&&v<=1))
+ assert(song.voice.length>0&&song.voice.every(([t,d,v])=>t>=0&&t<beats&&d>0&&v>=0&&v<=1))
 }
+const lastLines=['sto a camminà da lunedì.','e te trovi ’na compagna.','c’è ’n cartello «BUS DEVIATO».','«Quattrocento. C’ho l’affitto!»']
+for(const [i,last] of lastLines.entries()){
+ const start=236+16*i
+ for(const t of [2.15,6.15])assert.equal(verseAt(start+t),'Paraponzi ponzi po’!')
+ assert.equal(verseAt(start+10),last)
+ assert.equal(verseAt(start+15.99),last)
+ for(let tick=1235;tick<1600;tick++)assert.equal(playing(start+tick/100).mouth,0)
+ for(const [n,beat] of [3,7,11,15,18,25,27,31].entries()){
+  const change=start+beat/2
+  assert.equal(playing(change-.001).chord,n%2?'C7':'F')
+  assert.equal(playing(change).chord,n%2?'F':'C7')
+ }
+}
+assert.equal(playing(299.5).phase,127)
 assert.equal(verseAt(0),verseAt(duration))

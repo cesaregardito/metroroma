@@ -1,7 +1,7 @@
 // A fictional street guitarist. Coordinates are metres above the carriage floor.
 import {Mesh,mix,clamp} from './engine.js'
 import {guitar} from './guitar.js'
-import {playing} from './rhythm.js?v=rime'
+import {playing} from './rhythm.js?v=osterie'
 
 const skin='#bd7d56',light='#ce9068',dark='#8f5239',hair='#382422',ink='#24252b'
 const shirt='#27665e',trim='#174741',tee='#eee4cc',jeans='#344057',rust='#c34925'

@@ -1,7 +1,8 @@
 import {giubileo,gita} from './timing.js?v=tris'
-import {destra,urtima,stamattina} from './tempi.js?v=rime'
+import {destra,urtima,stamattina} from './tempi.js?v=osterie'
+import {osterie} from './osterie.js?v=osterie'
 
-// All six songs have 64 beats. Chord changes follow each recording's metre.
+// Fior de limone. The other recordings supply their own vocal timings.
 const chords=["G","D7","G","G","C","G","D7","G","C","G","D","D7","Em","C","D7","G"]
 const lyrics=[
  "Fior de limone, fior de limone,",
@@ -27,6 +28,7 @@ const voice=[
  [51.14,0.193,0.409],[51.482,0.669,0.632],[52.23,0.703,0.44],[53.016,0.267,0.651],[53.314,0.388,0.419],[53.748,0.754,0.93],[54.59,0.976,0.84],[55.856,0.743,0.92],[56.686,0.229,0.92],[56.942,0.111,0.93],
  [57.066,0.385,0.632],[57.496,0.437,0.44],[57.984,0.326,0.93],[58.48,0.394,0.651],[58.92,0.494,0.87],[59.472,0.313,0.55],[59.822,0.274,0.55],[60.128,0.197,0.566],[60.348,0.333,0.809],[60.72,1.674,0.592],
 ]
+const response='Paraponzi ponzi po’!'
 export const songs=[
  {id:'limone',title:'Fior de limone',file:'canto.mp3?v=dieci',length:32,
   lyrics,entrances,voice,chords},
@@ -66,7 +68,7 @@ export const songs=[
    'te basta fa’ la scala mobile a Tèrmini,',
    'la storia d’Italia è tutta lì!'
   ]},
- {id:'urtima',title:'L’urtima corsa',file:'urtima.mp3?v=rime',length:40,...urtima,
+ {id:'urtima',title:'L’urtima corsa',file:'urtima.mp3?v=osterie',length:40,...urtima,
   chords:['F','C7','Dm','Am','Bb','F','Gm','C7','F','Am','Bb','F','Gm','Dm','C7','F'],
   lyrics:[
    'T’ho accompagnata a piedi a la fermata',
@@ -89,6 +91,27 @@ export const songs=[
    'c’hai più de mille santi in Paradiso,',
    'possibile che in mezzo a tutti quanti',
    'nun ce n’è uno pe’ chi va a lavorà?'
+  ]},
+ {id:'osterie',title:'Le osterie',file:'osterie.mp3?v=osterie',length:64,...osterie,
+  // Chord changes in a 32-beat stanza, including the instrumental response.
+  beats:128,changes:[0,3,7,11,15,18,25,27,31],chords:['F','C7','F','C7','F','C7','F','C7','F'],
+  lyrics:[
+   'Osteria numero otto,',response,
+   'stavo a Tèrmini de sotto,',response,
+   'pe’ passà dall’A alla B',
+   'sto a camminà da lunedì.',
+   'Osteria quella a quaranta',response,
+   'sulla A semo in ottanta.',response,
+   'Basta ’na frenata a Spagna',
+   'e te trovi ’na compagna.',
+   'Osteria la settantotto,',response,
+   'pe’ la C, scavanno sotto,',response,
+   'fra li resti der Senato',
+   'c’è ’n cartello «BUS DEVIATO».',
+   'Osteria siamo a novanta,',response,
+   'c’è ’sto scemo qua che canta.',response,
+   '«Quanto vòi pe’ statte zitto?»',
+   '«Quattrocento. C’ho l’affitto!»'
   ]}
 ]
 export const duration=songs.reduce((start,song)=>{
@@ -98,12 +121,12 @@ export const duration=songs.reduce((start,song)=>{
 export const songAt=t=>songs.findLast(song=>song.start<=t%duration)
 export function verseAt(t){
  const song=songAt(t),seconds=t%duration-song.start
- return song.lyrics[song.entrances.findLastIndex(time=>time<=seconds)]
+ return song.lyrics[song.entrances.findLastIndex(time=>time<=seconds+1e-8)]
 }
 
 // Only regular concerts use up a turn. A tour link can start on any song.
 export function concertOpener(store){
- const key='roma-metro-opener-v3',firstSong=songs.findIndex(s=>s.id==='urtima')
+ const key='roma-metro-opener-v4',firstSong=songs.findIndex(s=>s.id==='osterie')
  let next=firstSong
  return preview=>{
   if(preview!=null)return (songs.find(s=>s.id===preview)||songs[0]).start
@@ -136,10 +159,10 @@ function pick(points,x){
 export function playing(t){
  const song=songAt(t)
  t=t%duration-song.start
- const phase=t*64/song.length
- // The strumming pattern spans four beats, including two bars for Stamattina.
+ const beats=song.beats??64,phase=t*beats/song.length
+ // The four-beat strumming pattern spans two bars in 2/4.
  const cycle=Math.floor((phase+.2)/4)
- const bar=Math.floor((phase+.2)*song.chords.length/64)
+ const bar=song.changes ? song.changes.findLastIndex(on=>on<=phase%32) : Math.floor((phase+.2)*song.chords.length/beats)
  const chorus=ease((phase-31.7)/.5)*ease((56.2-phase)/.5)
  let strength=1
  if(song.id==='giubileo')strength=.35+.65*chorus
@@ -154,5 +177,7 @@ export function playing(t){
   mouth=Math.max(mouth,opening*movement)
  }
  mouth*=.945+.035*Math.sin(t*33)+.02*Math.cos(t*9)
+ // During the guitar breaks the next vowel must not open the mouth early.
+ if(song.id==='osterie'&&t%16>=12.35-1e-8)mouth=0
  return {mouth,stroke,chord:song.chords[bar%song.chords.length],phase}
 }

@@ -1,6 +1,6 @@
 // Procedural railway soundscape. All distances in metres, all times in seconds.
 import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=dieci';
-import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=rime';
+import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=osterie';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = (param, value, now, tau = .075) => param.setTargetAtTime(value, now, tau);
 
@@ -154,7 +154,8 @@ export class Sound {
       if (!this.clips.has('canto') && t >= this.retryAt) this._prepare();
       return;
     }
-    this.musicGain = this._gain(this.mix, 0);
+    // Keep the singer clear of the tunnel reflections sent from the train mix.
+    this.musicGain = this._gain(this.master, 0);
     const song = this.ctx.createBufferSource();
     song.buffer = clip;
     song.loop = true;
