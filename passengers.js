@@ -1,9 +1,9 @@
-import {appearance,bodyFor,builds,head,headWidth,hairEnds} from './profili.js?v=sagome'
+import {appearance,bodyFor,builds,head,headWidth,hairEnds} from './profili.js?v=tagli'
 import {Mesh,rand} from './engine.js'
 import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=sagome'
 import {numberTenHead,romaHair} from './dieci.js?v=capitano'
-import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=sagome'
-import {walker} from './passo.js?v=sagome'
+import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=tagli'
+import {walker} from './passo.js?v=tagli'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
 const models=new Map()
 const searchStart=new WeakMap()
@@ -30,7 +30,7 @@ function fittedStrap(m,layers,side,bag){
   })
  }
  const path=[row(layers[2]),row(layers[3]),row(layers[4]),row(layers[5]),
-  across.map(dx=>[side*(cx+dx),1.378-dx*.32,-.006]),row(layers[5],true),
+  across.map(dx=>[side*(cx+dx),1.403-dx*.34,-.006]),row(layers[5],true),
   across.map(dx=>[side*(cx+dx),1.19,.147])]
  for(let i=1;i<path.length;i++){
   const a=path[i-1],b=path[i]
@@ -59,7 +59,7 @@ function person(profile,seated,far,print,activity,k,side){
   const w=2*headWidth(profile)
   m.box(0,y-.06,-.042,w,.26,.181,skin)
   const previous=m.transform
-  if(profile.hair)m.transform=(x,v,z)=>{
+  if(profile.hair||profile.bob)m.transform=(x,v,z)=>{
    const lower=z>0&&v<y+.15
    const pt=[x,lower?y+hairEnds[profile.hair]-1.46:v,lower?.145:z]
    return previous?previous(...pt):pt
@@ -90,10 +90,10 @@ function person(profile,seated,far,print,activity,k,side){
  }
  function form(x,z,layers,col,n=7,underside=.77,scale=1){
   const rim=circle(n)
-  const rings=layers.map(([y,w,d,dx=0,dz=0])=>rim.map(t=>
-   [x+dx+w*scale*t.x,y*hue,z+dz+d*scale*t.z]))
+  const rings=layers.map(([y,w,d,dx=0,dz=0,,dip=0])=>rim.map(t=>
+   [x+dx+w*scale*t.x,(y+dip*t.z)*hue,z+dz+d*scale*t.z]))
   for(let j=1;j<rings.length;j++){
-   let l=rings[j-1],r=rings[j],f=layers[j][1]>layers[j-1][1]?underside:1
+   let l=rings[j-1],r=rings[j],f=layers[j][5]??(layers[j][1]>layers[j-1][1]?underside:1)
    for(let i=0;i<n;i++){
     let k=(i+1)%n;m.quad(l[i],l[k],r[k],r[i],col,f*rim[k].light)
    }
@@ -119,24 +119,27 @@ function person(profile,seated,far,print,activity,k,side){
  m.transform=(x,y,z)=>[x+lean*Math.max(0,(y/hue-.79)/.67),y+rise,z-offsetY]
  const torso=m.transform
  const jacket=print<0&&!seated&&rnd(141)>.65,pack=print<0&&!seated&&rnd(35)>.42
- const hem=walking?(female?.797:.764):jacket?.626:.753
+ const hem=walking?(female?.797:.764):jacket?.626:female?.77:.753
  // Leave room inside the hem for a swinging thigh and turning pelvis.
  const layers=female?[
-  [hem,body.hip-(walking?.002:.008),(walking?.165:.143)*body.leg],[.854,body.hip,.145*body.leg,0,.006],
-  [1.032,body.waist,body.belly,0,-.004],[1.218,body.chest,body.depth-.004,0,-body.shift],
-  [1.275,(body.chest+body.shoulder)/2,body.depth-.012,0,-body.shift*.8],
-  [1.345,body.shoulder,.104],[1.394,.041,.046,0,-.014]
+  [hem,body.hip-(walking?.002:.016),(walking?.165:.141)*body.leg],[.89,body.hip,.144*body.leg,0,.005],
+  [1.052,body.waist+.004,body.belly+.003,0,-.004],[1.233,body.chest,body.depth-.006,0,-body.shift],
+  [1.295,(body.chest+body.shoulder)/2,body.depth-.015,0,-body.shift*.73],
+  [1.371,body.shoulder,.104,0,-.006],[1.414,.08,.079,0,-.017,1.03,.017]
  ]:[[hem,body.hip-.006,.136],[.817,body.hip,.137],
   [1.04,body.waist,body.belly],[1.272,body.chest,body.depth],[1.365,body.shoulder,.113],
   [1.405,.091,.092],[1.416,.032,.066]]
- form(0,0,layers,coat,10)
+ // On the detailed model, spend the ten faces hidden under the hair
+ // on the collar. The distant walking model has no such spare faces.
+ if(female&&!far)layers.push([1.424,.049,.048,0,-.017,.68,.012])
+ form(0,0,layers,coat,10,female?.935:.77)
  if(guest)printRoma(m,hue,skin)
  else if(print>=0)printShirt(m,print,hue,layers)
  if(walking&&far){
   distantHead()
   return walker(m.seal(),hue,far,print,coat,skin,pants,shoe,body)
  }
- form(0,-.017,female?[[1.358,.056,.055],[1.505,.046,.054]]:[[1.366,.069,.062],[1.505,.058,.061]],skin)
+ form(0,-.017,female?[[1.393,.061,.061],[1.502,.047,.052]]:[[1.366,.069,.062],[1.505,.058,.061]],skin)
  if(pack){
   form(0,.15,[[.877,.1,.043],[.91,.158,.092],[1.168,.155,.095],[1.256,.136,.075],[1.289,.071,.04]],bag)
   m.box(0,1.08*hue,.241,.124,.017,.007,'#aa8d6a')

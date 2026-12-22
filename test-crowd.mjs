@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import {assemble,Route} from './route.js'
 import {Service} from './service.js'
 import {riders,drawPassenger} from './passengers.js'
-import {appearance,bodyFor} from './profili.js?v=sagome'
+import {appearance,bodyFor} from './profili.js?v=tagli'
 import {rand} from './engine.js'
 import {activityFor,gesture,passLift,searchSeconds} from './azioni.js'
 import {guestDraw} from './atmosphere.js'
@@ -33,6 +33,10 @@ for(let seed=0;seed<30000&&profiles.size<1024;seed++){
  drawPassenger(g,{x:0,y:0,z:2},seed,false,1,{activity:'rest'})
  assert.equal(quads,427+54*p.glasses+58*pack)
  assert(Math.abs(crown-p.height)<.001)
+ // The distant walker omits both the detailed head and its matching collar.
+ quads=0
+ drawPassenger(g,{x:0,y:0,z:12.01,yaw:0},seed,false,1,{activity:'walk'})
+ assert.equal(quads,144)
 }
 assert.equal(profiles.size,1024)
 const faces=[...profiles.values()]
@@ -43,6 +47,9 @@ for(const female of [true,false]){
  assert.equal(new Set(group.map(p=>p.build)).size,6)
 }
 assert.equal(new Set(faces.map(bodyFor)).size,12)
+const shortCuts=faces.filter(p=>p.female&&p.hair===0)
+assert.deepEqual(new Set(shortCuts.map(p=>p.bob)),new Set([true,false]))
+assert(faces.every(p=>!p.bob||p.female&&p.hair===0))
 for(const [key,n] of Object.entries({height:10,build:6,face:6,nose:5,eyes:4,hair:4})){
  const values=new Set(faces.map(p=>p[key]))
  assert.equal(values.size,n)

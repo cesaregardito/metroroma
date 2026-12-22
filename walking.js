@@ -1,6 +1,6 @@
 import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=passeggio1'
 import {clamp,rand} from './engine.js'
-import {riders} from './passengers.js?v=sagome'
+import {riders} from './passengers.js?v=tagli'
 import {makeWalkers} from './banchina.js?v=passeggio1'
 
 // Metres in track coordinates. Each island is made from two back-to-back halves.

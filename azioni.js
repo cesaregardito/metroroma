@@ -308,15 +308,17 @@ export function arms(m,activity,k,side,seated,short,coat,skin,hue,trim,body){
  }
  for(const s of [-1,1]){
   const reach=body?body.shoulder-.218:0
-  const shoulder=[s*(.201+reach)+(activity==='couple'?side*.069:0),1.312-.05*(1-arm),0],elbow=elbows[s],hand=hands[s]
+  const fitted=body?.fitted
+  const shoulder=[s*(.201+reach)+(activity==='couple'?side*.069:0),fitted?1.369-.061*arm:1.312,0],elbow=elbows[s],hand=hands[s]
   // Move elbows around the waist, leaving pairs' hands and props attached.
   if(body){
    const room=(body.waist-.194)*.75
    elbow[0]+=s*room
   }
   const cuff=blend(shoulder,elbow,.67)
-  bead(m,shoulder,.076*arm,coat,.067*arm)
-  tube(m,shoulder,short?cuff:elbow,.079*arm,coat,(short?.075:.061)*arm)
+  bead(m,shoulder,(fitted?.068:.076)*arm,coat,.067*arm)
+  const sleeveEnd=short?(fitted?.063:.075):.061
+  tube(m,shoulder,short?cuff:elbow,(fitted?.064:.079)*arm,coat,sleeveEnd*arm)
   if(trim)tube(m,blend(shoulder,elbow,.608),cuff,.076,trim,.076)
   if(short)tube(m,cuff,elbow,.055*arm,skin,.049*arm,7,true)
   const sleeve=short?skin:coat
