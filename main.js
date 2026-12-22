@@ -1,9 +1,10 @@
 import {Renderer,clamp} from './engine.js'
 import {assemble,Route,lineColors as colors} from './route.js?v=survey2'
-import {Service} from './service.js?v=survey2'
-import {Train} from './train.js?v=stations1'
-import {World} from './world.js?v=survey2'
-import {Sound} from './sound.js'
+import {Service} from './service.js?v=folla1'
+import {Train} from './train.js?v=folla1'
+import {World} from './world.js?v=folla1'
+import {Sound} from './sound.js?v=folla1'
+import {concertDraw} from './atmosphere.js'
 import {cab} from './cab.js'
 import {icon} from './icons.js'
 import {currentExit,exitVector,isArcade} from './access.js?v=survey2'
@@ -13,6 +14,10 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const link=(url,txt)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(txt)+'</a>'
 const badge=l=>'<span class="badge tinybadge" style="--line:'+colors[l]+'">'+l+'</span>'
 const keys=new Set(),audio=new Sound(),dialog=$('#dialog')
+let storage
+try{storage=window.localStorage}catch{}
+const drawConcert=concertDraw(storage)
+let preview=new URLSearchParams(location.search).get('concerto')==='1'
 let line='A',start=0,reverse=false,driver=false,sound=true,announcements=true,clock=1,helpful=true
 let editLine,editStart,editDir,gline,gindex,net,track,shapes,photos,game,world,engine,train,drag,dirty=true,lastRender=0,pausedFrom
 let lastTime=0,controlKey='',currentModal='',timer=null
@@ -62,6 +67,9 @@ function play(){
   door:open=>audio.door(open),announce:text=>{if(announcements)audio.announce(text)}
  })
  game.rate=clock
+ game.concert=preview||drawConcert()
+ preview=false
+ audio.journey(game.concert)
  world=new World(route)
  train=new Train(route,world.a)
  $('#hud .badge').textContent=line
@@ -231,7 +239,7 @@ function settings(){
  modal('settings','Settings',`<div class="stack">
   <label class="row">Train and station sounds<input id="audio" type="checkbox" ${sound?'checked':''}></label>
   <label class="row">Italian announcements<input id="speech" type="checkbox" ${announcements?'checked':''}></label>
-  <p class="small">The chime plays on all devices with sound. Spoken announcements use an Italian voice when available.</p>
+  <p class="small">Includes occasional pickpocket warnings. Station names use your device’s Italian voice when available.</p>
   <label class="row rule">Driving prompts<input id="prompts" type="checkbox" ${helpful?'checked':''}></label>
   <label><span class="label">Simulation speed</span><select id="clock">${[1,2,4,8].map(n=>'<option value="'+n+'" '+(clock==n?'selected':'')+'>'+n+'×'+(n==1?'  Real time':'')+'</option>').join('')}</select></label>
   <button data-a="close" class="hot">Done</button>
@@ -243,6 +251,7 @@ function settings(){
 function help(){
  modal('help','How to play',`<div class="guide">
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
+ <p>Listen for a busker on one train in five. The original, synthesised song is loudest in the third carriage, near the portable speaker. Board train takes you there on these journeys.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
  <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
  <p>Use assisted driving to let the train drive itself. In either mode, Skip goes to the approach to the next station.</p>
@@ -471,6 +480,17 @@ function loop(t){
  let state=u.state,s=u.s
  u.update(dt*u.rate)
  audio.update({speed:u.v,accel:u.a,mode:u.view,tunnel:u.tunnel,passing:u.passing,paused:false})
+ const cue=audio.onboard(u,announcements),caption=$('#soundtrack')
+ if(caption.textContent!==cue)caption.textContent=cue
+ if(u.concert){
+  if(audio.enabled)u.songTime=audio.song?audio.ctx.currentTime-audio.songStart:-1
+  else if(u.songTime>=0){
+   u.silentPlayed=true
+   u.songTime=u.songTime+dt<19?u.songTime+dt:-1
+  }else if(!u.silentPlayed&&u.view==='car')u.songTime=0
+  const nearby=u.view==='car'?u.walker.car===2:u.view==='platform'&&Math.abs(u.walker.z-1.94)<9
+  if(nearby&&t-lastRender>(u.songTime>=0?30:115))dirty=true
+ }
  let cam=u.camera()
  if(Math.abs(u.opposite-u.s)<260||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
  if(dirty||t-lastRender>500){

@@ -1,5 +1,6 @@
 import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=survey2'
 import {clamp,rand} from './engine.js'
+import {riders} from './passengers.js?v=folla1'
 
 // Metres in track coordinates. Each island is made from two back-to-back halves.
 // The renderer and the collision model share the same furniture placements.
@@ -22,10 +23,27 @@ export function fixtures(route,stop,i,d,seed,other=false){
   if(f.includes('stone-benches'))add('stone',back-side*.55,2.2,.51,2.54)
   else add('bench',back-side*.71,2.38,.6,1.69)
  }
- const n=rand(seed+990)
- if(!gate&&i<route.half*2/d-(route.line==='A'?1:3)){
-  if(n>.25)out.push({kind:'person',x:edge+side*(1.04+rand(seed+3)*.65),z:d*.35,w:.44,depth:.44,k:seed+7})
-  if(n>.73&&!eur)out.push({kind:'person',x:edge+side*1.87,z:d*.14,w:.44,depth:.44,k:seed+1})
+ // Keep a continuous walking lane by the tactile strip and a clear corridor
+ // across the platform at each door. At interchanges more people are waiting.
+ if(gate)return out
+ const busy=/^(A05|A12|A14|A15|A18|B08|B11|B13|B15|B19|B22)$/.test(stop.code)
+ const arcade=isArcade(route,stop,other)
+ const bench=out.find(b=>b.kind==='bench'||b.kind==='stone')
+ if(bench&&rand(seed+771)<.6){
+  const x=bench.x-side*.08,z=bench.z
+  out.push({kind:'person',x,z,w:.6,depth:.6,k:seed+765,yaw:side*Math.PI/2,seated:true})
+ }
+ let wanted=(busy?3:2)+Math.floor(rand(seed+749)*2)
+ for(let n=0;wanted&&n<20;n++){
+  const k=seed+129*n+49,z=.72+rand(k)*(d-1.44),along=i*d-route.half+z
+  if(Math.abs(along)>55.2)continue
+  const local=along-carCenter(nearestCar(along))
+  if(Math.abs(local-(clamp(Math.round((local+6)/4),0,3)*4-6))<1.02)continue
+  if(island&&stop.gates.some(g=>Math.abs(along-g.z)<7.46))continue
+  const x=edge+side*(arcade?1.37+rand(k+5)*.09:1.2+rand(k+5)*1.12)
+  if(out.some(b=>Math.abs(x-b.x)<b.w/2+.83&&Math.abs(z-b.z)<b.depth/2+.83))continue
+  out.push({kind:'person',x,z,w:.52,depth:.52,k:k+17,yaw:side*(.4+rand(k+9)*2.34)})
+  wanted--
  }
  return out
 }
@@ -56,8 +74,8 @@ function separate(p,b){
  const len=Math.hypot(ax,az)
  if(len>0&&len<r){p.x+=ax*(r/len-1);p.z+=az*(r/len-1)}
 }
-const seats=[]
-for(const side of [-1,1])for(const z of [-4,0,4])seats.push({x:side*1.03,z,w:.68,depth:2.30})
+const seats=[],speaker={x:1.07,z:-7.06,w:.35,depth:.37},busker={x:.805,z:-7.88,w:.68,depth:.65}
+for(const side of [-1,1])for(const z of [-4,0,4])seats.push({x:side*.97,z,w:.8,depth:2.30})
 export class Walker{
  constructor(){
   this.x=0;this.z=0;this.car=0;this.travel=0;this.speed=0
@@ -113,6 +131,8 @@ export class Walker{
    p.z=clamp(p.z,-8.32,j===0?7.14:8.32)
    if(j===5)p.z=Math.max(p.z,-7.14)
    for(const b of seats)separate(p,b)
+   for(const b of riders(u.r,j))if(!b.seated)separate(p,b)
+   if(u.concert&&j===2){separate(p,speaker);separate(p,busker)}
    if(allowed&&side*p.x>=1.46){
     p.z+=center;u.view='platform';this.prepare(u);u.holds=true;u.hintEnd=0
    }

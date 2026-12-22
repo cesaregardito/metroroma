@@ -37,7 +37,9 @@ Choose a line and tap the departure station to set the starting point and direct
 | M / G | Open the map or station guide |
 | Esc | Pause |
 
-On a phone, drag the stick at bottom left with one thumb and use the other to look around. Push the stick farther to walk faster. Release it to stop. Spoken announcements use the device’s speech synthesiser when available.
+On a phone, drag the stick at bottom left with one thumb and use the other to look around. Push the stick farther to walk faster. Release it to stop. Station names use the device’s speech synthesiser when available. The occasional “Attenzione ai borseggiatori” message includes its own Italian audio and a short caption. Turn off Italian announcements in Settings to silence both types of announcement.
+
+Each group of five new journeys includes one randomly chosen train with a singing guitarist. The browser remembers which slots remain between visits when local storage is available. You can [try the performance at EUR Palasport](https://cesaregardito.github.io/metroroma/?v=folla1&station=B20&concerto=1) outside the normal rotation. Tap **Start journey** and **Board train** to enter carriage three on a musical journey. Boarding on foot always puts you in the carriage you choose. The music gets quieter farther from the speaker and during announcements.
 
 On the platform, tap **Exits** and pick a destination. The yellow arrow tracks the direction to push the stick as you turn. Follow the platform signs through the passages and halls, then retrace your steps or tap **Platform** to return. The train waits for you. Approaching a carriage, crossing the threshold and looking out through a window use the same six-car model.
 
@@ -53,10 +55,14 @@ Run `node test.mjs` with Node.js 24. The tests cover automatic service in both d
 
 Run `node test-access.mjs` to check guidance, approaches to the first step of each stair or escalator, return walks, the twin exits at EUR Palasport and EUR Fermi, the island at Colli Albani and the connected halls at Cipro and Numidio Quadrato.
 
+Run `node test-atmosphere.mjs` for the one-in-five rotation, music and announcement timing, passenger placement, and clear aisles in both directions.
+
 ## Sources and credits
 
 Inspired by [Joel Warren’s London by Rail](https://joelwarren.co.uk/london-tube-sim/). The train, cab, stations and controls are original interpretations. Architecture, scenery, signals, service patterns and timings are approximate. This is an independent simulation.
 
+- The fictional guitarist uses “Roma, canta con me”, an original, synthesised song made for the simulator. The voice, guitar, bass and percussion were generated procedurally. The character and voice are fictional.
+- The Italian pickpocket warning was synthesised with [Piper](https://github.com/OHF-Voice/piper1-gpl) using the [it_IT-paola-medium voice](https://huggingface.co/rhasspy/piper-voices/blob/main/it/it_IT/paola/medium/MODEL_CARD) (CC0 dataset).
 - Route positions and distances were adapted from [Roma Servizi per la Mobilità GTFS](https://romamobilita.it/sites/default/files/rome_static_gtfs.zip), 21 December 2026, under [CC BY 3.0 Italia](https://creativecommons.org/licenses/by/3.0/it/). Track geometry was simplified for the simulation. See [track.json](track.json) for the track diagrams.
 - The [station gallery](gallery/index.json) credits each Wikimedia Commons photo with its author, source and licence. Images were resized and converted to WebP. [Station references](styles.json) include photographs and videos used for modelling.
 - The [access layouts and notes](access.json) link to station-specific sources, including the [ATAC plan for EUR Palasport, page 3](https://www.atac.roma.it/docs/default-source/locazioni/b16---eur-palasport.pdf#page=3). Equipment inventories can describe a whole station without locating individual flights. The coordinates in this file are simulation placements.

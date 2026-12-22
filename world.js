@@ -1,9 +1,9 @@
-import {fixtures} from './walking.js?v=survey2'
+import {fixtures} from './walking.js?v=folla1'
 import {platformWidth} from './access.js?v=survey2'
 import {eurHall,platformDetails,entrance} from './architecture.js?v=survey2'
 import {overpass,marconiPortal,sharedPlatform} from './south.js'
 import {Mesh,rand,clamp,mix} from './engine.js'
-import {passenger} from './passengers.js'
+import {drawPassenger} from './passengers.js?v=folla1'
 import {common,finishes,sign} from './materials.js?v=stations1'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]
@@ -23,9 +23,6 @@ function pillar(m,x,z,y,h,size,mat,round){
   m.quad(p(a,h),p(b,h),p(b,0),p(a,0),mat,.78+.21*Math.cos(a+1.9))
  }
  m.box(x,y,z,size+.05,.16,size+.05,'#494949')
-}
-function people(m,x,z,k){
- m.people.push({x,z,k})
 }
 function bench(m,x,z,side,sculpt){
  let col=sculpt?'#eae9e5':'#81888b'
@@ -130,7 +127,7 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   m.box(x(-.62),4.93,d/2,.14,.36,d,'#a8a398')
  }
  for(const item of fixtures(route,s,index,d,seed,other)){
-  const {kind,x:px,z,w,k}=item
+  const {kind,x:px,z,w}=item
   if(kind==='pillar'){
    let mat=s.code=='B08'||s.code=='B22'?'#ad3429':f.includes('mosaic')?a.mosaic[index%3]:f.includes('orange')?'#cf511d':f.includes('red-pillars')?'#9e3026':t.column
    pillar(m,px,z,1.08,4.03,w,mat,/round/.test(f))
@@ -140,7 +137,7 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
    m.box(px,1.45,z,w,.12,2.54,'#bdb7aa')
    for(let v of [1.32,3.08])m.box(px,1.08,v,.47,.37,.16,'#86837e')
   }else if(kind==='bench')bench(m,px,z,side,f.includes('sculpted'))
-  else if(kind==='person')people(m,px,z,k)
+  else if(kind==='person')m.people.push(item)
  }
  let ly=outside?4.66:4.12
  for(let a1 of (jonio||shaft||arcade?[.53]:[.67,width-.82])){
@@ -444,11 +441,10 @@ export class World{
    let m=this.cache.get(k)
    if(!m){m=this.build(k);this.cache.set(k,m)}
    renderer.draw(m)
-   if(delta<66)for(let {x,z,k:seed} of m.people){
+   if(delta<76)for(const {x,z,k:seed,yaw,seated} of m.people){
     let loc=this.r.pos(k.s+z,x,1.083)
-    let side=k.stop?.side||1
-    loc.yaw+=side*(.8+1.5*rand(seed))
-    renderer.draw(passenger(seed),loc,.98)
+    loc.yaw+=yaw
+    drawPassenger(renderer,loc,seed,seated,.98)
    }
   }
   for(let k of this.trim.keys())if(!used.has(k))this.trim.delete(k)

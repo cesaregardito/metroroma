@@ -1,4 +1,4 @@
-import {Walker} from './walking.js?v=survey2'
+import {Walker} from './walking.js?v=folla1'
 import {clamp} from './engine.js'
 const opensec=1.15,closesec=2
 export class Service{
@@ -26,6 +26,14 @@ export class Service{
  get overspeed(){return this.v*3.6-this.limit>1}
  select(view){
   this.view=view;this.pan=0;this.tilt=0;this.zoom=1;this.walker.reset(this)
+  // Only the boarding shortcut or a camera selection changes carriage.
+  // Walking through a door always keeps its real position and direction.
+  if(view==='car'){
+   if(this.concert)this.walker.car=2
+   this.walker.x=0;this.walker.z=this.concert?-5.85:2
+   this.walker.bearing=Math.PI-(this.concert?.367:0)
+   this.tilt=this.concert?-.175:-.026
+  }
  }
  note(t,d=2.9){this.hint=t;this.hintEnd=this.elapsed+d}
  enter(){

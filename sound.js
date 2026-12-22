@@ -1,4 +1,5 @@
 // Procedural railway soundscape. All distances in metres, all times in seconds.
+import {Atmosphere, warning, musicLevel} from './atmosphere.js';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = (param, value, now, tau = .075) => param.setTargetAtTime(value, now, tau);
 
@@ -8,6 +9,8 @@ export class Sound {
     this.lastTime = this.lastLineTime = -Infinity;
     this.passing = this.distance = this.speed = 0;
     this.joint = 13;
+    this.clips = new Map();
+    this.busyUntil = this.captionUntil = 0;
   }
 
   enable(on) {
@@ -38,6 +41,7 @@ export class Sound {
     if (this.enabled && !this.paused) {
       if (c.state !== 'running') c.resume().catch(() => {});
       smooth(this.master.gain, .8, t, .028);
+      this._prepare();
     } else {
       this._cancelSpeech();
       // Detach scheduled door, horn and chime sounds so they cannot resume mid-cue.
@@ -46,6 +50,68 @@ export class Sound {
       smooth(this.master.gain, 0, t, .008);
       this.suspendTimer = setTimeout(() => c.suspend().catch(() => {}), 100);
     }
+  }
+
+  journey(concert) {
+    this._cancelSpeech();
+    if (this.song) {
+      this.song.onended = null;
+      this.song.stop();
+      this.song = null;
+    }
+    this.lastLineTime = -Infinity;
+    this.busyUntil = this.captionUntil = 0;
+    this.atmosphere = new Atmosphere(concert, this.ctx?.currentTime || 0);
+    this._prepare();
+  }
+
+  _prepare() {
+    if (!this.enabled || !this.atmosphere) return;
+    for (const name of this.atmosphere.concert ? ['avviso', 'canto'] : ['avviso']) {
+      if (this.clips.has(name)) continue;
+      this.clips.set(name, null);
+      fetch(new URL('./' + name + '.mp3', import.meta.url))
+        .then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); })
+        .then(data => this.ctx.decodeAudioData(data))
+        .then(buffer => this.clips.set(name, buffer))
+        .catch(() => this.clips.delete(name));
+    }
+  }
+
+  _clip(buffer, dest, delay = 0) {
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(dest);
+    source.start(this.ctx.currentTime + delay);
+    return source;
+  }
+
+  onboard(u, announcements) {
+    if (!this.enabled || this.paused || this.ctx.state !== 'running') return '';
+    const t = this.ctx.currentTime;
+    const quiet = t >= this.busyUntil && (!this.utterance || t > this.lastLineTime + 12);
+    const cue = this.atmosphere.next(u, t, announcements, quiet, !!this.song);
+    if (cue === 'warning') {
+      this.announce(warning);
+      this.atmosphere.played(cue, t);
+    } else if (cue === 'song') {
+      const clip = this.clips.get('canto');
+      if (clip) {
+        this.musicGain ??= this._gain(this.mix, 0);
+        this.songStart = t;
+        this.song = this._clip(clip, this.musicGain);
+        this.song.onended = () => { this.song = null; };
+        this.atmosphere.played(cue, t);
+      } else if (!this.clips.has('canto')) {
+        this.atmosphere.playAt = Infinity;
+      }
+    }
+    if (this.song) {
+      const level = musicLevel(u);
+      smooth(this.musicGain.gain, level * (quiet ? 1 : .16), t, quiet ? .14 : .035);
+      if (level > .055) return '♫ Roma, canta con me';
+    }
+    return announcements && t < this.captionUntil ? warning : '';
   }
 
   _gain(dest, gain) {
@@ -262,6 +328,11 @@ export class Sound {
 
   _cancelSpeech() {
     clearTimeout(this.speechTimer);
+    this.captionUntil = 0;
+    if (this.recorded) {
+      this.recorded.stop();
+      this.recorded = null;
+    }
     if (this.utterance) {
       globalThis.speechSynthesis?.cancel();
       this.utterance = null;
@@ -275,10 +346,19 @@ export class Sound {
     this.lastLine = text;
     this.lastLineTime = t;
     this._cancelSpeech();
+    this.busyUntil = t + (text === warning ? 3.2 : 4.5);
     for (const [offset, hz] of [[0, 659.25], [.195, 523.25]]) {
       this._note(offset, 1.22, hz, .091);
       this._note(offset, .83, 2.004 * hz, .022);
       this._note(offset, .58, 2.987 * hz, .007);
+    }
+    if (text === warning) {
+      this.captionUntil = t + 3.8;
+      const clip = this.clips.get('avviso');
+      if (clip) {
+        this.recorded = this._clip(clip, this._gain(this.events, .91), .575);
+        return;
+      }
     }
     const synth = globalThis.speechSynthesis;
     if (!synth || !globalThis.SpeechSynthesisUtterance) return;

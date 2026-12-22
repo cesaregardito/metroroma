@@ -1,5 +1,8 @@
 import {Mesh,clamp} from './engine.js'
 import {fleet} from './materials.js?v=stations1'
+import {drawRiders} from './passengers.js?v=folla1'
+import {amplifier} from './amplifier.js'
+import {drawMusician} from './musician.js'
 const black='#1e2228',silver='#d5d5cf',edge='#636e76',red='#bc1822'
 const bays=[-6,-2,2,6],sides=[-1,1]
 
@@ -208,6 +211,11 @@ export class Train{
     const l=r.open(d)?1:1-.23*clamp((Math.abs(d-r.closest(d).s)-r.half)/20)
     g.draw(j===0||j===5?this.lead:this.middle,p,l)
     g.draw(j===5?this.tailDoors:this.doors,p,l)
+    if(game.concert&&j===2){
+     g.draw(amplifier(),p,l)
+     if(Math.abs(s+1.09-g.cam.s)<30)drawMusician(g,p,l,game)
+    }
+    if(Math.abs(d-g.cam.s)<50)drawRiders(g,r,j,p,l)
    }
   }
   const opp=game.opposite
@@ -219,6 +227,7 @@ export class Train{
     if(j!==5)p.yaw+=Math.PI
     let l=r.open(d)||Math.abs(d-k.s)<r.half?1:.7
     g.draw(j===0||j===5?this.opposite:this.middle,p,l);g.draw(this.shut,p,l)
+    if(Math.abs(d-g.cam.s)<50)drawRiders(g,r,j,p,l,true)
    }
   }
  }

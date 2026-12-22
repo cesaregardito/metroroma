@@ -99,6 +99,9 @@ body.running{--g:clamp(16px,2.12vw,38px);--edge:clamp(15px,2.8vh,36px)}
 #hud{top:var(--edge);left:var(--g);background:var(--pane);backdrop-filter:blur(14px);border:var(--rim);border-radius:16px;padding:15px;min-width:288px;text-align:left;justify-content:start;overflow:hidden;gap:13px}
 #hud .badge{height:42px;width:42px;font-size:23px}
 #hud .stop small,#eyebrow{font-size:14px;color:#d9dce1}
+#hud #soundtrack{color:#ffda7c;font-weight:600;line-height:1.15;font-size:14px;max-width:100%;overflow-wrap:anywhere}
+#soundtrack:empty{display:none}
+@media(max-width:700px),(max-height:500px){#hud #soundtrack{font-size:13px}}
 #hud>i{margin-left:auto;font-size:16px;padding-left:9px}
 #progress{height:4px;background:#ffffff21;position:absolute;bottom:0;left:0;width:100%}
 #progress b{display:block;height:100%;background:var(--line)}
