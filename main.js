@@ -1,13 +1,13 @@
 import {Renderer,clamp} from './engine.js'
-import {assemble,Route,lineColors as colors} from './route.js?v=roma50'
-import {Service} from './service.js?v=boarding1'
-import {Train} from './train.js?v=roma50'
-import {World} from './world.js?v=boarding1'
+import {assemble,Route,lineColors as colors} from './route.js?v=binari1'
+import {Service} from './service.js?v=binari1'
+import {Train} from './train.js?v=binari1'
+import {World} from './world.js?v=binari1'
 import {Sound} from './sound.js?v=boarding1'
 import {concertDraw} from './atmosphere.js?v=boarding1'
 import {cab} from './cab.js'
 import {icon} from './icons.js'
-import {currentExit,exitVector,isArcade} from './access.js?v=roma50'
+import {currentExit,exitVector,isArcade,centralPassage} from './access.js?v=binari1'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const show=(q,v)=>$(q).hidden=!v
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -44,7 +44,7 @@ async function init(){
  for(let i of $$('i[data-i]'))i.innerHTML=icon(i.dataset.i)
  soundIcon()
  let styles,access
- ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json'+(n==='styles'||n==='access'?'?v=roma50':'')).then(r=>r.json())))
+ ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json'+(n==='styles'||n==='access'?'?v=binari1':'')).then(r=>r.json())))
  await Promise.allSettled([document.fonts.load('italic 900 48px Title'),document.fonts.load('700 28px Barlow')])
  net=assemble(track,styles,access)
  const query=new URLSearchParams(location.search),code=query.get('station')
@@ -68,6 +68,14 @@ function play(){
   door:open=>audio.door(open),announce:text=>{if(announcements)audio.announce(text)}
  })
  game.rate=clock
+ const query=new URLSearchParams(location.search)
+ if(!driver&&query.get('view')==='passaggio'&&game.at.code===query.get('station')){
+  const gate=centralPassage(game.at)
+  if(gate){
+   game.walker.x=game.at.side*2.35;game.walker.z=gate.z
+   game.walker.bearing=game.at.side*Math.PI/2
+  }
+ }
  game.concert=preview||drawConcert()
  preview=false
  audio.journey(game.concert)
@@ -194,16 +202,17 @@ function gallery(large=false){
  let transfer=''
  if(s.name=='Termini')transfer=gline=='A'?'B':'A'
  if(s.name=='Bologna')transfer=gline=='B1'?'B':'B1'
- let n=s.layout=='split'?'Separate platform tunnels':s.layout=='island'?'Island platform':s.layout=='stacked'?'Stacked platforms':'Side platforms'
+ let n=s.layout=='split'?'Central platform with cross-passages':s.layout=='island'?'Island platform':s.layout=='stacked'?'Stacked platforms':'Side platforms'
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=roma47#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=roma47#manifesti','47 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=binari1#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=binari1#manifesti','47 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
  <div><h3>${s.name}</h3><span class="small">${n} · ${gindex+1} of ${net[gline].length}</span></div>
  <p>${esc(s.detail)}</p>
+ ${s.layout==='split'?'<p>Look through the arches for the train in the opposite direction. You can walk up to the cones.</p>':''}
  <div class="rule"><h3>Uscite</h3>
  <p>${s.access.reverse?'→ '+net[gline].at(-1).name+'   ':''}${list(s.access.exits)}</p>
  ${s.access.reverse?'<p>→ '+net[gline][0].name+'   '+list(s.access.reverse)+'</p>':''}</div>
@@ -252,7 +261,7 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=roma47','Foto e modelli delle stazioni')} · ${link('./stazioni.html?v=roma47#manifesti','47 manifesti romani')}</p>
+ <p>${link('./stazioni.html?v=binari1','Foto e modelli delle stazioni')} · ${link('./stazioni.html?v=binari1#manifesti','47 manifesti romani')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>Listen for a busker on one train in five. The original, synthesised song is loudest in the third carriage, near the portable speaker. Board train takes you there on these journeys.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
@@ -488,7 +497,7 @@ function loop(t){
   const forward=stickY+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
   if(u.walker.move(u,right,forward,Math.min(dt,.13))){dirty=true;u.hintEnd=0}
  }
- let state=u.state,s=u.s
+ let state=u.state,s=u.s,opposite=u.opposite,farDoor=u.farDoor
  u.update(dt*u.rate)
  audio.update({speed:u.v,accel:u.a,mode:u.soundView,tunnel:u.tunnel,passing:u.passing,paused:false})
  const cue=audio.onboard(u,announcements),caption=$('#soundtrack')
@@ -503,7 +512,7 @@ function loop(t){
   if(nearby&&t-lastRender>(u.songTime>=0?30:115))dirty=true
  }
  let cam=u.camera()
- if(Math.abs(u.opposite-u.s)<260||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
+ if((Math.abs(u.opposite-u.s)<260&&(opposite!==u.opposite||farDoor!==u.farDoor))||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
  if(dirty||t-lastRender>500){
   engine.begin(cam,u.r.open(cam.s)?'#a6d7ef':'#11141d',!!(u.v>.01||drag||keys.size||stickId!==null))
   world.render(engine,cam.s);train.draw(engine,u);engine.end()

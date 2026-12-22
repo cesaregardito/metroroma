@@ -17,7 +17,7 @@ function clinker(h,t,end,gate,palette){
  else for(const b of [-1,1]){
   const w=gate.span*.5
   h.front(end-.105,1.08,5*b,(w+.16)*b,2.2,mat)
-  if(!(b===1?gate.left:gate.right))h.side(b*(w-.027),1.08,end+.04,end+2.94,2.2,mat)
+  if(!(b===1?gate.left:gate.right))h.side(b*(w-.027),1.08,end+.04,end+Math.min(gate.end,2.94),2.2,mat)
  }
 }
 function partition(h,t,bg,band,ribs){
@@ -111,21 +111,9 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
  }else if(k==='A02'){
   partition(h,t,'#232326','#aca78c',13)
   clinker(h,t,end,gate,[cream,'#642e3e',cream,'#682c39',cream,'#9b9280',grey,grey])
-  // Paired burgundy lamp housings lead into the escalator chamber.
-  if(gate?.type==='escalator')for(const v of [-1.52,1.52]){
-   h.box(v,3.96,end+1.49,.28,.14,2.95,'#67323c')
-   h.flat(3.95,v-.083,v+.083,end+.12,end+2.92,white,1.18)
-   const z=end+gate.start,x=Math.sign(v)*(gate.span/2-.022)
-   const slope=t.slope??=texture(256,256,(c,w,n)=>{
-    c.fillStyle='#b9aa9f';c.fillRect(0,0,w,n)
-    for(let i=-1;i<2;i++){
-     c.fillStyle='#6b4351';c.beginPath();c.moveTo(i*w,0)
-     c.lineTo(i*w+w/2,0);c.lineTo(i*w+w*1.5,n);c.lineTo(i*w+w,n);c.fill()
-    }
-    c.fillStyle='#10091444'
-    for(let i=0;i<256;i+=16){c.fillRect(i,0,1,256);c.fillRect(0,i,256,1)}
-   })
-   h.quad([x,4.08,z],[x,4.08+gate.rise,z+gate.run],[x,1.11+gate.rise,z+gate.run],[x,1.11,z],slope,.77,7,2)
+  if(gate?.cross)for(const v of [-1.52,1.52]){
+   h.box(v,3.83,end+gate.end/2,.28,.14,gate.end,'#67323c')
+   h.flat(3.82,v-.083,v+.083,end+.12,end+gate.end,white,1.18)
   }
   rail(2.62,4.21,.41,.19,'#682c39')
   if(gate?.lift)for(const sign of [-1,1]){
@@ -199,18 +187,14 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
    glow(end-1.63,4.035,.13)
    tactile(h,t,3.41,.4,'#c0b9a9')
    if(gate?.hall)for(let y of [3.72,3.835])
-    h.box(-gate.span/2+.088,y,end+3.03,.095,.095,5.92,'#ad3924')
+    h.box(-gate.span/2+.088,y,end+gate.end/2,.095,.095,gate.end,'#ad3924')
   }
   if(k==='A11'){
    cables(.26,4.26,'#a04a37');glow(end-1.64,4.06,.22)
    cove(h,end,3.82,4.32,1.26,'#bb4026')
-   if(gate?.type==='escalator'){
-    const z=end+gate.start,top=z+gate.run
-    for(const b of [-1,1]){
-     const x=b*(gate.span/2-.199)
-     h.quad([x,1.83,z],[x,1.83+gate.rise,top],[x,1.19+gate.rise,top],[x,1.19,z],'#243d61')
-    }
-    h.quad([-2,4.07,z],[2,4.07,z],[2,4.07+gate.rise,top],[-2,4.07+gate.rise,top],a.steel,1.14,3,1)
+   if(gate?.cross)for(const b of [-1,1]){
+    const x=b*(gate.span/2-.055)
+    h.side(x,1.2,end,end+gate.end,.62,'#243d61')
    }
   }
   if(k==='A12'){
@@ -219,7 +203,7 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
    tactile(h,t,3.7,.45,'#d7d1c0')
    if(!gate)for(let n=0;n<3;n++)band(1.47+.61*n,.022,'#494c4f')
    if(gate?.type==='interchange')for(const v of [-1,1])
-    h.box(v*(gate.span/2-.13),3.49,end+3.65,.17,.23,5.62,'#1b477a')
+    h.box(v*(gate.span/2-.13),3.49,end+gate.end/2,.17,.23,gate.end,'#1b477a')
   }
   if(k==='A13'){
    cables(.39,4.34,'#a34730');glow(end-1.47,4.08,.115)
@@ -231,8 +215,8 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
     for(let n=0;n<12;n++)
      h.quad(point(n,.81),point(n+1,.81),point(n+1,gate.end),point(n,gate.end),a.steel,.86+.18*Math.sin(n*.26),1,3)
     for(const b of [-1,1]){
-     h.box((half-.104)*b,3.22,end+4.72,.23,.17,7.88,'#9b3422')
-     h.flat(3.215,(half-.156)*b,(half-.026)*b,end+.77,end+8.66,white,1.18)
+     h.box((half-.104)*b,3.22,end+gate.end/2,.23,.17,gate.end,'#9b3422')
+     h.flat(3.215,(half-.156)*b,(half-.026)*b,end+.77,end+gate.end,white,1.18)
     }
    }
   }
@@ -243,9 +227,9 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
     h.front(end-.276,3.23,-1.23,1.23,.398,t.name)
     band(1.09,.24,'#353435')
    }
-   if(gate?.type==='escalator')for(const b of [-1,1]){
-    const z=end+gate.start,x=b*(gate.span/2-.053)
-    h.quad([x,2.65,z],[x,2.65+gate.rise,z+gate.run],[x,1.97+gate.rise,z+gate.run],[x,1.97,z],'#ab2029')
+   if(gate?.cross)for(const b of [-1,1]){
+    const x=b*(gate.span/2-.053)
+    h.side(x,1.97,end,end+gate.end,.68,'#ab2029')
    }
    for(const x of [-3.8,-1.3,1.2,3.7])h.flat(4.06,x-.68,x+.68,2.88,3.28,white,1.15)
    h.flat(1.088,-5,5,1.81,2.11,'#edc450')

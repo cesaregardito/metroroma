@@ -178,7 +178,7 @@ export function east(m,r,s,a,t,h,end,d,i,other,gate){
     ctx.fillStyle='#187250';ctx.fillRect(0,0,w,n)
     ctx.font='bold 69px Arial';ctx.fillStyle='#fff';ctx.fillText('↑   LINEA C',65,88,398)
    })
-   h.front(end+4.43,3.36,-1.23,1.23,.52,c)
+   h.side(gate.span/2-.06,2.38,end+.19,end+gate.end,.5,c)
    for(const b of [-1,1])h.side(b*(gate.span/2-.04),3.12,end+1.4,end+gate.end,.12,'#207454')
   }
   break
@@ -190,11 +190,11 @@ export function east(m,r,s,a,t,h,end,d,i,other,gate){
   guide(h,end-1.11,.29,'#cac5b4')
   if(gate?.type==='passage'){
    // Dark ceiling strips and twin side lights in the connecting corridor.
-   h.flat(4.07,-1.94,1.94,end+.8,end+9.58,'#373434')
-   for(let j=1;j<9.5;j+=.55)h.box(0,4.026,end+j,3.83,.061,.075,'#18191a')
+   h.flat(4.07,-1.94,1.94,end+.8,end+gate.end,'#373434')
+   for(let j=1;j<gate.end;j+=.55)h.box(0,4.026,end+j,3.83,.061,.075,'#18191a')
    for(const b of [-1,1]){
-    h.box(b*1.67,3.85,end+5.23,.41,.178,8.48,'#99532f')
-    h.flat(3.83,b*1.56,b*1.73,end+1,end+9.47,'#ffffef',1.18)
+    h.box(b*1.67,3.85,end+(1+gate.end)/2,.41,.178,gate.end-1,'#99532f')
+    h.flat(3.83,b*1.56,b*1.73,end+1,end+gate.end,'#ffffef',1.18)
    }
   }
   break

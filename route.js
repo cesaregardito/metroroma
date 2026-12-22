@@ -1,4 +1,4 @@
-import {planStation} from './access.js?v=roma50'
+import {planStation} from './access.js?v=binari1'
 import {clamp,mix} from './engine.js'
 const intervals={A:[[5420,5570]],B:[[390,1320],[10872,11103],[11385,12680],[12905,14162],[14256,16105],[18235,18450]]}
 export const lineColors={A:'#f47b20',B:'#226ed2',B1:'#278bab'}

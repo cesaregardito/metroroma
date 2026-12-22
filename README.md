@@ -43,6 +43,8 @@ Each group of five new journeys includes one randomly chosen train with a singin
 
 The train waits while you are on the platform or in a doorway. Camera views from the platform are previews. Tap **Back to platform** to resume walking from the same spot. Once aboard, **Wait** stays on across camera changes until you resume or request departure.
 
+At [Spagna](https://cesaregardito.github.io/metroroma/?v=binari1&station=A09&view=passaggio), [Policlinico](https://cesaregardito.github.io/metroroma/?v=binari1&station=B09&view=passaggio) and [Castro Pretorio](https://cesaregardito.github.io/metroroma/?v=binari1&station=B10&view=passaggio), tap **Start journey** to face a level cross-passage. Watch the opposite train arrive, open its doors and depart. The cones mark the walking limit in the game. The train cycle and the positions of the openings are illustrative. This view also works at Cornelia, Baldo degli Ubaldi and every A stop from Flaminio through Furio Camillo.
+
 On the platform, tap **Exits** and pick a destination. The yellow arrow tracks the direction to push the stick as you turn. Follow the platform signs through the passages and halls, then retrace your steps or tap **Platform** to return. Approaching a carriage, crossing the threshold and looking out through a window use the same six-car model.
 
 Try EUR Palasport [towards Laurentina](https://cesaregardito.github.io/metroroma/?station=B20) for the blue arcade, ticket gates and two flights towards Viale America, or [towards Rebibbia](https://cesaregardito.github.io/metroroma/?station=B20&dir=reverse) for the hall facing the lake. Any station can be preselected with its code from [access.json](access.json) in the station query parameter.
@@ -51,15 +53,17 @@ The walkable area includes the platform, level passages, ticket halls and lift l
 
 Open **Station guide → Photos and plans** to inspect the references for each platform environment. The guide distinguishes drawings of platforms or sections, concourse plans, street-level drawings and locations where only photographic or descriptive evidence was verified. The models combine references from different years. Street entrances are grouped by destination and their underground connections, spacing and dimensions are approximate. These models are for exploration in the game and should not be used to plan real travel.
 
-The [Italian atlas](https://cesaregardito.github.io/metroroma/stazioni.html?v=roma47#B20) pairs each photograph with the same 3D geometry used in the simulator. Drag the scene, switch platforms, inspect an entrance or start a journey from the selected stop. Each [station record](riscontri.json) describes the evidence, changes and uncertainties. Nine entries include a platform plan or section, fourteen have concourse or access drawings and two have site plans. The other twenty-eight rely on imagery and descriptions.
+The [Italian atlas](https://cesaregardito.github.io/metroroma/stazioni.html?v=binari1#B20) pairs each photograph with the same 3D geometry used in the simulator. Drag the scene, switch platforms, inspect an entrance or start a journey from the selected stop. Each [station record](riscontri.json) describes the evidence, changes and uncertainties. Nine entries include a platform plan or section, fourteen have concourse or access drawings and two have site plans. The other twenty-eight rely on imagery and descriptions.
 
-The [poster gallery](https://cesaregardito.github.io/metroroma/stazioni.html?v=roma47#manifesti) features 47 original Roman parody ads. The poster numbers follow the original catalogue. [Start with the seven additions](https://cesaregardito.github.io/metroroma/stazioni.html?v=roma47#manifesto-57). The businesses are fictional. Posters are assigned by platform and wall position so they stay in place as you move.
+The [poster gallery](https://cesaregardito.github.io/metroroma/stazioni.html?v=binari1#manifesti) features 47 original Roman parody ads. The poster numbers follow the original catalogue. [Start with the seven additions](https://cesaregardito.github.io/metroroma/stazioni.html?v=binari1#manifesto-57). The businesses are fictional. Posters are assigned by platform and wall position so they stay in place as you move.
 
 ## Check the routes
 
 Run `node test.mjs` with Node.js 24. The tests cover automatic service in both directions on each route, stop accuracy, speed limits, manual departure, a missed stop, recovery, gallery file coverage and walking through open doors in both directions.
 
 Run `node test-boarding.mjs` to check camera previews, departure interlocks, walking off just before closing and exterior camera clearance at station portals.
+
+Run `node test-crossings.mjs` for alignment in both directions, the cone barriers at all 15 twin-bore stations and the independent return trains.
 
 Run `node test-access.mjs` to check guidance, approaches to the first step of each stair or escalator, return walks, the twin exits at EUR Palasport and EUR Fermi, the island at Colli Albani and the connected halls at Cipro and Numidio Quadrato.
 

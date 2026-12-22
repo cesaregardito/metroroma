@@ -1,6 +1,8 @@
 import {Renderer} from './engine.js'
-import {World} from './world.js?v=roma47'
-import {Route,assemble,lineColors} from './route.js?v=roma50'
+import {Train} from './train.js?v=binari1'
+import {centralPassage} from './access.js?v=binari1'
+import {World} from './world.js?v=binari1'
+import {Route,assemble,lineColors} from './route.js?v=binari1'
 import {campaign,printPoster} from './manifesti.js?v=roma47'
 
 const el=id=>document.getElementById(id)
@@ -11,8 +13,8 @@ const scope={
  site:'La pianta inquadra la stazione nel quartiere. Non dà le misure della banchina.',
  none:'La ricostruzione si basa su immagini e descrizioni. Non ho trovato una planimetria pubblica utilizzabile.'
 }
-let net,shapes,photos,audit,list,station,loading,renderer,route,world,stop,drag
-let reverse=false,portal=false,pan=0,frame=0,current=0
+let net,shapes,photos,audit,list,station,loading,renderer,route,world,train,stop,drag
+let reverse=false,portal=new URLSearchParams(location.search).get('view')==='passaggio',pan=0,frame=0,current=0
 const gateType={stairs:'Scala',down:'Scala in discesa',escalator:'Scale mobili',mixed:'Scala fissa e mobile',bank:'Scale fisse e mobili',passage:'Passaggio',lift:'Ascensore',ramp:'Rampa',interchange:'Cambio',twin:'Due rampe'}
 
 function link(url,title){
@@ -40,7 +42,7 @@ function cite(s){
  el('refs').replaceChildren(...links)
 }
 async function loadStations(){
- const data=await Promise.all(['track.json','styles.json?v=roma50','access.json?v=roma50','shapes.json','gallery/index.json','riscontri.json'].map(async url=>{
+ const data=await Promise.all(['track.json','styles.json?v=binari1','access.json?v=binari1','shapes.json','gallery/index.json','riscontri.json?v=binari1'].map(async url=>{
   const r=await fetch(url)
   if(!r.ok)throw Error(url)
   return r.json()
@@ -70,8 +72,9 @@ function select(s){
  el('source').href=ph.url
  el('credit').replaceChildren(ph.author+' · ',link(ph.licUrl,ph.license),' · Wikimedia Commons · Foto ridimensionata e convertita in WebP.')
  el('observed').textContent=a.observed
- el('built').textContent=a.model
- el('limits').textContent=a.limits
+ const split=s.layout==='split'
+ el('built').textContent=a.model+(split?' Dai passaggi in piano si vede il treno sul binario opposto. Nel gioco i birilli delimitano la zona percorribile.':'')
+ el('limits').textContent=a.limits+(split?' Il numero e la posizione dei varchi sono indicativi.':'')
  cite(s)
  reverse=net[s.line].at(-1)===s
  view()
@@ -82,18 +85,20 @@ function view(){
  if(route?.line!==line||route.reverse!==reverse){
   route=new Route(net,shapes,line,reverse)
   world=new World(route)
+  train=null
  }
  const previous=stop
  stop=route.stops.find(s=>s.code===code)
  if(stop!==previous){
   const gates=stop.gates
-  const preferred=gates.find(k=>k.twin||k.type==='interchange')||gates.find(k=>!k.lift&&!k.hall)||gates[0]
+  const preferred=centralPassage(stop)||gates.find(k=>k.twin||k.type==='interchange')||gates.find(k=>!k.lift&&!k.hall)||gates[0]
   el('gate').replaceChildren(...gates.map((g,i)=>new Option((i+1)+' · '+g.label+(g.lift?'':' · '+gateType[g.type]),i)))
   el('gate').value=gates.indexOf(preferred)
  }
  el('gate').hidden=!portal
  const terminal=stop===route.stops.at(-1)
- el('play').href='./?v=roma47&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')
+ el('play').href='./?v=binari1&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(portal&&centralPassage(stop)?'&view=passaggio':'')
+ el('exit').textContent=stop.layout==='split'?'Passaggi':'Accesso'
  el('flip').textContent='Altro lato ⇄'
  el('platform').setAttribute('aria-pressed',!portal)
  el('exit').setAttribute('aria-pressed',portal)
@@ -113,6 +118,7 @@ function draw(){
   const g=stop.gates[+el('gate').value]
   z=g.z-(arc?2.5:1.18)
   yaw=side*(arc?1.22:1.39)
+  if(g.cross){z=g.z;yaw=side*Math.PI/2}
   if(stop.layout==='island'){x=stop.back;z=g.z-9.85;yaw=0}
  }
  const along=stop.s+z,cam=route.pos(along,x,2.58)
@@ -120,6 +126,10 @@ function draw(){
  Object.assign(cam,{s:along,pitch:-.064,focal:.82,zoom:1})
  renderer.begin(cam,route.open(along)?'#a6d7ef':'#11141d',!!drag)
  world.render(renderer,along)
+ if(stop.layout==='split'){
+  train??=new Train(route,world.a)
+  train.drawOpposite(renderer,along,stop.s,stop)
+ }
  renderer.end()
 }
 canvas.onpointerdown=e=>{

@@ -1,7 +1,7 @@
 import {poster} from './manifesti.js?v=roma47'
-import {fixtures} from './walking.js?v=boarding1'
-import {platformWidth} from './access.js?v=roma50'
-import {eurHall,platformDetails,entrance} from './architecture.js?v=roma47'
+import {fixtures} from './walking.js?v=binari1'
+import {platformWidth} from './access.js?v=binari1'
+import {eurHall,platformDetails,entrance} from './architecture.js?v=binari1'
 import {overpass,marconiPortal,sharedPlatform} from './south.js?v=roma47'
 import {Mesh,rand,clamp,mix} from './engine.js'
 import {drawPassenger} from './passengers.js?v=folla1'
@@ -170,7 +170,7 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  const gates=other?s.farGates:s.gates
  if(gate)i=1
  if(gate||(i!==3&&index!=total-2&&(!b1||index%3===1))){
-  let mid=x(1.75),z=d*.54,sgn=i===1?t.exit:i===0?(other?t.returnDir:t.direction):(other?t.returnBoard:t.display)
+  let mid=x(1.75),z=gate?.cross?d*.86:d*.54,sgn=i===1?t.exit:i===0?(other?t.returnDir:t.direction):(other?t.returnBoard:t.display)
   const near=gates?.filter(e=>!e.lift).sort((a,b)=>Math.abs(a.i-index)-Math.abs(b.i-index))[0]
   const ahead=near&&near.i>index
   const across=b=>{const key=(gate?.type||'')+b
@@ -198,9 +198,10 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
 }
 function station(m,r,s,a,t,d,i,seed){
  let side=s.side,other=s.layout=='side'||s.layout=='island',gap=r.separation(s.s)
+ const split=s.layout==='split'
  let f=s.features.join(' '),outside=/surface|viaduct/.test(f)
  platform(m,s,a,t,side,0,d,i,false,r,seed)
- if(other)platform(m,s,a,t,-side,gap,d,i,true,r,seed+33)
+ if(other||split)platform(m,s,a,t,-side,gap,d,i,true,r,seed+33)
  let w=other?gap/2+(/wide/.test(f)?8.3:6.65):4.5,c=other?gap/2:side*1.54
  if(other&&!outside&&s.layout=='side'&&/center-columns|dark-piers|centre-pillars|square-columns|square-pillars|transverse-beams/.test(f)&&s.code!=='B101'){
   for(let k of [1.5,d*.65]){
@@ -238,10 +239,11 @@ function station(m,r,s,a,t,d,i,seed){
    for(let j=0;j<3;j++)m.box(x+sign*.085,.15+j*.17,d*.5,.07,.07,d,'#282630')
   }
   wall(-2.31*side,side)
-  if(other)wall(gap+2.31*side,-side)
+  if(other||split)wall(gap+2.31*side,-side)
  }
  if(s.roof=='barrel'||s.roof=='vault'){
   tube(m,c,4.2,other?3.56:2.08,w,d,t.ceil,other?1.21:1.03)
+  if(split)tube(m,gap-c,4.2,2.08,w,d,t.ceil,1.03)
   if(other)for(let x of [-1.22,gap+1.22]){
    m.box(x,4.61,d/2,.21,.08,d,'#fffae3',1.23)
    m.box(x,4.76,d/2,.3,.11,d,roof)
@@ -253,6 +255,10 @@ function station(m,r,s,a,t,d,i,seed){
  }else if(!outside){
   m.flat(5.13,c-w,c+w,0,d,t.ceil,.76,2,2)
   for(let z of [1.15,d*.6])m.box(c,4.74,z,w*2,.4,.32,s.ceiling,.87)
+  if(split){
+   m.flat(5.13,gap-c-w,gap-c+w,0,d,t.ceil,.76,2,2)
+   for(let z of [1.15,d*.6])m.box(gap-c,4.74,z,w*2,.4,.32,s.ceiling,.87)
+  }
  }
  if(outside){
   if(/triangular-ribs/.test(f))for(let b of [-1,1]){
@@ -452,7 +458,7 @@ export class World{
   m.flat(-.325,-2.72,7.44,0,d,black)
   rail(m,a,0,0,d,lit)
   const siding=r.line!=='A'&&r.original(mid)>18235
-  let double=st?['side','island'].includes(st.layout):!r.single(mid)&&r.separation(mid)<5.4
+  let double=st?['side','island','split'].includes(st.layout):!r.single(mid)&&r.separation(mid)<5.4
   if(siding)rail(m,a,4.25,4.25,d,lit)
   else if(double)rail(m,a,r.separation(s),r.separation(end),d,lit)
   if(open)landscape(m,a,d,i,r,mid,st,seed)
@@ -479,9 +485,16 @@ export class World{
    let prev=r.closest(mid),offset=Math.abs(mid-prev.s)-r.half
    if(offset<d*.65){
     let z=mid>prev.s?.005:d-.005
-    m.front(z,4.95,-12,16,6,a.tunnel,.73,5,2)
+    const split=prev.layout==='split',gap=r.separation(prev.s)
+    m.front(z,4.95,-12,split?gap+3:16,6,a.tunnel,.73,5,2)
     m.front(z,-.3,-9,-2.53,5.26,a.tunnel,.57,2,2)
-    m.front(z,-.3,double?6.82:2.53,17,5.26,a.tunnel,.57,3,2)
+    m.front(z,-.3,double?6.82:2.53,split?gap-2.53:17,5.26,a.tunnel,.57,3,2)
+    if(split){
+     // Recess the black end behind the mouth so a car can roll out of sight.
+     rail(m,a,gap,gap,d,.36)
+     m.front(d-z,-.3,gap-2.6,gap+2.6,5.3,'#0e1014')
+     for(const b of [-1,1])m.side(gap+b*2.52,-.3,0,d,5.3,a.tunnel,.41)
+    }
    }
   }
   if(!st&&Math.abs(mid-r.closest(mid).s)<r.half+10)signal(m,-1.73,d*.7,mid>r.len)

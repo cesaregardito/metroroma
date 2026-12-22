@@ -18,14 +18,17 @@ export function approach(r,s,other=false){
  for(const item of list||[]){
   const at=clamp(item.at*(r.reverse?-1:1),-r.half+5,r.half-5)
   const i=Math.floor((at+r.half)/bayLength)
-  const type=item.type, twin=type==='twin', lift=type==='lift'
+  // In twin bores the street destinations are reached off a level link.
+  // Each mouth ends at the same centre line, including on the return run.
+  const type=item.type,twin=type==='twin',lift=type==='lift'
   const hall=type==='passage'||(type==='interchange'&&!(s.code==='B13'&&!reverse))
+  const split=s.layout==='split',cross=split&&hall
   const wide=twin||s.code==='A22'||s.code==='B20'||s.code==='B21'||(s.code==='A05'&&reverse&&!lift)
-  const span=wide?7.84:lift?2.45:type==='bank'?6.96:type==='escalator'||type==='mixed'?4.96:type==='interchange'?5.38:3.88
+  const span=cross?(s.code[0]==='B'?5.2:type==='interchange'?5.8:5.4):wide?7.84:lift?2.45:type==='bank'?6.96:type==='escalator'||type==='mixed'?4.96:type==='interchange'?5.38:3.88
   const rise=type==='down'?-3.24:hall||lift||twin?0:type==='ramp'?1.16:3.24
   const start=3.12,run=type==='ramp'?9.6:6.48
-  const end=twin?7.28:lift?2.32:hall?9.66:start+run+3.04
-  out.push({...item,i,twin,hall,lift,wide,span,rise,start,run,end,z:i*bayLength-r.half+5})
+  const end=split?r.separation(s.s)/2-s.back-(lift?.12:0):twin?7.28:lift?2.32:hall?9.66:start+run+3.04
+  out.push({...item,cross,i,twin,hall,lift,wide,span,rise,start,run,end,z:i*bayLength-r.half+5})
  }
  // At Cipro and Numidio Quadrato several bays lead to one open ticket hall.
  for(const g of out)if(g.wide&&g.type==='passage'){
@@ -36,15 +39,18 @@ export function approach(r,s,other=false){
 }
 export function planStation(r,s){
  const island=s.layout==='island'
+ s.back=1.52+platformWidth(r,s)
  s.gates=approach(r,s)
  s.farGates=island?[]:approach(r,s,true)
- s.back=1.52+platformWidth(r,s)
  if(island){
   s.gates=s.gates.map(e=>({...e,z:clamp(e.z,-r.half+8,r.half-8),run:6.48,span:3.2}))
  }
 }
 export function isArcade(r,s,other){
  return (s.code==='B20'||s.code==='B21')&&(!r.reverse!==other)
+}
+export function centralPassage(s){
+ return s.gates.filter(g=>g.cross).sort((a,b)=>Math.abs(a.z)-Math.abs(b.z))[0]
 }
 export function arcadeEnd(r,z){
  const distance=r.reverse?-z:z
@@ -64,6 +70,8 @@ export function stationArea(u,p,old){
  if(x<=-.56)return
  const g=currentBay(s,lastX>-.56?old.z:p.z,lastX)
  if(!g){p.x=side*(s.back-.56);return}
+ // At a cross-passage g.end is the entire line of cones, including the
+ // spaces between them. The other platform is scenery only.
  let t=Math.min((g.rise?g.start:g.end)-margin,x),v=p.z-g.z
  const before=old.z-g.z
  const w=g.span/2-margin
@@ -113,6 +121,7 @@ export function gateObstacles(r,s){
   for(let i=-n;i<=n;i+=10)add(4.96,i,.94,1.06)
  }
  for(const g of s.gates||[]){
+  if(g.cross)continue
   if(g.twin||g.type==='passage'){
    for(const dz of gatePositions(g))add(back+(g.twin?1.77:4.75),g.z+dz,1.32,.24)
   }

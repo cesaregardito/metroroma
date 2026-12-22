@@ -1,13 +1,16 @@
-import {Walker} from './walking.js?v=boarding1'
+import {Walker} from './walking.js?v=binari1'
 import {clamp} from './engine.js'
 const opensec=1.15,closesec=2
+// Both ends of the cycle are beyond the far portal, including the trailing car.
+const approachTime=16,dwellTime=12,cycle=2*approachTime+dwellTime
 export class Service{
  constructor(route,start,driver,sound){
   this.r=route;this.index=start;this.s=route.stops[start].s
   this.start=start;this.driver=driver;this.audio=sound;this.v=0;this.a=0;this.power=0
   this.state='dwell';this.door=1;this.timer=0;this.elapsed=0;this.holds=false
-  this.faceSide=this.at.side;this.walker=new Walker();this.rate=1;this.opposite=this.s+688;this.hint='';this.hintEnd=0
+  this.faceSide=this.at.side;this.walker=new Walker();this.rate=1;this.lineTraffic=this.s+688;this.hint='';this.hintEnd=0
   this.view=driver?'cab':'platform';this.performance=[];this.pan=0;this.tilt=0;this.zoom=1;this.walker.reset(this,!driver)
+  this.traffic(0)
  }
  get at(){return this.r.stops[this.index]}
  get next(){return this.r.stops[this.index+1]}
@@ -27,7 +30,30 @@ export class Service{
  get auto(){return !this.driver||this.assist}
  get ended(){return !this.next&&this.state=='dwell'}
  get brakeAt(){return this.v*this.v/(2*1.04)+this.v*.63}
- get passing(){return clamp(1-Math.max(0,Math.abs(this.s-this.opposite)-52)/78)*(this.r.single(this.s)?0:1)}
+ get passing(){
+  const volume=this.farStop ? .48*this.farSpeed/13 : this.r.single(this.s)?0:1
+  return volume*clamp(1-Math.max(0,Math.abs(this.s-this.opposite)-52)/78)
+ }
+ traffic(dt){
+  this.lineTraffic-=dt*15.3
+  if(this.lineTraffic<this.s-320)this.lineTraffic=this.s+1380
+  const k=this.next&&this.dist<155?this.next:this.at
+  if(k.layout!=='split'||Math.abs(k.s-this.s)>155){
+   this.farStop=null;this.opposite=this.lineTraffic;this.farDoor=0
+   return
+  }
+  if(this.farStop!==k){
+   this.farStop=k
+   this.farTime=k===this.at?7:0
+  }
+  this.farTime=(this.farTime+dt)%cycle
+  const t=this.farTime-approachTime
+  const moving=Math.max(-t,t-dwellTime,0)
+  this.farSpeed=Math.min(13,1.25*moving)
+  const distance=this.farSpeed*(moving-this.farSpeed/2.5)
+  this.opposite=k.s-Math.sign(t)*distance
+  this.farDoor=clamp(Math.min(t-.35,dwellTime-t-.65)/opensec)
+ }
  get tunnel(){return this.r.open(this.s+44)?0:1}
  get overspeed(){return this.v*3.6-this.limit>1}
  select(view){
@@ -101,8 +127,7 @@ export class Service{
   this.elapsed+=dt;this.timer+=dt
   let side=this.state==='run'&&this.dist<184?this.target.side:this.at.side
   this.faceSide+=clamp(side-this.faceSide,-dt*.62,dt*.62)
-  this.opposite-=dt*15.3
-  if(this.opposite<this.s-320)this.opposite=this.s+1380
+  this.traffic(dt)
   if(this.state==='opening'){
    this.door=clamp(this.timer/opensec)
    if(this.door>=1){this.state='dwell';this.timer=0}

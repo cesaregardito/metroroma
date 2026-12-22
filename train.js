@@ -191,7 +191,7 @@ export class Train{
   const t=this.tx=stock(route.line,route.dest,route.line=='A'?305:427)
   this.lead=shell(t,true,a.board,route.line)
   this.middle=shell(t,false,a.board,route.line)
-  const tp=stock(route.line,route.first,route.line=='A'?317:411)
+  const tp=this.returnStock=stock(route.line,route.first,route.line=='A'?317:411)
   this.opposite=shell(tp,true,a.board,route.line)
   this.shut=leaves(tp,0,1)
  }
@@ -218,15 +218,27 @@ export class Train{
     if(Math.abs(d-g.cam.s)<50)drawRiders(g,r,j,p,l)
    }
   }
-  const opp=game.opposite
+  this.drawOpposite(g,s,game.opposite,game.farStop,game.farDoor)
+ }
+ drawOpposite(g,s,opp,stop,door=0){
+  const r=this.r
+  if(door&&door!==this.lastReturnDoor){
+   this.farDoors=leaves(this.returnStock,door,1)
+   this.farTail=leaves(this.returnStock,door,-1)
+   this.lastReturnDoor=door
+  }
   if(Math.abs(opp-s)<274){
    for(let j=0;j<6;j++){
     let d=opp-45+j*18,k=r.closest(d)
-    if(Math.abs(k.s-d)<r.half?['stacked','split'].includes(k.layout):r.single(d)||r.separation(d)>5.4)continue
-    let p=r.pos(d,r.separation(d));if(!visible(g,p))continue
+    // Keep an entire car while either end is visible in the far bore.
+    const split=k.layout==='split'&&Math.abs(k.s-d)<r.half+10
+    if(stop&&(!split||k!==stop))continue
+    if(!split&&(Math.abs(k.s-d)<r.half?k.layout==='stacked':r.single(d)||r.separation(d)>5.4))continue
+    let p=r.pos(d,r.separation(split?k.s:d));if(!visible(g,p))continue
     if(j!==5)p.yaw+=Math.PI
     let l=r.open(d)||Math.abs(d-k.s)<r.half?1:.7
-    g.draw(j===0||j===5?this.opposite:this.middle,p,l);g.draw(this.shut,p,l)
+    g.draw(j===0||j===5?this.opposite:this.middle,p,l)
+    g.draw(door?(j===5?this.farTail:this.farDoors):this.shut,p,l)
     if(Math.abs(d-g.cam.s)<50)drawRiders(g,r,j,p,l,true)
    }
   }

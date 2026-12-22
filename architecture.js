@@ -1,9 +1,9 @@
 import {poster} from './manifesti.js?v=roma47'
 import {Mesh,texture,rand} from './engine.js'
 import {sign} from './materials.js?v=roma50'
-import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=roma50'
-import {west} from './west.js?v=roma50'
-import {east} from './east.js?v=roma50'
+import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=binari1'
+import {west} from './west.js?v=binari1'
+import {east} from './east.js?v=binari1'
 import {north} from './north.js?v=roma47'
 import {south} from './south.js?v=roma47'
 
@@ -339,6 +339,55 @@ export function eurHall(m,r,s,a,t,side,origin,d,i,other,gate){
   }
  }
 }
+// One low barrier shared by both mouths. Keep the view unobstructed above it.
+function coneLine(m,w,z){
+ const orange='#ff5717',rubber='#302e30'
+ const step=(2*w-.66)/5
+ for(let i=0;i<6;i++){
+  const x=-w+.33+i*step
+  m.flat(floor+.018,x-.25,x+.25,z-.24,z+.24,'#48433e',.72)
+  m.box(x,floor+.02,z,.404,.055,.404,rubber)
+  m.box(x,floor+.075,z,.354,.022,.354,orange)
+  const p=(j,y)=>{
+   const a=j*Math.PI/5,r=.169-.178*y
+   return [x+r*Math.cos(a),floor+y,z+r*Math.sin(a)]
+  }
+  for(let j=0;j<10;j++){
+   const levels=[.096,.245,.35,.47,.56,.675]
+   for(let k=1;k<levels.length;k++){
+    const lo=levels[k-1],hi=levels[k]
+    m.quad(p(j,lo),p(j+1,lo),p(j+1,hi),p(j,hi),k%2?orange:white,.9+.23*Math.cos(j*.628+1.6))
+   }
+  }
+  m.box(x,floor+.666,z,.086,.02,.086,rubber)
+  if(i===5)continue
+  const chain=(u,dy)=>[x+step*u,floor+.627-.49*u*(1-u)+dy,z]
+  for(let j=0;j<6;j++){
+   const a=j/6,b=(j+1)/6
+   m.quad(chain(a,0),chain(b,0),chain(b,.038),chain(a,.038),j%2?white:'#e73923')
+  }
+ }
+}
+function crossPassage(m,r,s,a,t,e,wall,other){
+ const w=e.span/2,z=e.end,striped=s.code[0]==='B'
+ const trim=e.type==='interchange'?(s.code==='A15'?'#207454':blue):s.access.trim
+ m.flat(floor,-w,w,0,z,t.ground,1.04)
+ m.flat(4.12,-w,w,0,z,t.ceil)
+ for(const b of [-1,1]){
+  const x=w*b
+  m.side(x,floor,0,z,3.06,wall,.97)
+  m.side(x-.016*b,1.08,0,z,.17,'#5e6061')
+  if(striped)for(let j=0;j<4;j++)m.side(x-.02*b,1.26+j*.475,0,z,.47,j%2?'#38393c':'#e2b83d')
+  m.side(x-.044*b,3.175,0,z,.14,trim)
+  const u=b*(w-.61)
+  m.box(u,3.67,(z+.6)/2,.23,.12,z-.6,steel)
+  m.flat(3.66,u-.074,u+.074,.63,z,white,1.21)
+ }
+ // The inward-facing sign above each opening names the track beyond it.
+ const dir=(other?r.first:r.dest).toUpperCase()
+ m.front(-.179,3.309,1.445,-1.445,.525,label(t,'track-'+dir,'DIR.  '+dir,striped?'#184881':'#c14722',white,64))
+ if(!other)coneLine(m,w,z)
+}
 function trimPortal(m,s,t,a,gate,wall){
  const w=gate.span*.5,accent=s.access.trim
  const curved=(s.layout==='split'||s.code==='B11')&&gate.type!=='lift'
@@ -383,17 +432,18 @@ function trimPortal(m,s,t,a,gate,wall){
  m.box(0,3.275,-.245,size+.092,.59,.115,black)
  m.front(-.31,3.309,-size/2,size/2,.525,board(t,gate),1.08)
  for(const i of [-1,1])m.box(i*size*.38,3.84,-.243,.032,.58,.033,steel)
- if(gate.type!=='lift'){
+ if(!gate.lift&&!gate.cross){
   m.box(0,3.38,.88,3.14,.48,.06,black)
   m.front(.92,3.4,1.55,-1.55,.44,t.name,1.12)
  }
  const mat=gate.type==='interchange'?s.band:a.bump
- m.flat(1.089,-.17,.17,2.16-s.back,gate.lift?.74:1.55,mat,1,1,3)
+ m.flat(1.089,-.17,.17,2.16-s.back,gate.lift?.74:gate.cross?gate.end:1.55,mat,1,1,3)
 }
 export function entrance(m,r,s,a,t,side,origin,e){
  const f=into(m,origin+side*s.back,5,side)
  const wall=s.access.detail==='mosaic'?a.stone:s.access.detail==='steel'?a.steel:t.wall
  trimPortal(f,s,t,a,e,wall)
+ if(e.cross)return crossPassage(f,r,s,a,t,e,wall,side!==s.side)
  passage(f,s,a,t,e,wall,side,r,r.reverse!==(side!==s.side))
 }
 export function islandStair(m,s,a,t,g){

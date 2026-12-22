@@ -1,4 +1,4 @@
-import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=roma50'
+import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=binari1'
 import {clamp,rand} from './engine.js'
 import {riders} from './passengers.js?v=folla1'
 
