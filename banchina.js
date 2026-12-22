@@ -54,6 +54,11 @@ function position(p,time,rate){
  p.yaw=back?side*angle:side*(Math.PI-angle)
  p.stride=((back?length:0)+along)/(step*2)%1
  p.pace=v*rate
+ if(p.child){
+  const c=p.child
+  c.z=p.z;c.yaw=p.yaw;c.pace=p.pace
+  c.stride=(((back?length:0)+along)/c.span)%1
+ }
 }
 
 // Yield to someone standing in the way. Only postpone the pedestrian's
@@ -64,7 +69,7 @@ export function moveWalkers(people,time,player){
   if(!dt)continue
   if(dt<0)p.delay=0
   let rate=1
-  if(player&&dt>0&&Math.abs(player.x-p.x)<.61){
+  if(player&&dt>0&&(Math.abs(player.x-p.x)<.61||p.child&&Math.abs(player.x-p.child.x)<.52)){
    const ahead=(player.z-p.z)*(-Math.cos(p.yaw))
    if(ahead>0&&ahead<1.38&&(p.pace!==0||p.waiting)){
     rate=clamp((ahead-.62)/.76)

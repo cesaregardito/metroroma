@@ -1,8 +1,8 @@
 import {Renderer} from './engine.js?v=cartelli'
-import {Train} from './train.js?v=tagli'
-import {centralPassage,landingView} from './access.js?v=passeggio1'
-import {World} from './world.js?v=tagli'
-import {Route,assemble,lineColors} from './route.js?v=cartelli'
+import {Train} from './train.js?v=bimbi'
+import {centralPassage,landingView} from './access.js?v=bimbi'
+import {World} from './world.js?v=bimbi'
+import {Route,assemble,lineColors} from './route.js?v=bimbi'
 import {campaign,printPoster} from './manifesti.js?v=dieci'
 
 const el=id=>document.getElementById(id)
@@ -104,7 +104,7 @@ function view(){
  el('stairs').hidden=stop.layout!=='split'
  el('stairs').setAttribute('aria-pressed',landing)
  const terminal=stop===route.stops.at(-1)
- el('play').href='./?v=tagli&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
+ el('play').href='./?v=bimbi&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
  el('exit').textContent=stop.layout==='split'?'Passaggi':'Accesso'
  el('flip').textContent='Altro lato ⇄'
  el('platform').setAttribute('aria-pressed',!portal)

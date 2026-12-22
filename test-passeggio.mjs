@@ -3,8 +3,8 @@ import {readFileSync} from 'node:fs'
 import {assemble,Route} from './route.js'
 import {Service} from './service.js'
 import {moveWalkers} from './banchina.js'
-import {platformLayout} from './walking.js?v=tagli'
-import {riders} from './passengers.js?v=tagli'
+import {platformLayout} from './walking.js?v=bimbi'
+import {riders} from './passengers.js?v=bimbi'
 import {shirts} from './maglie.js'
 
 const data=name=>JSON.parse(readFileSync(name+'.json','utf8'))

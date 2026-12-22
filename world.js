@@ -1,12 +1,12 @@
 import {stripRatio} from './segnaletica.js?v=cartelli'
 import {poster} from './manifesti.js?v=dieci'
-import {platformLayout} from './walking.js?v=tagli'
-import {moveWalkers} from './banchina.js?v=passeggio1'
-import {platformWidth} from './access.js?v=passeggio1'
-import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=cartelli'
+import {platformLayout} from './walking.js?v=bimbi'
+import {moveWalkers} from './banchina.js?v=bimbi'
+import {platformWidth} from './access.js?v=bimbi'
+import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=bimbi'
 import {overpass,marconiPortal,sharedPlatform} from './south.js?v=cartelli'
 import {Mesh,rand,clamp,mix} from './engine.js?v=cartelli'
-import {drawPassenger} from './passengers.js?v=tagli'
+import {drawPassenger} from './passengers.js?v=bimbi'
 import {common,finishes,sign} from './materials.js?v=cartelli'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]
@@ -209,7 +209,10 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
     for(const k of [-.57,.57])m.box(px,1.07,z+k,.13,.32,.1,'#606269')
    }else bench(m,px,z,side,f.includes('sculpted'))
   }
-  else if(kind==='person')m.people.push(item)
+  else if(kind==='person'){
+   m.people.push(item)
+   if(item.child)m.people.push(item.child)
+  }
  }
  let ly=outside?4.66:4.12
  for(let a1 of (renewed?[]:/^A(?:1[5-9]|2[0-7])$/.test(s.code)?[]:jonio||shaft||arcade?[.53]:[.67,width-.82])){
@@ -598,7 +601,7 @@ export class World{
    for(const other of stop.layout==='stacked'?[false]:[false,true]){
     const {walkers}=platformLayout(this.r,stop,other)
     moveWalkers(walkers,renderer.peopleTime||0,near)
-    for(const p of walkers){
+    for(const adult of walkers)for(let p=adult;p;p=p.child){
      if(Math.abs(stop.s+p.z-s)>=76)continue
      const loc=this.r.pos(stop.s+p.z,p.x,1.083)
      loc.yaw+=p.yaw

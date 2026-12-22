@@ -191,18 +191,21 @@ export function exitVector(u,g){
  const s=u.at,w=u.walker,x=s.side*w.x,z=w.z-g.z
  const direction=z<0?-1:1,arcade=isArcade(u.r,s,false)
  const target=(tx,tz)=>({dx:s.side*(tx-x),dz:tz-z})
+ // Approach the lane beside the tactile strip before following it down
+ // the platform. A long diagonal would steer between parent and child.
+ const follow=(tx,tz)=>target(tx,z+clamp(tz-z,-1.4,1.4))
  if(s.layout==='island'){
   if(z<-5.03&&Math.abs(x-s.back)<.9)return target(s.back,-4.55)
   if(z< -5.15&&Math.abs(z+6.1)<1.12)return target(s.back,-6.1)
   if(z> -5.15&&x>s.back-1.9)return target(s.back-2.3,z)
-  return target(2.12,-6.1)
+  return follow(2.08,-6.1)
  }
  if(arcade&&x<4.87){
-  if(Math.abs(z)>3.7)return target(2.04,2.5*direction)
-  if(x<=3.05&&Math.abs(Math.abs(z)-2.5)>.96)return target(2.04,2.5*direction)
+  if(Math.abs(z)>3.7)return follow(2.04,2.5*direction)
+  if(x<=3.05&&Math.abs(Math.abs(z)-2.5)>.96)return follow(2.04,2.5*direction)
   return target(5.35,2.5*direction)
  }
- if(Math.abs(z)>g.span/2+.24)return target(arcade?5.42:2.08,direction*(g.span/2-.62))
+ if(Math.abs(z)>g.span/2+.24)return follow(arcade?5.42:2.08,direction*(g.span/2-.62))
  const lane=g.type==='escalator'||g.type==='mixed'?1.1:g.wide?.75:0
  return target(s.back+.35,direction*lane)
 }

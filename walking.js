@@ -1,7 +1,8 @@
-import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=passeggio1'
+import {platformFamilies} from './famiglie.js?v=bimbi'
+import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=bimbi'
 import {clamp,rand} from './engine.js'
-import {riders} from './passengers.js?v=tagli'
-import {makeWalkers} from './banchina.js?v=passeggio1'
+import {riders} from './passengers.js?v=bimbi'
+import {makeWalkers} from './banchina.js?v=bimbi'
 
 // Metres in track coordinates. Each island is made from two back-to-back halves.
 // The renderer and the collision model share the same furniture placements.
@@ -65,6 +66,7 @@ export function platformLayout(route,stop,other=false){
   })
   const walkers=makeWalkers(route,stop,bays,other)
   sides[id]={bays:bays.map(b=>b.filter(item=>!item.moving)),walkers}
+  platformFamilies(route,stop,sides[id],other)
  }
  return sides[id]
 }
@@ -75,8 +77,12 @@ function obstacles(route,stop){
  const blocks=[...gateObstacles(route,stop),{kind:'stop sign',x:stop.side*2.36,z:route.half-.6,w:.42,depth:.06}]
  for(const other of stop.layout==='island'?[false,true]:[false]){
   const {bays,walkers}=platformLayout(route,stop,other)
-  for(const [i,bay] of bays.entries())for(const a of bay)blocks.push({...a,z:10*i-route.half+a.z})
+  for(const [i,bay] of bays.entries())for(const a of bay){
+   blocks.push({...a,z:10*i-route.half+a.z})
+   if(a.child&&!a.child.seated)blocks.push({...a.child,z:10*i-route.half+a.child.z})
+  }
   blocks.push(...walkers)
+  for(const p of walkers)if(p.child)blocks.push(p.child)
  }
  return blocks
 }
@@ -86,7 +92,7 @@ function obstacles(route,stop){
 function separate(p,b){
  const dx=p.x-b.x,dz=p.z-b.z
  if(Math.abs(dx)>=b.w/2+radius||Math.abs(dz)>=b.depth/2+radius)return
- const round=b.kind==='person',r=radius+(round?b.w/2:0)
+ const round=b.kind==='person'||b.kind==='child',r=radius+(round?b.w/2:0)
  const ax=round?dx:dx-clamp(dx,-b.w/2,b.w/2)
  const az=round?dz:dz-clamp(dz,-b.depth/2,b.depth/2)
  const len=Math.hypot(ax,az)
@@ -165,7 +171,10 @@ export class Walker{
    p.z=clamp(p.z,-8.32,j===0?7.14:8.32)
    if(j===5)p.z=Math.max(p.z,-7.14)
    for(const b of seats)separate(p,b)
-   for(const b of riders(u.r,j))if(!b.seated)separate(p,b)
+   for(const b of riders(u.r,j))if(!b.seated){
+    separate(p,b)
+    if(b.child)separate(p,b.child)
+   }
    if(u.concert&&j===2){separate(p,speaker);separate(p,busker)}
    // A passenger or a seat can push us back towards the wall. Only a
    // genuine doorway can extend the walking area beyond the saloon.

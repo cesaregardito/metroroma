@@ -1,9 +1,11 @@
-import {appearance,bodyFor,builds,head,headWidth,hairEnds} from './profili.js?v=tagli'
+import {trainFamilies} from './famiglie.js?v=bimbi'
+import {drawChild} from './bimbi.js?v=bimbi'
+import {appearance,skinTone,bodyFor,builds,head,headWidth,hairEnds} from './profili.js?v=bimbi'
 import {Mesh,rand} from './engine.js'
 import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=sagome'
 import {numberTenHead,romaHair} from './dieci.js?v=capitano'
-import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=tagli'
-import {walker} from './passo.js?v=tagli'
+import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=bimbi'
+import {walker} from './passo.js?v=bimbi'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
 const models=new Map()
 const searchStart=new WeakMap()
@@ -45,8 +47,7 @@ function person(profile,seated,far,print,activity,k,side){
  // changing the length of the legs and torso doesn't stretch the face.
  const rnd=i=>rand(i+seed*3.332),hue=guest?1.04:(profile.height-.244)/1.46
  const coat=guest?romaRed:shirts[print]?.color||pick(seed+1,['#8252a8','#236d63','#455964','#385774','#b9396a','#4d78ab','#7d929b','#c79d4a','#617063','#3b3b40','#202737','#2e4b54','#323947'])
- const shade=rand(seed+5)
- const skin=guest?'#e4b497':shade<.13?'#794b39':['#e4b497','#b67956','#d49976','#ad7248','#d19674','#dfab88'][Math.floor((shade-.13)*6/.87)]
+ const skin=guest?'#e4b497':skinTone(seed)
  let hair=guest?romaHair:pick(seed+11,['#17191b','#39231e','#432820','#1e1716','#986034','#291e1a','#533b26','#a0978d'])
  let pants=pick(seed+99,['#283441','#454347','#354157','#23263c','#353334'])
  let shoe=pick(seed+8,['#eee8df','#635042','#221e1d','#222b34']),bag=pick(seed+4,['#222831','#47312e','#302a29','#334049'])
@@ -192,7 +193,9 @@ export function drawPassenger(g,p,seed,seated,lit,rider){
  const dx=p.x-g.cam.x,dz=p.z-g.cam.z,dy=p.y+(seated?.76:.91)-g.cam.y
  const x=dx*g.ca-dz*g.sa,l=dx*g.sa+dz*g.ca,y=dy*g.cb-l*g.sb,z=l*g.cb+dy*g.sb
  if(z< -1.12||Math.abs(x)>g.rx*z+1.12*Math.hypot(1,g.rx)||Math.abs(y)>g.ry*z+1.12*Math.hypot(1,g.ry))return
- const profile=appearance(seed),d2=dx*dx+dz*dz,far=d2>144
+ const d2=dx*dx+dz*dz
+ if(rider?.kind==='child')return drawChild(g,p,lit,rider,d2>100)
+ const profile=appearance(seed),far=d2>144
  const walking=!seated&&rider?.activity==='walk'
  const print=rider?.totti?numberTen:shirtNumber(seed),activity=walking?'walk':far?'rest':rider?.activity||activityFor(seed,seated)
  const side=far?0:rider?.side||0
@@ -223,10 +226,18 @@ export function drawPassenger(g,p,seed,seated,lit,rider){
 // the whole trip, including when a door opens or the camera moves inside.
 const loads=new WeakMap()
 export function riders(route,j,opposite=false){
- let cars=loads.get(route)
- if(!cars){cars=[];loads.set(route,cars)}
+ let trains=loads.get(route)
+ if(!trains){trains=[];loads.set(route,trains)}
+ const id=+opposite
+ if(!trains[id]){
+  const cars=Array.from({length:6},(_,i)=>adults(route,i,opposite))
+  trainFamilies(cars,opposite)
+  trains[id]=cars
+ }
+ return trains[id][j]
+}
+function adults(route,j,opposite){
  const id=j+(opposite?6:0)
- if(cars[id])return cars[id]
  const people=[],seed=route.len+id*117+(route.reverse?83:0),flip=j===5?-1:1
  for(const side of [-1,1]){
   for(const z of [-4,0,4]){
@@ -257,11 +268,11 @@ export function riders(route,j,opposite=false){
     yaw:side*(1.55+rand(k+3)-.5),k:k+11})
   }
  }
- return cars[id]=people
+ return people
 }
 export function drawRiders(g,route,j,p,lit,opposite=false){
  const yaw=p.yaw+(j===5?Math.PI:0),a=Math.sin(yaw),b=Math.cos(yaw)
- for(const r of riders(route,j,opposite)){
+ for(const adult of riders(route,j,opposite))for(let r=adult;r;r=r.child){
   const x=p.x+b*r.x+a*r.z,z=p.z+b*r.z-a*r.x
   if((x-g.cam.x)**2+(z-g.cam.z)**2>1600)continue
   const place={x,y:1.079,z,yaw:yaw+r.yaw}

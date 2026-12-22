@@ -1,14 +1,14 @@
 import {Renderer,clamp} from './engine.js?v=cartelli'
-import {assemble,Route,lineColors as colors} from './route.js?v=cartelli'
-import {Service} from './service.js?v=tagli'
-import {Train} from './train.js?v=tagli'
-import {World} from './world.js?v=tagli'
+import {assemble,Route,lineColors as colors} from './route.js?v=bimbi'
+import {Service} from './service.js?v=bimbi'
+import {Train} from './train.js?v=bimbi'
+import {World} from './world.js?v=bimbi'
 import {Sound} from './sound.js?v=casuale'
 import {concertOpener,songAt} from './rhythm.js?v=casuale'
 import {concertDraw,guestDraw} from './atmosphere.js?v=casuale'
 import {drawCab} from './cab.js?v=cabina3d'
 import {icon} from './icons.js'
-import {currentExit,exitVector,isArcade,centralPassage,landingView} from './access.js?v=passeggio1'
+import {currentExit,exitVector,isArcade,centralPassage,landingView} from './access.js?v=bimbi'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const show=(q,v)=>$(q).hidden=!v
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -212,7 +212,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=tagli#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=tagli#manifesti','49 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=bimbi#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=bimbi#manifesti','49 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -268,7 +268,7 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=tagli','Foto e modelli delle stazioni')}</p>
+ <p>${link('./stazioni.html?v=bimbi','Foto e modelli delle stazioni')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D. Hold Shift to run and press Space to jump on the platform or in a carriage.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>Each journey has a 70% chance of featuring a guitarist. He starts with one of six Roman songs chosen at random, then continues through the playlist. Tap Board train to join him in the third carriage, or walk through any open door. Follow the lyrics on board or listen from the platform.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>

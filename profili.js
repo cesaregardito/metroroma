@@ -1,5 +1,10 @@
 import {rand} from './engine.js'
 
+export function skinTone(palette){
+ const shade=rand(palette+5)
+ return shade<.13?'#794b39':['#e4b497','#b67956','#d49976','#ad7248','#d19674','#dfab88'][Math.floor((shade-.13)*6/.87)]
+}
+
 function measurements([shoulder,chest,depth,waist,belly,hip,leg,arm=1,shift=0]){
  return {shoulder,chest,depth,waist,belly,hip,leg,arm,shift}
 }

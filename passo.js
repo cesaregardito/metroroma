@@ -1,5 +1,5 @@
 import {Mesh,clamp} from './engine.js'
-import {arms} from './azioni.js?v=tagli'
+import {arms} from './azioni.js?v=bimbi'
 
 const {sin,cos,sqrt,PI}=Math
 const smooth=x=>x*x*(3-2*x)
@@ -7,14 +7,14 @@ const smooth=x=>x*x*(3-2*x)
 // The renderer consumes each mesh immediately. Keep one set of rigid parts
 // per appearance and rewrite their vertices from the rest pose, never from
 // the previous frame. No stride-dependent cache entries or texture copies.
-function joint(dst){
+function joint(dst,unit){
  const src=dst.slice()
  return (x,y,z,c,s,dx=0)=>{
   for(let i=0;i<dst.length;i+=17)for(let k=i;k<i+12;k+=3){
    const v=src[k+1],w=src[k+2]
-   dst[k]=x+src[k]+v*dx
-   dst[k+1]=y+c*v-s*w
-   dst[k+2]=z+s*v+c*w
+   dst[k]=(x+src[k]+v*dx)*unit
+   dst[k+1]=(y+c*v-s*w)*unit
+   dst[k+2]=(z+s*v+c*w)*unit
   }
  }
 }
@@ -33,7 +33,7 @@ function ring(m,sides,color,rows){
  }
 }
 
-function leg(h,side,far,pants,shoe,scale){
+function leg(h,side,far,pants,shoe,scale,unit){
  const m=new Mesh((x,y,z)=>[x*scale,y,z*scale]),parts=[]
  function part(build){
   const start=m.batches.get(null)?.length||0
@@ -64,20 +64,20 @@ function leg(h,side,far,pants,shoe,scale){
   }
  })
  m.seal()
- const [shin,thigh,foot,shadow]=parts.map(([a,b])=>joint(m.batches.get(null).subarray(a,b)))
+ const [shin,thigh,foot,shadow]=parts.map(([a,b])=>joint(m.batches.get(null).subarray(a,b),unit))
  const x=side*.088*scale
  let y,z
  return {
   // At normal pace the planted heel or toe cancels exactly the travel
   // of the character in -Z. The swing occupies 40% of the stride.
-  place(stride,pace){
+  place(stride,pace,span){
    const t=(stride+(side<0?.5:0))%1,swing=clamp((t-.6)/.4)
    const toe=smooth(clamp((t-.42)/.24))*(1-smooth(clamp((t-.66)/.26)))
    const heel=1-smooth(clamp(t/.084))+smooth(clamp((t-.92)/.08))
    const angle=(.166*heel-.71*toe)*pace,c=cos(angle),s=sin(angle)
    const pivot=angle<0?-.191:.095
    y=ankle*c+pivot*s+.076*sin(PI*swing)**2*pace
-   z=(1.28*(t-.25-smooth(swing)))*pace+ankle*s+pivot*(1-c)
+   z=(span*(t-.25-smooth(swing)))*pace+ankle*s+pivot*(1-c)
    foot(x,y,z,c,s)
    shadow(x,.003,z,1,0)
    return y+sqrt(Math.max(0,4*length*length-z*z))
@@ -100,13 +100,16 @@ function walkingArms(h,far,print,coat,skin,shape){
   m.box(side*(shape.shoulder+.007),1.04,-.01,.117*shape.arm,.325,.133*shape.arm,coat)
   m.box(side*(shape.hip+.03),.788,-.055,.10*shape.arm,.262,.102*shape.arm,print>=0?skin:coat)
  }else arms(m,'rest',0,0,false,print>=0,coat,skin,h,null,shape)
- m.seal()
+ return armSwing(m.seal(),1.312*h)
+}
+
+export function armSwing(m,shoulder){
  const dst=m.batches.get(null),src=dst.slice()
  return (g,p,lit,angle)=>{
   const c=cos(angle),s=sin(angle)
   for(let i=0;i<dst.length;i+=17)for(let k=i;k<i+12;k+=3){
    const v=src[k+1],w=src[k+2],sign=src[k]<0?-s:s
-   dst[k+1]=1.312*h+c*v-sign*w
+   dst[k+1]=shoulder+c*v-sign*w
    dst[k+2]=sign*v+c*w
   }
   g.draw(m,p,lit)
@@ -114,17 +117,24 @@ function walkingArms(h,far,print,coat,skin,shape){
 }
 
 export function walker(body,h,far,print,coat,skin,pants,shoe,shape){
- const left=leg(h,-1,far,pants,shoe,shape.leg),right=leg(h,1,far,pants,shoe,shape.leg)
  const swing=walkingArms(h,far,print,coat,skin,shape)
+ return gait(body,swing,h,far,pants,shoe,shape.leg)
+}
+
+// Solve the knee angles in the same units for both ages. A smaller
+// skeleton travels a shorter distance between successive footfalls.
+export function gait(body,swing,h,far,pants,shoe,scale,unit=1){
+ const left=leg(h,-1,far,pants,shoe,scale,unit),right=leg(h,1,far,pants,shoe,scale,unit)
  const top={}
- return (g,p,lit,stride=0,pace=1)=>{
+ return (g,p,lit,stride=0,pace=1,span=1.28)=>{
+  span/=unit
   stride-=Math.floor(stride);pace=clamp(pace)
   const t=2*PI*stride,sway=.024*sin(t)*pace,counter=cos(t-.13)*pace
   const rest=.84*h
-  const hip=Math.min(left.place(stride,pace),right.place(stride,pace),rest-(.014+.021*cos(2*t))*pace)
+  const hip=Math.min(left.place(stride,pace,span),right.place(stride,pace,span),rest-(.014+.021*cos(2*t))*pace)
   left.draw(g,p,lit,hip,sway,pace);right.draw(g,p,lit,hip,sway,pace)
-  top.x=p.x+sway*cos(p.yaw);top.z=p.z-sway*sin(p.yaw)
-  top.y=p.y+hip-rest;top.yaw=p.yaw-.098*counter
+  top.x=p.x+unit*sway*cos(p.yaw);top.z=p.z-unit*sway*sin(p.yaw)
+  top.y=p.y+(hip-rest)*unit;top.yaw=p.yaw-.098*counter
   g.draw(body,top,lit)
   swing(g,top,lit,-.351*counter)
  }
