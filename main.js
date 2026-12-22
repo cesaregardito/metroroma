@@ -1,12 +1,12 @@
 import {Renderer,clamp} from './engine.js'
-import {assemble,Route,lineColors as colors} from './route.js?v=stations1'
-import {Service} from './service.js?v=stations1'
+import {assemble,Route,lineColors as colors} from './route.js?v=survey2'
+import {Service} from './service.js?v=survey2'
 import {Train} from './train.js?v=stations1'
-import {World} from './world.js?v=stations1'
+import {World} from './world.js?v=survey2'
 import {Sound} from './sound.js'
 import {cab} from './cab.js'
 import {icon} from './icons.js'
-import {currentExit,exitVector,isArcade} from './access.js'
+import {currentExit,exitVector,isArcade} from './access.js?v=survey2'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const show=(q,v)=>$(q).hidden=!v
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -39,7 +39,7 @@ async function init(){
  for(let i of $$('i[data-i]'))i.innerHTML=icon(i.dataset.i)
  soundIcon()
  let styles,access
- ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json').then(r=>r.json())))
+ ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json'+(n==='styles'||n==='access'?'?v=survey2':'')).then(r=>r.json())))
  net=assemble(track,styles,access)
  const query=new URLSearchParams(location.search),code=query.get('station')
  if(code){
@@ -155,6 +155,24 @@ function map(){
  let sel=$('.list button.active')
  $('.list').scrollTop=sel.offsetTop-$('.list').offsetTop-$('.list').clientHeight*.37
 }
+function stationSources(s){
+ const {photos,plans,evidence,coverage}=s.access.survey
+ const text={
+  platform:'Platform drawing or section',
+  concourse:'Concourse or access plan',
+  site:'Street-level plan only',
+  none:'No station drawing verified'
+ }[coverage]
+ const more=[...new Set([...s.access.refs,...s.refs])].filter(url=>!photos.includes(url)&&!plans.includes(url))
+ const links=(urls,kind)=>urls.map((url,i)=>link(url,kind+' '+(i+1)+' · '+new URL(url).hostname.replace(/^www\./,''))).join('')
+ return `<details class="evidence"><summary>Photos and plans</summary>
+ <div class="stack"><div><h3>${text}</h3><p class="small">${esc(evidence)}</p></div>
+ ${plans.length?'<div class="references">'+links(plans,'Drawing')+'</div>':''}
+ <div class="references">${links(photos,'Photo')}</div>
+ ${more.length?'<div class="references">'+links(more,'Source')+'</div>':''}
+ <p class="small">The simulation estimates dimensions and positions that the references do not show.</p>
+ </div></details>`
+}
 function gallery(large=false){
  let s=net[gline][gindex],p=photos.find(v=>v.file==s.code+'.webp')
  let pic=`<button data-a="${large?'shrink':'expand'}" class="viewphoto" aria-label="${large?'Return to station guide':'Enlarge photo'}"><img class="photo" alt="${esc(p.caption)}" src="gallery/${p.file}"><span>${icon(large?'minus':'full')}</span></button>
@@ -168,7 +186,6 @@ function gallery(large=false){
  if(s.name=='Termini')transfer=gline=='A'?'B':'A'
  if(s.name=='Bologna')transfer=gline=='B1'?'B':'B1'
  let n=s.layout=='split'?'Separate platform tunnels':s.layout=='island'?'Island platform':s.layout=='stacked'?'Stacked platforms':'Side platforms'
- const sources=[...new Set([...s.access.refs,...s.refs])]
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
@@ -181,12 +198,12 @@ function gallery(large=false){
  <p>${s.access.reverse?'→ '+net[gline].at(-1).name+'   ':''}${list(s.access.exits)}</p>
  ${s.access.reverse?'<p>→ '+net[gline][0].name+'   '+list(s.access.reverse)+'</p>':''}</div>
  <p class="small">${esc(s.access.note)}</p>
- <details><summary>Sources · ${sources.length}</summary><div class="references">${sources.map((u,i)=>link(u,(i+1)+' · '+new URL(u).hostname.replace(/^www\./,''))).join('')}</div></details>
+ ${stationSources(s)}
  ${transfer?'<button class="secondary" data-transfer="'+transfer+'">'+icon('swap')+'Change to line '+transfer+'</button>':''}
  <button class="hot" data-a="fromHere">Start from here</button></div></div>`,true)
  $('#browse').onchange=e=>{gindex=+e.target.value;gallery()}
 }
-const gateType={stairs:'Stairs',down:'Stairs down',escalator:'Escalators',passage:'Passage',lift:'Lift lobby',ramp:'Ramp',interchange:'Connection',twin:'Two stairways'}
+const gateType={stairs:'Stairs',down:'Stairs down',escalator:'Escalators',mixed:'Stairs and escalator',bank:'Stairs and two escalators',passage:'Passage',lift:'Lift lobby',ramp:'Ramp',interchange:'Connection',twin:'Two stairways'}
 function exits(u){
  const s=u.at,w=u.walker
  const items=s.gates.map((g,i)=>({g,i,d:Math.round(Math.hypot(s.side*s.back-w.x,g.z-w.z-(s.layout==='island'?5:0)))}))
@@ -226,7 +243,7 @@ function settings(){
 function help(){
  modal('help','How to play',`<div class="guide">
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
- <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Walk back or tap Platform to return. You can explore the first passage, stairs or lift lobby. Lifts and connecting services are scenery.</p>
+ <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
  <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
  <p>Use assisted driving to let the train drive itself. In either mode, Skip goes to the approach to the next station.</p>
  <div class="row rule"><span>Look around · zoom</span><b>Drag · wheel</b></div>
@@ -401,7 +418,7 @@ function hud(u,cam){
  if(u.exitTarget)showDirection(u)
  else {
   $('#hint').classList.remove('guidance')
-  if(inside)title=inside.label+(inside.twin&&u.at.side*u.walker.x-u.at.back<6.9&&Math.abs(u.walker.z-inside.z)<2.1?' · Stairs on both sides':'')
+  if(inside)title=inside.label
   $('#hint').textContent=title
  }
  show('#cab',u.view=='cab')

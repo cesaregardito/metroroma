@@ -39,17 +39,19 @@ Choose a line and tap the departure station to set the starting point and direct
 
 On a phone, drag the stick at bottom left with one thumb and use the other to look around. Push the stick farther to walk faster. Release it to stop. Spoken announcements use the device’s speech synthesiser when available.
 
-On the platform, tap **Exits** and pick a destination. The yellow arrow tracks the direction to push the stick as you turn. Follow the platform signs, walk through a passage or up the stairs and retrace your steps, or tap **Platform** to return. The train waits for you. Approaching a carriage, crossing the threshold and looking out through a window use the same six-car model.
+On the platform, tap **Exits** and pick a destination. The yellow arrow tracks the direction to push the stick as you turn. Follow the platform signs through the passages and halls, then retrace your steps or tap **Platform** to return. The train waits for you. Approaching a carriage, crossing the threshold and looking out through a window use the same six-car model.
 
 Try EUR Palasport [towards Laurentina](https://cesaregardito.github.io/metroroma/?station=B20) for the blue arcade, ticket gates and two flights towards Viale America, or [towards Rebibbia](https://cesaregardito.github.io/metroroma/?station=B20&dir=reverse) for the hall facing the lake. Any station can be preselected with its code from [access.json](access.json) in the station query parameter.
 
-The walkable area covers the platform and the first passage, flight, landing or lift lobby. The streets beyond, lifts and onward connections are scenery. The models combine references from different years. Street entrances are grouped by destination and their underground connections, spacing and dimensions are approximate. These models are for exploration in the game and should not be used to plan real travel.
+The walkable area includes the platform, level passages, ticket halls and lift lobbies. You can look along stairways and escalators. Movement stops at the first step, with no change of scene. The streets beyond, lifts and onward connections are scenery.
+
+Open **Station guide → Photos and plans** to inspect the references for each platform environment. The guide distinguishes drawings of platforms or sections, concourse plans, street-level drawings and locations where only photographic or descriptive evidence was verified. The models combine references from different years. Street entrances are grouped by destination and their underground connections, spacing and dimensions are approximate. These models are for exploration in the game and should not be used to plan real travel.
 
 ## Check the routes
 
 Run `node test.mjs` with Node.js 24. The tests cover automatic service in both directions on each route, stop accuracy, speed limits, manual departure, a missed stop, recovery, gallery file coverage and walking through open doors in both directions.
 
-Run `node test-access.mjs` to check exit guidance and walk each modelled access route in both directions, including each escalator lane, both branches at EUR Palasport, the island at Colli Albani and the connected halls at Cipro and Numidio Quadrato.
+Run `node test-access.mjs` to check guidance, approaches to the first step of each stair or escalator, return walks, the twin exits at EUR Palasport and EUR Fermi, the island at Colli Albani and the connected halls at Cipro and Numidio Quadrato.
 
 ## Sources and credits
 

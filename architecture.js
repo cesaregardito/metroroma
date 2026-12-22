@@ -1,6 +1,10 @@
 import {Mesh,texture,rand} from './engine.js'
 import {sign} from './materials.js?v=stations1'
-import {gatePositions,isArcade,level as floor} from './access.js'
+import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=survey2'
+import {west} from './west.js'
+import {east} from './east.js'
+import {north} from './north.js'
+import {south} from './south.js'
 
 const white='#fffde9',black='#14171c',steel='#888e92',blue='#102449'
 // Use platform coordinates for the station and local right / forward axes for
@@ -57,8 +61,8 @@ function barrier(m,x,z){
  m.front(z-.667,floor+.43,x-.089,x+.089,.34,'#101722')
  m.front(z-.67,floor+.56,x-.053,x+.053,.1,'#52e49b')
 }
-function stair(m,start,run,rise,w,type,t,wall,cap=true){
- const top=floor+rise,finish=start+run,rolling=type==='escalator'
+function stair(m,start,run,rise,w,type,t,wall,cap=true,outer=0){
+ const top=floor+rise,finish=start+run,rolling=type==='escalator'||type==='single'
  const n=type==='ramp'?1:Math.round(Math.abs(rise)/.153)
  if(n===1)strip(m,-w,w,floor,top,start,finish,t.ground)
  else for(let j=0;j<n;j++){
@@ -69,12 +73,12 @@ function stair(m,start,run,rise,w,type,t,wall,cap=true){
  }
  for(const side of [-1,1]){
   const x=side*w,edge=x-side*.14
-  m.quad([x,floor+3.1,start],[x,top+3.1,finish],[x,top-.24,finish],[x,floor-.24,start],wall,.88,2,1)
+  if(!outer||outer===side)m.quad([x,floor+3.1,start],[x,top+3.1,finish],[x,top-.24,finish],[x,floor-.24,start],wall,.88,2,1)
   profile(m,edge,.063,floor+.94,top+.94,start,finish,.064,rolling?'#25272a':steel)
   if(rolling)profile(m,edge,.093,floor,top,start,finish,.92,'#96acaf',.84)
   else for(let j=0;j<=4;j++)m.box(edge,floor+rise*j/4,start+run*j/4,.04,.94,.04,steel)
  }
- if(rolling){
+ if(type==='escalator'){
   profile(m,0,.13,floor,top,start,finish,.98,'#8e9ba0')
   profile(m,0,.145,floor+.98,top+.98,start,finish,.055,black)
   m.box(0,floor,start-.08,.15,1.02,.16,steel)
@@ -193,7 +197,7 @@ function passage(m,s,a,t,e,wall,side){
    const f=frame(m,(x,y,v)=>[v*b,y,5.57-x*b])
    m.front(3.77,1.07,b*2.12,b*w,3.09,t.wall)
    m.front(3.76,2.73,b>0?2.36:-w+.2,b>0?w-.2:-2.36,.42,label(t,'t'+b,b<0?'‹  USCITA':'USCITA  ›',black,'#ffde70'))
-   stair(f,2.12,7.5,3.825,1.76,'stairs',t,a.stone,false)
+   stair(f,twinStart,7.5,3.825,1.76,'stairs',t,a.stone,false)
    f.box(0,4.89,2.06,3.54,.99,.14,a.stone)
    f.box(0,5.88,2.06,3.58,.075,.19,blue)
    f.front(2.04,5.95,-1.81,1.81,3.34,'#badcef')
@@ -210,7 +214,19 @@ function passage(m,s,a,t,e,wall,side){
   return
  }
  if(!e.hall){
-  stair(m,e.start,e.run,e.rise,w,e.type,t,wall)
+  if(e.type==='mixed'||e.type==='bank'){
+   // Libia has two escalators beside a fixed staircase. At Laurentina
+   // a single escalator sits on the right of the fixed stair.
+   const lanes=e.type==='bank'?['single','single','stairs']:['stairs','single']
+   const half=w/lanes.length
+   for(const [j,kind] of lanes.entries()){
+    const offset=-w+(2*j+1)*half
+    const lane=frame(m,(x,y,v)=>[x+offset,y,v])
+    stair(lane,e.start,e.run,e.rise,half,kind,t,wall,false,j===0?-1:j===lanes.length-1?1:2)
+    if(j)profile(m,offset-half,.18,floor,floor+e.rise,e.start,finish,.97,steel)
+   }
+   ceiling(m,w,floor+3.04,top+3.04,e.start,finish,t)
+  }else stair(m,e.start,e.run,e.rise,w,e.type,t,wall)
   m.flat(top,-w,w,finish,z,t.ground,1.13)
   ceiling(m,w,top+3.05,top+3.05,finish,z,t)
   for(const b of [-1,1])m.side(b*w,top,finish,z,3.1,wall)
@@ -260,13 +276,23 @@ export function eurHall(m,r,s,a,t,side,origin,d,i,other,gate){
  const h=into(m,origin,5,side),f=into(m,wall,5,side)
  const base=s.code==='B20'?'#192c52':'#0e2450'
  if(arcade){
+  if(arcadeEnd(r,(i+.5)*d-r.half)){
+   h.box(0,1.075,5.84,d,3.44,5.08,base)
+   h.box(0,1.075,3.3,d,.49,.06,a.stone)
+   h.box(0,1.54,3.29,d,.033,.08,'#d7c299')
+   h.front(3.243,2.77,-1.84,1.84,.39,label(t,'eur-name',s.name,'#eee8d7','#1b2032',72))
+   return
+  }
   for(const mid of [-2.5,2.5]){
    arch(h,mid,3.30,3.47,2.72,1.52,4.52,1.08,base)
    h.box(mid-2.5,1.08,3.84,1.53,3.44,1.08,base)
    h.box(mid-2.5,1.08,3.84,1.57,.48,1.115,a.stone)
    h.box(mid-2.5,1.52,3.84,1.59,.035,1.13,'#d7c299')
   }
-  if(i===0||i===14)h.box(5,1.07,3.84,1.53,3.45,1.08,base)
+  if(arcadeEnd(r,(i+.5)*d-r.half-side*d)){
+   h.box(5,1.07,3.84,1.53,3.45,1.08,base)
+   h.box(5,1.08,3.84,1.57,.48,1.115,a.stone)
+  }
   h.flat(4.382,-5,5,4.54,8.35,t.ceil,.94)
   h.flat(4.31,-5,5,5.04,5.2,white,1.18)
  }else{
@@ -367,7 +393,7 @@ export function entrance(m,r,s,a,t,side,origin,e){
 export function islandStair(m,s,a,t,g){
  const w=g.span/2,top=floor+3.24,back=s.back
  const h=frame(m,(x,y,z)=>[x+back,y,z])
- stair(h,.6,6.48,3.24,w,'stairs',t,a.stone,false)
+ stair(h,5+islandStart,6.48,3.24,w,'stairs',t,a.stone,false)
  h.flat(top,-w,w,7.08,10,t.ground)
  h.front(10,1.07,-w,w,6.37,t.wall)
  h.front(9.92,top+1.4,-1.49,1.49,.51,board(t,g))
@@ -384,6 +410,11 @@ export function platformDetails(m,r,s,a,t,side,origin,d,i,other,gate){
  const code=s.code,trim=s.access?.trim||s.band
  const h=into(m,origin,d/2,side),outside=/surface|viaduct/.test(s.features.join(' '))
  const end=s.back
+ if(code[0]==='A'){
+  if(Number(code.slice(1))<=14)west(m,r,s,a,t,h,end,d,i,other,gate)
+  else east(m,r,s,a,t,h,end,d,i,other,gate)
+ }else if(code.length===4||Number(code.slice(1))<=14)north(m,r,s,a,t,h,end,d,i,other,gate)
+ else south(m,r,s,a,t,h,end,d,i,other,gate)
  if(s.layout==='island'){
   if(gate&&!other)islandStair(m,s,a,t,gate)
   return
@@ -434,7 +465,6 @@ export function platformDetails(m,r,s,a,t,side,origin,d,i,other,gate){
  if(!gate&&code==='B18'){
   for(const x of [-4.65,4.65])h.box(x,1.08,end-.3,.64,3.36,.61,'#994d38')
  }
- if(!gate&&code==='A20'&&i%3===1)h.front(end-.31,1.67,-3.22,3.22,1.39,a.mosaic[1])
  if(!gate&&code==='B22'){
   for(let k=-4;k<=4;k+=2)h.quad([k-.54,3.16,end-.23],[k-.51,3.16,end-.23],[k+.5,1.17,end-.23],[k+.47,1.17,end-.23],'#716760')
  }

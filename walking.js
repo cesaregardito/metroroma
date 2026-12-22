@@ -1,4 +1,4 @@
-import {platformWidth,gateObstacles,heightAt,stationArea,isArcade} from './access.js'
+import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=survey2'
 import {clamp,rand} from './engine.js'
 
 // Metres in track coordinates. Each island is made from two back-to-back halves.
@@ -25,7 +25,7 @@ export function fixtures(route,stop,i,d,seed,other=false){
  const n=rand(seed+990)
  if(!gate&&i<route.half*2/d-(route.line==='A'?1:3)){
   if(n>.25)out.push({kind:'person',x:edge+side*(1.04+rand(seed+3)*.65),z:d*.35,w:.44,depth:.44,k:seed+7})
-  if(n>.73)out.push({kind:'person',x:edge+side*1.87,z:d*.14,w:.44,depth:.44,k:seed+1})
+  if(n>.73&&!eur)out.push({kind:'person',x:edge+side*1.87,z:d*.14,w:.44,depth:.44,k:seed+1})
  }
  return out
 }
@@ -141,7 +141,7 @@ export class Walker{
  pose(u){
   if(u.view==='platform'){
    const s=u.at.s+this.z
-   return {...u.r.pos(s,this.x,2.58+heightAt(u)),s}
+   return {...u.r.pos(s,this.x,2.58),s}
   }
   const center=u.s+carCenter(this.car),p=u.r.pos(center,0,2.58)
   const a=Math.sin(p.yaw),b=Math.cos(p.yaw)

@@ -93,7 +93,8 @@
     "striped-tiles",
     "grey-plinth",
     "red-soffit",
-    "granite"
+    "granite",
+    "white-signs"
    ],
    "refs": [
     "https://www.urbanrail.net/eu/it/rom/roma.htm",
@@ -108,10 +109,10 @@
    "roof": "flat",
    "wall": "#d0c3aa",
    "floor": "#727c80",
-   "column": "#82a78d",
-   "ceiling": "#41504a",
-   "band": "#80a88b",
-   "detail": "Mint-green columns and matching track walls face red and cream tiles under continuous white light boxes.",
+   "column": "#a1b398",
+   "ceiling": "#899884",
+   "band": "#b1b8ab",
+   "detail": "Large pale green columns support long white lighting boxes above red and cream wall tiles and grey seating.",
    "features": [
     "round-columns",
     "striped-tiles",
@@ -119,7 +120,8 @@
     "green-tunnel",
     "white-stripe",
     "light-boxes",
-    "stone-benches"
+    "stone-benches",
+    "white-signs"
    ],
    "refs": [
     "https://www.atac.roma.it/media/news-e-iniziative/2025/04/03/metro-a-i-lavori-di-restyling-svolti-alla-stazione-cipro",
@@ -158,18 +160,18 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#cfc2a8",
-   "floor": "#555654",
+   "floor": "#635d5a",
    "column": "#c5b99e",
-   "ceiling": "#414142",
+   "ceiling": "#797877",
    "band": "#e75525",
-   "detail": "A glossy orange fascia runs along the travertine walls opposite a row of pale square piers between the tracks.",
+   "detail": "A low ceiling spans rectangular track piers beside pale travertine, a dark wall rail and renewed resin paving.",
    "features": [
     "travertine",
     "square-columns",
-    "red-soffit",
-    "dark-rubber",
     "posters",
-    "pipes"
+    "pipes",
+    "white-signs",
+    "resin"
    ],
    "refs": [
     "https://commons.wikimedia.org/wiki/File%3ACAF_MA_300_train_operating_on_Line_A_arriving_at_Lepanto_Metro_Station_in_Prati%2C_Rome%2C_Italy_-_53577595756.jpg",
@@ -208,11 +210,11 @@
    "name": "Spagna",
    "layout": "split",
    "roof": "barrel",
-   "wall": "#c6b596",
-   "floor": "#535258",
+   "wall": "#e1ddd2",
+   "floor": "#47474a",
    "column": "#b8ad98",
    "ceiling": "#626468",
-   "band": "#439995",
+   "band": "#368581",
    "detail": "A turquoise fascia and mirrored soffit curve above gold poster frames opposite a black tiled tunnel wall.",
    "features": [
     "turquoise",
@@ -224,7 +226,8 @@
     "posters",
     "pipes",
     "arches",
-    "resin"
+    "resin",
+    "white-signs"
    ],
    "refs": [
     "https://www.atac.roma.it/media/news-e-iniziative/2024/12/18/atac-inaugurato-il-restyling-della-stazione-metro-spagna",
@@ -290,10 +293,10 @@
    "name": "Termini",
    "layout": "split",
    "roof": "barrel",
-   "wall": "#d7d6d2",
+   "wall": "#e8e7e2",
    "floor": "#737575",
    "column": "#b5b3ad",
-   "ceiling": "#797b7b",
+   "ceiling": "#a9a9ab",
    "band": "#888d91",
    "detail": "A silver ribbed tunnel lining faces pale tiles, dark horizontal stripes and arched walkway openings.",
    "features": [
@@ -347,7 +350,7 @@
    "floor": "#686b69",
    "column": "#363837",
    "ceiling": "#e9e6d9",
-   "band": "#8c3132",
+   "band": "#773d35",
    "detail": "Smooth ivory walls wrap around black archways, with fine burgundy lettering and a pale tactile strip.",
    "features": [
     "ivory",
@@ -372,7 +375,7 @@
    "wall": "#cbbb9d",
    "floor": "#565455",
    "column": "#b3a588",
-   "ceiling": "#373637",
+   "ceiling": "#292a2b",
    "band": "#e24c25",
    "detail": "The orange fascia reads S. GIOVANNI above large posters, below a dark deck crossed by red pipes.",
    "features": [
@@ -398,7 +401,7 @@
    "floor": "#cbc3b2",
    "column": "#c2b39f",
    "ceiling": "#736961",
-   "band": "#c4462f",
+   "band": "#b43c28",
    "detail": "A narrow red stripe crosses ivory arches above the pale tiles, opposite red nameplates on curved silver panels.",
    "features": [
     "travertine",
@@ -423,7 +426,7 @@
    "wall": "#cfbb9c",
    "floor": "#cdc2ae",
    "column": "#c4b398",
-   "ceiling": "#6e655c",
+   "ceiling": "#d9cdb6",
    "band": "#bc4a2d",
    "detail": "Arched exits and suspended orange wayfinding signs break up the travertine wall behind long metal benches.",
    "features": [
@@ -450,7 +453,7 @@
    "floor": "#cec7bc",
    "column": "#b7a68d",
    "ceiling": "#656162",
-   "band": "#b3462c",
+   "band": "#ac3824",
    "detail": "Small red plaques punctuate curved grey panels opposite a bright tiled platform with a pale glazed soffit.",
    "features": [
     "travertine",
@@ -471,7 +474,7 @@
    "name": "Colli Albani",
    "layout": "island",
    "roof": "flat",
-   "wall": "#c8b79d",
+   "wall": "#b7a587",
    "floor": "#494644",
    "column": "#b5a389",
    "ceiling": "#413b38",
@@ -499,7 +502,7 @@
    "wall": "#c6b59e",
    "floor": "#53504d",
    "column": "#32312f",
-   "ceiling": "#79746d",
+   "ceiling": "#b3b1a6",
    "band": "#ae502e",
    "detail": "White capitals run along a russet fascia above black seats, with a red pipe next to the long ceiling light.",
    "features": [
@@ -522,7 +525,7 @@
    "roof": "flat",
    "wall": "#c9b396",
    "floor": "#47433f",
-   "column": "#282727",
+   "column": "#202122",
    "ceiling": "#706960",
    "band": "#c05a35",
    "detail": "Black central piers frame the opposite platform, where a long orange sign reads PORTA FURBA QUADRARO.",
@@ -546,7 +549,7 @@
    "layout": "side",
    "roof": "coffer",
    "wall": "#e7dece",
-   "floor": "#5b5652",
+   "floor": "#494743",
    "column": "#566590",
    "ceiling": "#e5dfd1",
    "band": "#ba4539",
@@ -571,7 +574,7 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#c7b8a0",
-   "floor": "#585650",
+   "floor": "#47433f",
    "column": "#363432",
    "ceiling": "#383736",
    "band": "#b34a30",
@@ -597,7 +600,7 @@
    "wall": "#cbb79c",
    "floor": "#605c55",
    "column": "#302d2d",
-   "ceiling": "#333233",
+   "ceiling": "#29292a",
    "band": "#b64628",
    "detail": "A stairway rises through the travertine wall beneath a red-orange name band and suspended black exit signs.",
    "features": [
@@ -621,18 +624,17 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#d3c3a9",
-   "floor": "#d1c9bf",
+   "floor": "#d8d1c5",
    "column": "#302e2e",
    "ceiling": "#343336",
    "band": "#c45832",
-   "detail": "Pale rectangular floor tiles and grey guide strips contrast with the black piers between the tracks.",
+   "detail": "Pale rectangular floor tiles, a yellow warning strip and a parallel inset guide contrast with the dark piers between the tracks.",
    "features": [
     "travertine",
     "center-columns",
     "cream-tiles",
     "benches",
-    "beams",
-    "grey-tactile"
+    "beams"
    ],
    "refs": [
     "https://commons.wikimedia.org/wiki/File:Rome_Metro_-_Line_A_-_Subaugusta_-_Platform_01.jpg",
@@ -649,7 +651,7 @@
    "floor": "#d6cdc1",
    "column": "#2a2a2a",
    "ceiling": "#403a38",
-   "band": "#c54026",
+   "band": "#c44320",
    "detail": "A slim name strip runs beneath a second red fascia, with pale paving and a long parallel tactile strip.",
    "features": [
     "travertine",
@@ -657,8 +659,8 @@
     "double-band",
     "posters",
     "stairs",
-    "grey-tactile",
-    "cream-tiles"
+    "cream-tiles",
+    "thin-band"
    ],
    "refs": [
     "https://commons.wikimedia.org/wiki/File%3ACinecitta_Metro_A_Station_in_2021.02.jpg",
@@ -672,7 +674,7 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#d1c4ad",
-   "floor": "#79756f",
+   "floor": "#3e3d3c",
    "column": "#383432",
    "ceiling": "#9b968b",
    "band": "#cd4828",
@@ -682,7 +684,8 @@
     "pipes",
     "center-columns",
     "terminal",
-    "posters"
+    "posters",
+    "dark-rubber"
    ],
    "refs": [
     "https://en.wikipedia.org/wiki/Anagnina_%28Rome_Metro%29",
@@ -710,7 +713,8 @@
     "display",
     "bench",
     "posters",
-    "fluorescent"
+    "fluorescent",
+    "thin-band"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=2110s",
@@ -728,7 +732,7 @@
    "wall": "#615e52",
    "floor": "#565c60",
    "column": "#1d4271",
-   "ceiling": "#98948d",
+   "ceiling": "#a09c91",
    "band": "#1e3558",
    "detail": "Daylight enters between the roof beams and through tall window bays alternating with yellow and charcoal striped panels.",
    "features": [
@@ -740,7 +744,8 @@
     "stripes",
     "yellow",
     "windows",
-    "bench"
+    "bench",
+    "thin-band"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1990s",
@@ -784,7 +789,7 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#a4a4a7",
-   "floor": "#59575b",
+   "floor": "#49474a",
    "column": "#a04c36",
    "ceiling": "#323338",
    "band": "#172e53",
@@ -794,7 +799,10 @@
     "ribbed",
     "yellow",
     "posters",
-    "fluorescent"
+    "fluorescent",
+    "white-fascia",
+    "grey-tactile",
+    "studded"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1820s",
@@ -867,16 +875,18 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#b2b1ad",
-   "floor": "#6b696d",
+   "floor": "#4b4a4b",
    "column": "#797470",
-   "ceiling": "#776f6b",
+   "ceiling": "#88837d",
    "band": "#1c3455",
    "detail": "An exposed concrete slab spans the tracks above long fluorescent strips and backlit posters set in pale grey walls.",
    "features": [
     "concrete",
     "fluorescent",
     "posters",
-    "bench"
+    "bench",
+    "white-fascia",
+    "studded"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1570s",
@@ -903,7 +913,8 @@
     "yellow",
     "stripes",
     "stairs",
-    "studded"
+    "studded",
+    "round-columns"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1450s",
@@ -921,14 +932,15 @@
    "wall": "#89888c",
    "floor": "#444443",
    "column": "#a45335",
-   "ceiling": "#27313e",
+   "ceiling": "#27292b",
    "band": "#142c51",
    "detail": "Long parallel light strips and a branching yellow tactile path lead past the recesses of the dark tunnel platform.",
    "features": [
     "fluorescent",
     "recesses",
     "tactile",
-    "dark"
+    "dark",
+    "studded"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1340s",
@@ -997,7 +1009,7 @@
    "layout": "side",
    "roof": "barrel",
    "wall": "#c4b397",
-   "floor": "#c2ad8f",
+   "floor": "#c4b397",
    "column": "#b7aa94",
    "ceiling": "#98968e",
    "band": "#243e68",
@@ -1054,7 +1066,7 @@
    "wall": "#cbbc9e",
    "floor": "#b9ac92",
    "column": "#cfc0aa",
-   "ceiling": "#3e4140",
+   "ceiling": "#333335",
    "band": "#273a53",
    "detail": "Colourful FAO panels wrap broad square piers beneath a low ceiling with exposed crossbeams.",
    "features": [
@@ -1063,7 +1075,6 @@
     "transverse-beams",
     "white-fascia",
     "fao-art",
-    "mosaic",
     "posters"
    ],
    "refs": [
@@ -1080,8 +1091,8 @@
    "layout": "side",
    "roof": "shed",
    "wall": "#e2d2b7",
-   "floor": "#c5b9a2",
-   "column": "#cfbda5",
+   "floor": "#cabfab",
+   "column": "#d4c7b1",
    "ceiling": "#d7d0bc",
    "band": "#2d435f",
    "detail": "Triangular ribs top two separate canopies, with umbrella pines and warm apartment blocks beyond the open tracks.",
@@ -1108,10 +1119,10 @@
    "name": "Garbatella",
    "layout": "side",
    "roof": "coffer",
-   "wall": "#a05b43",
+   "wall": "#934839",
    "floor": "#42434a",
    "column": "#9a543b",
-   "ceiling": "#a8a598",
+   "ceiling": "#c8c6ba",
    "band": "#233656",
    "detail": "Open slots between concrete beams cast bars of sunlight over brick piers and dark paving.",
    "features": [
@@ -1138,10 +1149,10 @@
    "name": "Basilica San Paolo",
    "layout": "side",
    "roof": "coffer",
-   "wall": "#565856",
+   "wall": "#494949",
    "floor": "#3f4146",
-   "column": "#b9a893",
-   "ceiling": "#b7b4aa",
+   "column": "#d4c6ad",
+   "ceiling": "#cecabe",
    "band": "#2b405b",
    "detail": "Wide stone piers with grey bands separate the Metro and Lido platforms under rectangular roof openings.",
    "features": [
@@ -1165,10 +1176,10 @@
    "name": "Marconi",
    "layout": "side",
    "roof": "coffer",
-   "wall": "#9c9585",
+   "wall": "#afa18e",
    "floor": "#39393c",
    "column": "#a79983",
-   "ceiling": "#c5c2b9",
+   "ceiling": "#d7d4cb",
    "band": "#263955",
    "detail": "White beams span the tracks above dark rubber flooring and broad stair openings facing twin arched tunnel mouths.",
    "features": [
@@ -1197,7 +1208,7 @@
    "wall": "#a9785e",
    "floor": "#56514c",
    "column": "#aea28e",
-   "ceiling": "#d1c5a6",
+   "ceiling": "#c3b39c",
    "band": "#203852",
    "detail": "A glazed footbridge crosses the open tracks at the end of long, flat canopies on square piers.",
    "features": [
@@ -1224,11 +1235,11 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#d5c3a2",
-   "floor": "#bfb49e",
+   "floor": "#bbb19e",
    "column": "#1c3760",
-   "ceiling": "#302f2c",
+   "ceiling": "#222327",
    "band": "#152e53",
-   "detail": "Deep blue round arches on stone plinths frame a brightly lit travertine wall behind the platform.",
+   "detail": "Blue arches on pale stone bases line the Laurentina side. Opposite, rectangular travertine piers frame the brighter hall towards the lake.",
    "features": [
     "blue-arcade",
     "arches",
@@ -1248,10 +1259,10 @@
    "name": "EUR Fermi",
    "layout": "side",
    "roof": "flat",
-   "wall": "#1a3055",
-   "floor": "#ada28a",
+   "wall": "#d9cdb6",
+   "floor": "#a19c92",
    "column": "#182b4b",
-   "ceiling": "#252728",
+   "ceiling": "#1c2028",
    "band": "#203a63",
    "detail": "A dark blue arcade alternates with solid blue walls under continuous strip lighting and white station signs.",
    "features": [
@@ -1274,10 +1285,10 @@
    "name": "Laurentina",
    "layout": "side",
    "roof": "flat",
-   "wall": "#c9bcaa",
-   "floor": "#3e4447",
+   "wall": "#d4cbbb",
+   "floor": "#383c3e",
    "column": "#993d31",
-   "ceiling": "#272925",
+   "ceiling": "#242321",
    "band": "#293b54",
    "detail": "Red piers punctuate diagonal marble cladding above black rubber paving, with daylight beyond the platform ends.",
    "features": [
@@ -1304,7 +1315,7 @@
    "name": "Jonio",
    "layout": "side",
    "roof": "flat",
-   "wall": "#e5decf",
+   "wall": "#e6dfce",
    "floor": "#656569",
    "column": "#b4ada1",
    "ceiling": "#9ca0a3",
@@ -1331,7 +1342,7 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#e2dfd8",
-   "floor": "#646668",
+   "floor": "#797976",
    "column": "#e67325",
    "ceiling": "#bfc0c1",
    "band": "#373c42",
@@ -1359,7 +1370,7 @@
    "wall": "#d9d9d8",
    "floor": "#717479",
    "column": "#e86d2b",
-   "ceiling": "#bdbfc2",
+   "ceiling": "#b5afa2",
    "band": "#353b43",
    "detail": "Orange and blue square columns frame the stairs between angular white seats and paired yellow floor strips.",
    "features": [
@@ -1383,7 +1394,7 @@
    "layout": "stacked",
    "roof": "flat",
    "wall": "#dddad3",
-   "floor": "#595b60",
+   "floor": "#928d88",
    "column": "#d96428",
    "ceiling": "#b8bdc0",
    "band": "#3c4248",

@@ -21,7 +21,7 @@ export function approach(r,s,other=false){
   const type=item.type, twin=type==='twin', lift=type==='lift'
   const hall=type==='passage'||type==='interchange'
   const wide=twin||s.code==='A22'||s.code==='B20'||s.code==='B21'||(s.code==='A05'&&reverse&&!lift)
-  const span=wide?7.84:lift?2.45:type==='escalator'?4.96:type==='interchange'?5.38:3.88
+  const span=wide?7.84:lift?2.45:type==='bank'?6.96:type==='escalator'||type==='mixed'?4.96:type==='interchange'?5.38:3.88
   const rise=type==='down'?-3.24:hall||lift||twin?0:type==='ramp'?1.16:3.24
   const start=3.12,run=type==='ramp'?9.6:6.48
   const end=twin?7.28:lift?2.32:hall?9.66:start+run+3.04
@@ -46,10 +46,13 @@ export function planStation(r,s){
 export function isArcade(r,s,other){
  return (s.code==='B20'||s.code==='B21')&&(!r.reverse!==other)
 }
-export function stairsHeight(g,x,z){
- if(g.twin)return x<4.05?0:clamp((Math.abs(z)-2.12)/7.5)*3.825
- return g.rise*clamp((x-g.start)/g.run)
+export function arcadeEnd(r,z){
+ const distance=r.reverse?-z:z
+ return distance< -55||distance>65
 }
+// Stair geometry continues past the part of the station that can be walked.
+// The first riser is solid, just like a wall. A glancing approach slides along it.
+export const twinStart=2.12,islandStart=-4.4
 const margin=.29
 export function stationArea(u,p,old){
  const s=u.at,side=s.side
@@ -61,18 +64,17 @@ export function stationArea(u,p,old){
  if(x<=-.56)return
  const g=currentBay(s,lastX>-.56?old.z:p.z,lastX)
  if(!g){p.x=side*(s.back-.56);return}
- let t=Math.min(g.end-margin,x),v=p.z-g.z
+ let t=Math.min((g.rise?g.start:g.end)-margin,x),v=p.z-g.z
  const before=old.z-g.z
  const w=g.span/2-margin
  if(g.left||g.right){
   if(lastX>=1.15&&Math.abs(before)>w)t=Math.max(t,1.15)
   v=clamp(v,t>=1.15&&g.left?-5.1:-w,t>=1.15&&g.right?5.1:w)
  }else if(g.twin){
-  // The two street stairs at EUR Palasport run along Viale America, off
+  // The two street stairs at the EUR stops run along Viale America, off
   // opposite ends of the same vestibule beyond the bank of ticket gates.
-  if(Math.abs(before)>1.88&&lastX>=4.05)t=Math.max(t,4.10)
-  if(t>3.52&&lastX<=4.05&&Math.abs(before)>1.88)t=3.52
-  const limit=t>=4.05?11.60:t>3.52?1.88:w
+  if(t>3.52&&Math.abs(before)>twinStart-margin)t=3.52
+  const limit=t>3.52?twinStart-margin:w
   v=clamp(v,-limit,limit)
  }else v=clamp(v,-w,w)
  p.x=side*(s.back+t);p.z=g.z+v
@@ -80,7 +82,6 @@ export function stationArea(u,p,old){
 function currentBay(s,z,x){
  return s.gates?.find(g=>{
   const v=z-g.z
-  if(g.twin&&x>4.04)return Math.abs(v)<12
   if(x>=1.15&&(v<0?g.left:g.right))return Math.abs(v)<=5
   return Math.abs(v)<g.span/2-.23
  })
@@ -94,12 +95,6 @@ export function currentExit(u){
  const t=s.side*w.x-s.back
  return t>-.55?currentBay(s,w.z,t):null
 }
-export function heightAt(u){
- const w=u.walker,g=currentExit(u)
- if(!g)return 0
- if(u.at.layout==='island')return clamp((w.z-g.z+4.4)/6.48)*(g.rise||3.24)
- return stairsHeight(g,u.at.side*w.x-u.at.back,w.z-g.z)
-}
 export function gateObstacles(r,s){
  const out=[]
  function add(x,z,w,depth){out.push({kind:'structure',x:s.side*x,z,w,depth})}
@@ -107,12 +102,13 @@ export function gateObstacles(r,s){
  if(s.layout==='island'){
   for(const g of s.gates||[]){
    for(const b of [-1,1])add(back+b*g.span/2,g.z,.13,9.92)
-   add(back,g.z+4.92,g.span,.15)
+   add(back,g.z+(islandStart+5)/2,g.span,5-islandStart)
   }
   return out
  }
  if(isArcade(r,s,false)){
   for(let i=-n;i<=n;i+=5)add(3.84,i,1.08,1.53)
+  for(let i=5-n;i<n;i+=10)if(arcadeEnd(r,i))add((3.3+back)/2,i,back-3.3,10)
  }else if(s.code==='B20'||s.code==='B21'){
   for(let i=-n;i<=n;i+=10)add(4.96,i,.94,1.06)
  }
@@ -120,7 +116,8 @@ export function gateObstacles(r,s){
   if(g.twin||g.type==='passage'){
    for(const dz of gatePositions(g))add(back+(g.twin?1.77:4.75),g.z+dz,1.32,.24)
   }
-  if(g.type==='escalator')add(back+g.start+g.run/2,g.z,g.run+.4,.12)
+  if(g.type==='escalator'||g.type==='mixed')add(back+g.start-.08,g.z,.16,.15)
+  if(g.type==='bank')for(const b of [-1,1])add(back+g.start-.08,g.z+b*g.span/6,.16,.15)
  }
  return out
 }
@@ -144,6 +141,6 @@ export function exitVector(u,g){
   return target(5.35,2.5*direction)
  }
  if(Math.abs(z)>g.span/2+.24)return target(arcade?5.42:2.08,direction*(g.span/2-.62))
- const lane=g.type==='escalator'?1.1:g.wide?.75:0
+ const lane=g.type==='escalator'||g.type==='mixed'?1.1:g.wide?.75:0
  return target(s.back+.35,direction*lane)
 }

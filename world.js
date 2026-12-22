@@ -1,6 +1,7 @@
-import {fixtures} from './walking.js?v=stations1'
-import {platformWidth} from './access.js'
-import {eurHall,platformDetails,entrance} from './architecture.js'
+import {fixtures} from './walking.js?v=survey2'
+import {platformWidth} from './access.js?v=survey2'
+import {eurHall,platformDetails,entrance} from './architecture.js?v=survey2'
+import {overpass,marconiPortal,sharedPlatform} from './south.js'
 import {Mesh,rand,clamp,mix} from './engine.js'
 import {passenger} from './passengers.js'
 import {common,finishes,sign} from './materials.js?v=stations1'
@@ -66,6 +67,7 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  platformDetails(m,route,s,a,t,side,origin,d,index,other,gate)
  if(!island&&!gate&&!arcade){
   let low=outside&&(!/red-brick|graffiti|twin-portals/.test(f)||(s.code==='B19'&&other!==route.reverse))
+  if(s.code==='B17'&&other===route.reverse)low=false
   m.side(back,1.05,0,d,low?1.12:h-1.05,t.wall,light,2,1)
   if(f.includes('windows'))for(let j of [1,2.5,4,5.5,7,8.5]){
    m.box(back,2.1,j,.083,2.54,.088,'#344861')
@@ -97,7 +99,7 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   wall(x(width-.25),top+.01,d/2,jonio?1.42:Math.min(5.3,2.75+s.name.length*.128),height-.02,t.name,1.08)
   if(/double-band/.test(f))m.side(x(width-.15),4.03,0,d,.36,s.band)
   if(/white-stripe/.test(f))m.side(x(width-.142),3.03,0,d,.073,'#f8f6dd')
-  if(!low&&!jonio){
+  if(!low&&!jonio&&s.code!=='B17'&&s.code!=='B22'){
     let poster=g(seed+index,a.posters)
     m.box(x(width-.119),1.47,d*.64,.22,1.57,2.38,/gold/.test(f)?'#d1a353':'#373941')
     wall(x(width-.233),1.52,d*.64,2.27,1.47,/graffiti/.test(f)?a.mosaic[index%3]:poster,1.1)
@@ -238,8 +240,9 @@ function station(m,r,s,a,t,d,i,seed){
    for(let j of [1.7,6.6])m.quad([x,4.93,j],[x+5*b,4.93,j],[x+4.3*b,4.03,j],[x+3.6*b,4.03,j],'#c4bcb1',.84)
   }
   if(/skylights/.test(f))for(let j=0;j<3;j++)m.box(c,4.87,(j+.25)*d/3,w*2,.54,1.02,'#c7c4be')
-  if(/glazed-footbridge/.test(f)&&i===2){m.box(c,5.22,d*.5,27,3,4,'#688999');m.box(c,5.08,d*.5,28,.26,4.28,'#ccd2d4')
-   for(let j=-10;j<=10;j++)m.box(c+j,5.28,d*.5-2,.08,3,.08,roof)}
+  const bay=r.reverse?14-i:i
+  if(s.code==='B19'&&(bay===1||bay===13))overpass(m,r,a,c,d,true)
+  if(s.code==='B15'&&bay===13)overpass(m,r,a,c,d,false)
  }
 }
 
@@ -330,6 +333,7 @@ function landscape(m,a,d,i,r,s,st,seed){
    const offset=z=>x+b*18*clamp((r.half+200-Math.abs(z-r.closest(z).s))/190)
    const start=offset(s-d/2),end=offset(s+d/2)
    for(const track of [2.6,6.85])rail(m,a,start+track*b,end+track*b,d,.92,true)
+   if(st&&(st.code==='B17'||st.code==='B19'))sharedPlatform(m,a,st,b,(start+end)/2,d)
    x=(start+end)/2+b*9
   }
   if(bridge){
@@ -407,8 +411,14 @@ export class World{
    }
    station(m,r,st,a,t,d,i,seed)
   }else if(!open)tunnel(m,a,d,i,r,mid)
-  if(!open&&r.open(s-.5))portal(m,.01,double)
-  if(!open&&r.open(end+.5))portal(m,d-.01,double)
+  if(!open&&r.open(s-.5)&&!st){
+   if(r.original(s)===14162)marconiPortal(m,a,.01)
+   else portal(m,.01,double)
+  }
+  if(!open&&r.open(end+.5)&&!st){
+   if(r.original(end)===14162)marconiPortal(m,a,d-.01)
+   else portal(m,d-.01,double)
+  }
   if(!open&&!st){
    let prev=r.closest(mid),offset=Math.abs(mid-prev.s)-r.half
    if(offset<d*.65){
