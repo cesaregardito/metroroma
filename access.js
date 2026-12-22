@@ -19,7 +19,7 @@ export function approach(r,s,other=false){
   const at=clamp(item.at*(r.reverse?-1:1),-r.half+5,r.half-5)
   const i=Math.floor((at+r.half)/bayLength)
   const type=item.type, twin=type==='twin', lift=type==='lift'
-  const hall=type==='passage'||type==='interchange'
+  const hall=type==='passage'||(type==='interchange'&&!(s.code==='B13'&&!reverse))
   const wide=twin||s.code==='A22'||s.code==='B20'||s.code==='B21'||(s.code==='A05'&&reverse&&!lift)
   const span=wide?7.84:lift?2.45:type==='bank'?6.96:type==='escalator'||type==='mixed'?4.96:type==='interchange'?5.38:3.88
   const rise=type==='down'?-3.24:hall||lift||twin?0:type==='ramp'?1.16:3.24

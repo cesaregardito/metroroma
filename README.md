@@ -39,7 +39,7 @@ Choose a line and tap the departure station to set the starting point and direct
 
 On a phone, drag the stick at bottom left with one thumb and use the other to look around. Push the stick farther to walk faster. Release it to stop. Station names use the device’s speech synthesiser when available. The occasional “Attenzione ai borseggiatori” message includes its own Italian audio and a short caption. Turn off Italian announcements in Settings to silence both types of announcement.
 
-Each group of five new journeys includes one randomly chosen train with a singing guitarist. The browser remembers which slots remain between visits when local storage is available. You can [try the performance at EUR Palasport](https://cesaregardito.github.io/metroroma/?v=folla1&station=B20&concerto=1) outside the normal rotation. Tap **Start journey** and **Board train** to enter carriage three on a musical journey. Boarding on foot always puts you in the carriage you choose. The music gets quieter farther from the speaker and during announcements.
+Each group of five new journeys includes one randomly chosen train with a singing guitarist. The browser remembers which slots remain between visits when local storage is available. You can [try the performance at EUR Palasport](https://cesaregardito.github.io/metroroma/?v=roma50&station=B20&concerto=1) outside the normal rotation. Tap **Start journey** and **Board train** to enter carriage three on a musical journey. Boarding on foot always puts you in the carriage you choose. The music gets quieter farther from the speaker and during announcements.
 
 On the platform, tap **Exits** and pick a destination. The yellow arrow tracks the direction to push the stick as you turn. Follow the platform signs through the passages and halls, then retrace your steps or tap **Platform** to return. The train waits for you. Approaching a carriage, crossing the threshold and looking out through a window use the same six-car model.
 
@@ -49,6 +49,10 @@ The walkable area includes the platform, level passages, ticket halls and lift l
 
 Open **Station guide → Photos and plans** to inspect the references for each platform environment. The guide distinguishes drawings of platforms or sections, concourse plans, street-level drawings and locations where only photographic or descriptive evidence was verified. The models combine references from different years. Street entrances are grouped by destination and their underground connections, spacing and dimensions are approximate. These models are for exploration in the game and should not be used to plan real travel.
 
+The [Italian atlas](https://cesaregardito.github.io/metroroma/stazioni.html#B20) pairs each photograph with the same 3D geometry used in the simulator. Drag the scene, switch platforms, inspect an entrance or start a journey from the selected stop. Each [station record](riscontri.json) describes the evidence, changes and uncertainties. Nine entries include a platform plan or section, fourteen have concourse or access drawings and two have site plans. The other twenty-eight rely on imagery and descriptions.
+
+The [poster gallery](https://cesaregardito.github.io/metroroma/stazioni.html#manifesti) features all fifty original Roman parody ads. The businesses are fictional. Posters are assigned by platform and wall position so they stay in place as you move.
+
 ## Check the routes
 
 Run `node test.mjs` with Node.js 24. The tests cover automatic service in both directions on each route, stop accuracy, speed limits, manual departure, a missed stop, recovery, gallery file coverage and walking through open doors in both directions.
@@ -56,6 +60,8 @@ Run `node test.mjs` with Node.js 24. The tests cover automatic service in both d
 Run `node test-access.mjs` to check guidance, approaches to the first step of each stair or escalator, return walks, the twin exits at EUR Palasport and EUR Fermi, the island at Colli Albani and the connected halls at Cipro and Numidio Quadrato.
 
 Run `node test-atmosphere.mjs` for the one-in-five rotation, music and announcement timing, passenger placement, and clear aisles in both directions.
+
+Run `node test-stazioni.mjs` to check the station records, reference metadata, photographs, interchange at Colosseo and poster selection.
 
 ## Sources and credits
 

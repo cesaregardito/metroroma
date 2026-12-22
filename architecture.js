@@ -1,10 +1,11 @@
+import {poster} from './manifesti.js'
 import {Mesh,texture,rand} from './engine.js'
-import {sign} from './materials.js?v=stations1'
-import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=survey2'
-import {west} from './west.js'
-import {east} from './east.js'
-import {north} from './north.js'
-import {south} from './south.js'
+import {sign} from './materials.js?v=roma50'
+import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=roma50'
+import {west} from './west.js?v=roma50'
+import {east} from './east.js?v=roma50'
+import {north} from './north.js?v=roma50'
+import {south} from './south.js?v=roma50'
 
 const white='#fffde9',black='#14171c',steel='#888e92',blue='#102449'
 // Use platform coordinates for the station and local right / forward axes for
@@ -148,7 +149,8 @@ function daylight(m,w,z,y,s,a,t,lake=false){
  })
  m.front(z+.29,y+2.32,w-.6,w+.1,.69,logo)
 }
-function passage(m,s,a,t,e,wall,side){
+function passage(m,s,a,t,e,wall,side,r,far){
+ const bay=r.reverse?r.half/5-1-e.i:e.i
  const w=e.span/2,top=floor+e.rise,z=e.end
  const finish=e.start+e.run
  const first=e.hall||e.twin||e.lift?z:e.start
@@ -169,8 +171,7 @@ function passage(m,s,a,t,e,wall,side){
   m.side(x,floor,0,e.twin?3.77:first,3.12,wall,.9,1,1)
   m.side(x-.017*b,1.18,0,e.twin?3.77:first,.21,s.access.trim)
   if(e.hall){
-   const poster=a.posters[(e.i+2+b)%5]
-   m.side(x-.021*b,1.69,2+b,2+2*b,1.31,poster)
+   m.side(x-.021*b,1.69,2+1.02*b,2-1.02*b,1.31,poster(s,bay,far,b>0?3:4))
   }
  }
  if(e.lift){
@@ -214,7 +215,7 @@ function passage(m,s,a,t,e,wall,side){
   return
  }
  if(!e.hall){
-  if(e.type==='mixed'||e.type==='bank'){
+  if(e.type==='mixed'||e.type==='bank'||(s.code==='B13'&&e.type==='interchange')){
    // Libia has two escalators beside a fixed staircase. At Laurentina
    // a single escalator sits on the right of the fixed stair.
    const lanes=e.type==='bank'?['single','single','stairs']:['stairs','single']
@@ -243,15 +244,17 @@ function passage(m,s,a,t,e,wall,side){
   for(const b of [-1,1])m.side(b*w,top,z,z+3.26,3.06,wall)
   m.front(z+3.26,top,-w,w,3.08,wall)
   m.front(z+3.21,top+.49,-w+.38,-.17,1.35,a.board)
-  m.front(z+3.21,top+.49,.17,w-.38,1.35,a.posters[e.i%5])
+  const height=Math.min(1.35,(w-.55)*.64)
+  const hasMosaic=s.code==='A23'||(s.code==='A20'&&e.label.includes('Travertino'))
+  if(!hasMosaic)m.front(z+3.21,top+1.17-height/2,.17,.17+height*1.5625,height,poster(s,bay,far,2))
   m.box(0,top+2.1,z+.13,2.96,.56,.14,black)
   m.front(z+.05,top+2.12,-1.45,1.45,.52,board(t,e))
   for(const b of [-1,1])m.box(b*1.1,top+2.64,z+.13,.036,.42,.04,steel)
-  if(!e.hall){
+  if(!e.hall&&e.type!=='interchange'){
    const raised=frame(m,(x,y,v)=>[x,y+e.rise,v])
    for(const v of [-1.4,0,1.4])barrier(raised,v,z+.67)
   }else if(e.type==='interchange'){
-   const colour=/Linea A/.test(e.label)?'#d35920':/Linea C/.test(e.label)?'#46854e':'#165584'
+   const colour=/(?:Metro|Linea) A/.test(e.label)?'#d35920':/(?:Metro|Linea) C/.test(e.label)?'#46854e':'#165584'
    m.front(z+3.18,top+2.06,-w,w,.51,label(t,'transfer'+e.label,e.label,colour,white,64))
    for(const b of [-1,1])m.side(b*(w-.02),top+2.06,z,z+3.22,.51,colour)
   }
@@ -274,13 +277,14 @@ function arch(m,x,z,width,shoulder,rise,cap,depth,mat){
 export function eurHall(m,r,s,a,t,side,origin,d,i,other,gate){
  const arcade=isArcade(r,s,other),wall=origin+side*s.back
  const h=into(m,origin,5,side),f=into(m,wall,5,side)
- const base=s.code==='B20'?'#192c52':'#0e2450'
+ const base=s.code==='B20'?'#192746':'#102b53'
  if(arcade){
   if(arcadeEnd(r,(i+.5)*d-r.half)){
    h.box(0,1.075,5.84,d,3.44,5.08,base)
    h.box(0,1.075,3.3,d,.49,.06,a.stone)
    h.box(0,1.54,3.29,d,.033,.08,'#d7c299')
-   h.front(3.243,2.77,-1.84,1.84,.39,label(t,'eur-name',s.name,'#eee8d7','#1b2032',72))
+   h.front(3.237,2.70,-5,5,.31,'#ebe1cb')
+   h.front(3.232,2.70,-1.69,1.69,.31,label(t,'eur-name',s.name,'#eee8d7','#1b2032',72))
    return
   }
   for(const mid of [-2.5,2.5]){
@@ -309,9 +313,11 @@ export function eurHall(m,r,s,a,t,side,origin,d,i,other,gate){
  if(!gate){
   f.front(0,floor,-5,5,3.48,t.wall,1.11,2,1)
   f.front(-.07,3.4,-5,5,.25,blue)
-  for(const x of (i%2===0?[-2.5]:[-2.5,2.5])){
+  const mosaic=s.code==='B21'&&other!==r.reverse&&i%4===1
+  const frames=i%2===0?[arcade?-2.5:0]:[-2.5,2.5]
+  if(!mosaic)for(const x of frames){
    f.box(x,1.41,-.09,2.56,1.69,.13,steel)
-   f.front(-.165,1.46,x-1.23,x+1.23,1.57,a.posters[(i+(x>0?1:3))%5],1.11)
+   f.front(-.165,1.46,x-1.23,x+1.23,1.57,poster(s,r.reverse?14-i:i,other!==r.reverse,x>0?1:0),1.01)
   }
  }
  const title=label(t,'eur-name',s.name,'#eee8d7','#1b2032',72)
@@ -348,7 +354,7 @@ function trimPortal(m,s,t,a,gate,wall){
    m.box(b*(w+.46),3.83,-.13,1.07,.6,1.06,a.stone)
   }
   if(/stripes/.test(s.features.join(' '))&&s.code!=='B20')for(let j=0;j<4;j++){
-   m.box(x,1.29+j*.49,-.04,5-w,.49,.08,j%2?'#34353b':s.code==='B05'?'#943438':'#e4b535')
+   m.box(x,1.29+j*.49,-.04,5-w,.49,.08,j%2?'#34353b':'#e4b535')
   }
   const jamb=s.code==='B08'?'#bb3027':s.code==='B04'?'#7cb0cb':s.code==='B06'?'#105399':s.code==='B16'?'#f8cb28':accent
   m.box(b*(w+.08),floor,-.103,.16,2.93,.245,jamb)
@@ -388,7 +394,7 @@ export function entrance(m,r,s,a,t,side,origin,e){
  const f=into(m,origin+side*s.back,5,side)
  const wall=s.access.detail==='mosaic'?a.stone:s.access.detail==='steel'?a.steel:t.wall
  trimPortal(f,s,t,a,e,wall)
- passage(f,s,a,t,e,wall,side)
+ passage(f,s,a,t,e,wall,side,r,r.reverse!==(side!==s.side))
 }
 export function islandStair(m,s,a,t,g){
  const w=g.span/2,top=floor+3.24,back=s.back

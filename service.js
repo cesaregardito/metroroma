@@ -1,4 +1,4 @@
-import {Walker} from './walking.js?v=folla1'
+import {Walker} from './walking.js?v=roma50'
 import {clamp} from './engine.js'
 const opensec=1.15,closesec=2
 export class Service{

@@ -86,18 +86,6 @@ function mosaic(seed){
   }grain(c,w,h,34)
  })
 }
-function affiche(n){
- return texture(256,256,(c,w,h)=>{
-  let [a,b,d,f,txt,sub]=[['#2b4240','#afdfd3','#faf3da','#e05f38','ESTATE','LUNGO IL TEVERE'],['#151e40','#354ca0','#e6d9cd','#ed714a','JAZZ','AUDITORIUM PARCO DELLA MUSICA'],['#a43526','#f99c5c','#751a18','#ffefbf','ROMA','MUSEI CAPITOLINI'],['#157177','#99dbce','#164862','#ffea95','OSTIA','IL MARE DI ROMA'],['#402065','#ae9bd1','#211240','#ffa354','CINEMA','FESTA DEL CINEMA DI ROMA']][n]
-  paint(c,a,0,0,w,h);paint(c,b,9,9,238,238);circle(c,f,164,103,67)
-  for(let i=0;i<6;i++)paint(c,i%2?a:d,10,140+i*9,237,10)
-  for(let i=0;i<4;i++){paint(c,d,i*40+12,105-i*8,43,78+i*8);circle(c,b,i*40+32,135-i*8,13);paint(c,b,i*40+19,135-i*8,26,48+i*8)}
-  paint(c,a,9,190,238,57)
-  c.fillStyle=d;c.font='bold 47px Arial';c.fillText(txt,19,57,215)
-  c.font='bold 12px Arial';c.fillStyle='#fffbec';c.fillText(sub,20,222,215)
-  paint(c,gradient(c,0,h,'#fff4','#fff0','#0002'),0,0,w,h);grain(c,w,h,14)
- })
-}
 function pine(seed){
  return texture(256,256,(c,w,h)=>{
   c.strokeStyle='#49382c';c.lineWidth=7;c.beginPath();c.moveTo(130,256);c.lineTo(117,129);c.lineTo(121,66);c.stroke()
@@ -116,7 +104,7 @@ export function common(){
   sleeper:stone('#686361',2,1,29),bed:stone('#4b4746',2,2,70),lining:stone('#6e675e',5,2,30),
   orange:sign('USCITA   ↗','#101216','#ffe196',64),tunnel:stone('#514946',4,2,29),
   stone:stone('#c8b194',5,4,36),black:stone('#29282c',5,1,29),light:sign('','#fcffec'),sos:sign('SOS','#c92720'),
-  posters:Array.from({length:5},(_,i)=>affiche(i)),tree:[pine(3),pine(12)],
+  tree:[pine(3),pine(12)],
   stop:sign('S','#0e1016','#f5eede',98),
   block:[],mosaic:[mosaic(0),mosaic(3),mosaic(6)],
   bump:texture(64,256,(c,w,h)=>{

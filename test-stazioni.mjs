@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import {assemble,Route} from './route.js'
+import {campaign,posterNumber} from './manifesti.js'
+const read=file=>JSON.parse(fs.readFileSync(file+'.json','utf8'))
+const access=read('access'),notes=read('riscontri'),photos=read('gallery/index')
+const net=assemble(read('track'),read('styles'),access),shapes=read('shapes')
+const stations=[...net.A,...net.B,...net.B1.slice(0,4)]
+assert.equal(stations.length,53)
+assert.deepEqual(new Set(Object.keys(notes)),new Set(stations.map(s=>s.code)))
+assert.equal(campaign.length,50)
+for(const field of [0,1,2])assert.equal(new Set(campaign.map(ad=>ad[field])).size,50)
+for(const [brand,headline,sub,kind] of campaign){
+ assert(brand&&headline&&sub&&kind)
+ assert(headline.split('|').length<=2)
+}
+const count={}
+for(const {code,access} of stations){
+ const {coverage,plans}=access.survey
+ const {observed,model,limits,refs}=notes[code]
+ assert(['none','platform','concourse','site'].includes(coverage),code)
+ assert.equal(plans.length===0,coverage==='none',code)
+ count[coverage]=(count[coverage]||0)+1
+ for(const field of [observed,model,limits])assert(field.length>50,code)
+ assert(new Set(refs).size>=3,code)
+ const photo=photos.find(p=>p.file===code+'.webp')
+ assert(photo?.author&&photo.license&&fs.existsSync('gallery/'+photo.file),code)
+ for(const url of [...plans,...refs,photo.url,photo.licUrl])assert(/^https?:$/.test(new URL(url).protocol),code)
+}
+for(const reverse of [false,true]){
+ const ids=new Set()
+ for(const line of Object.keys(net)){
+  const r=new Route(net,shapes,line,reverse)
+  for(const s of r.stops){
+   assert(s.gates.length&&s.gates.every(g=>Number.isFinite(g.z)),s.code)
+   for(let bay=0;bay<r.half/5;bay++){
+    const id=posterNumber(s.code,bay,reverse)
+    assert(campaign[id])
+    ids.add(id)
+   }
+   if(s.code==='B13')assert.equal(s.gates.find(g=>g.type==='interchange').hall,reverse)
+  }
+ }
+ assert.equal(ids.size,campaign.length)
+}
+console.log('Station records:',stations.length,count,'Unique posters:',campaign.length)

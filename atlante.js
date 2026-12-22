@@ -1,0 +1,217 @@
+import {Renderer} from './engine.js'
+import {World} from './world.js?v=roma50'
+import {Route,assemble,lineColors} from './route.js?v=roma50'
+import {campaign,printPoster} from './manifesti.js'
+
+const el=id=>document.getElementById(id)
+const canvas=el('model'),dialog=el('lightbox')
+const scope={
+ platform:'La documentazione comprende una pianta di banchina o una sezione della stazione.',
+ concourse:'I disegni riguardano il mezzanino o i percorsi di accesso. La banchina è ricostruita da immagini.',
+ site:'La pianta inquadra la stazione nel quartiere. Non dà le misure della banchina.',
+ none:'La ricostruzione si basa su immagini e descrizioni. Non ho trovato una planimetria pubblica utilizzabile.'
+}
+let net,shapes,photos,audit,list,station,loading,renderer,route,world,stop,drag
+let reverse=false,portal=false,pan=0,frame=0,current=0
+const gateType={stairs:'Scala',down:'Scala in discesa',escalator:'Scale mobili',mixed:'Scala fissa e mobile',bank:'Scale fisse e mobili',passage:'Passaggio',lift:'Ascensore',ramp:'Rampa',interchange:'Cambio',twin:'Due rampe'}
+
+function link(url,title){
+ const a=document.createElement('a')
+ a.textContent=title
+ a.href=url
+ a.target='_blank'
+ a.rel='noopener noreferrer'
+ return a
+}
+function cite(s){
+ const {plans,coverage}=s.access.survey
+ el('plans').textContent=scope[coverage]
+ const links=[],labels=new Map()
+ for(const url of new Set([...plans,...audit[s.code].refs])){
+  const ref=new URL(url),host=ref.hostname.replace(/^(www|it)\./,'')
+  let title=({'commons.wikimedia.org':'Wikimedia Commons','stazionidelmondo.it':'Stazioni del Mondo','atac.roma.it':'ATAC','metrocspa.it':'Metro C','openstreetmap.org':'OpenStreetMap','youtube.com':'Video','youtu.be':'Video','wikipedia.org':'Wikipedia'})[host]||host
+  if(plans.includes(url))title='Disegno · '+title
+  const secs=parseInt(ref.searchParams.get('t'),10)
+  if(secs)title+=' · '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
+  let n=(labels.get(title)||0)+1
+  labels.set(title,n)
+  links.push(link(url,title+(n>1?' '+n:'')))
+ }
+ el('refs').replaceChildren(...links)
+}
+async function loadStations(){
+ const data=await Promise.all(['track.json','styles.json?v=roma50','access.json?v=roma50','shapes.json','gallery/index.json','riscontri.json'].map(async url=>{
+  const r=await fetch(url)
+  if(!r.ok)throw Error(url)
+  return r.json()
+ }))
+ net=assemble(...data.slice(0,3))
+ ;[shapes,photos,audit]=data.slice(3)
+ list=[...net.A,...net.B,...net.B1.slice(0,4)]
+ for(const line of ['A','B','B1']){
+  const group=document.createElement('optgroup')
+  group.label='Linea '+line
+  for(const s of list.filter(s=>s.line===line))group.append(new Option(s.line+' · '+s.name,s.code))
+  el('station').append(group)
+ }
+}
+function select(s){
+ station=s
+ const i=list.indexOf(s),a=audit[s.code],ph=photos.find(v=>v.file===s.code+'.webp')
+ document.title=s.name+' · Roma in metro'
+ el('tab').href='#'+s.code
+ el('station').value=s.code
+ el('position').textContent=(i+1)+' / '+list.length
+ el('badge').textContent=s.line
+ el('badge').style.backgroundColor=lineColors[s.line]
+ el('name').textContent=s.name
+ el('photo').alt='Fotografia della stazione '+s.name+' · '+s.line
+ el('photo').src='gallery/'+ph.file
+ el('source').href=ph.url
+ el('credit').replaceChildren(ph.author+' · ',link(ph.licUrl,ph.license),' · Wikimedia Commons · Foto ridimensionata e convertita in WebP.')
+ el('observed').textContent=a.observed
+ el('built').textContent=a.model
+ el('limits').textContent=a.limits
+ cite(s)
+ reverse=net[s.line].at(-1)===s
+ view()
+}
+function view(){
+ pan=0
+ const {line,code}=station
+ if(route?.line!==line||route.reverse!==reverse){
+  route=new Route(net,shapes,line,reverse)
+  world=new World(route)
+ }
+ const previous=stop
+ stop=route.stops.find(s=>s.code===code)
+ if(stop!==previous){
+  const gates=stop.gates
+  const preferred=gates.find(k=>k.twin||k.type==='interchange')||gates.find(k=>!k.lift&&!k.hall)||gates[0]
+  el('gate').replaceChildren(...gates.map((g,i)=>new Option((i+1)+' · '+g.label+(g.lift?'':' · '+gateType[g.type]),i)))
+  el('gate').value=gates.indexOf(preferred)
+ }
+ el('gate').hidden=!portal
+ const terminal=stop===route.stops.at(-1)
+ el('play').href='./?v=roma50&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')
+ el('flip').textContent='Altro lato ⇄'
+ el('platform').setAttribute('aria-pressed',!portal)
+ el('exit').setAttribute('aria-pressed',portal)
+ el('direction').textContent=(terminal?'Arrivo da '+route.first:'Verso '+route.dest)+' · Trascina la vista per ruotarla.'
+ schedule()
+}
+function schedule(){
+ if(!frame)frame=requestAnimationFrame(draw)
+}
+function draw(){
+ frame=0
+ if(!stop||!canvas.clientWidth)return
+ renderer??=new Renderer(canvas)
+ const side=stop.side,arc=['B20','B21'].includes(stop.code)
+ let x=side*2.15,z=route.half-13,yaw=Math.PI-side*(arc?.16:.25)
+ if(portal){
+  const g=stop.gates[+el('gate').value]
+  z=g.z-(arc?2.5:1.18)
+  yaw=side*(arc?1.22:1.39)
+  if(stop.layout==='island'){x=stop.back;z=g.z-9.85;yaw=0}
+ }
+ const along=stop.s+z,cam=route.pos(along,x,2.58)
+ cam.yaw+=yaw+pan
+ Object.assign(cam,{s:along,pitch:-.064,focal:.82,zoom:1})
+ renderer.begin(cam,route.open(along)?'#a6d7ef':'#11141d',!!drag)
+ world.render(renderer,along)
+ renderer.end()
+}
+canvas.onpointerdown=e=>{
+ if(!e.isPrimary)return
+ canvas.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:e.clientX,pan}
+}
+canvas.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ pan=drag.pan-(e.clientX-drag.x)*2.8/canvas.clientWidth
+ schedule()
+}
+canvas.onlostpointercapture=()=>{drag=null;schedule()}
+canvas.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault()
+ pan+=e.key==='ArrowRight'?.2:-.2
+ schedule()
+}
+new ResizeObserver(schedule).observe(canvas)
+el('platform').onclick=()=>{portal=false;view()}
+el('exit').onclick=()=>{portal=true;view()}
+el('gate').onchange=()=>{pan=0;schedule()}
+el('flip').onclick=()=>{reverse=!reverse;view()}
+el('station').onchange=e=>location.hash=e.target.value
+for(const [id,d] of [['prev',-1],['next',1]])el(id).onclick=()=>location.hash=list[(list.indexOf(station)+list.length+d)%list.length].code
+
+function paint(c,id,w){
+ c.width=w;c.height=Math.round(w*.64)
+ c.setAttribute('aria-label',campaign[id].slice(0,3).join('. ').replaceAll('|',' '))
+ printPoster(c.getContext('2d'),id,c.width,c.height)
+}
+function showAd(id){
+ current=(id+campaign.length)%campaign.length
+ paint(el('large'),current,1280)
+ el('counter').textContent=(current+1)+' / '+campaign.length
+ if(!dialog.open)dialog.showModal()
+}
+function gallery(){
+ if(el('grid').childElementCount)return
+ const observer=new IntersectionObserver(entries=>{
+  for(const {isIntersecting,target} of entries)if(isIntersecting){
+   paint(target,Number(target.dataset.index),640)
+   observer.unobserve(target)
+  }
+ },{rootMargin:'500px'})
+ campaign.forEach(([brand],id)=>{
+  const button=document.createElement('button'),c=document.createElement('canvas'),span=document.createElement('span')
+  c.dataset.index=id
+  span.textContent=String(id+1).padStart(2,'0')+' · '+brand
+  button.append(c,span)
+  button.onclick=()=>showAd(id)
+  el('grid').append(button)
+  observer.observe(c)
+ })
+}
+el('done').onclick=()=>dialog.close()
+el('back').onclick=()=>showAd(current-1)
+el('more').onclick=()=>showAd(current+1)
+dialog.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault()
+  showAd(current+(e.key==='ArrowLeft'?-1:1))
+ }
+}
+async function navigate(){
+ const code=location.hash.slice(1),ads=code==='manifesti'
+ dialog.close()
+ el('stations').hidden=true
+ el('ads').hidden=!ads
+ el('err').hidden=ads
+ el('err').textContent='Caricamento…'
+ el(ads?'posters':'tab').setAttribute('aria-current','page')
+ el(ads?'tab':'posters').removeAttribute('aria-current')
+ window.scrollTo(0,0)
+ if(ads){
+  document.title='50 manifesti · Roma in metro'
+  gallery()
+  return
+ }
+ try{
+  await (loading??=loadStations())
+  if(location.hash.slice(1)!==code)return
+  select(list.find(s=>s.code===code)||list.find(s=>s.code==='B20'))
+  el('stations').hidden=false
+  el('err').hidden=true
+ }catch(e){
+  loading=null
+  el('err').textContent='Non riesco a caricare la scheda. Ricarica la pagina per riprovare.'
+  console.error(e)
+ }
+}
+await Promise.allSettled([document.fonts.load('italic 900 48px Title'),document.fonts.load('700 28px Barlow')])
+window.addEventListener('hashchange',navigate)
+navigate()

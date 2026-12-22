@@ -1,10 +1,11 @@
-import {fixtures} from './walking.js?v=folla1'
-import {platformWidth} from './access.js?v=survey2'
-import {eurHall,platformDetails,entrance} from './architecture.js?v=survey2'
-import {overpass,marconiPortal,sharedPlatform} from './south.js'
+import {poster} from './manifesti.js'
+import {fixtures} from './walking.js?v=roma50'
+import {platformWidth} from './access.js?v=roma50'
+import {eurHall,platformDetails,entrance} from './architecture.js?v=roma50'
+import {overpass,marconiPortal,sharedPlatform} from './south.js?v=roma50'
 import {Mesh,rand,clamp,mix} from './engine.js'
 import {drawPassenger} from './passengers.js?v=folla1'
-import {common,finishes,sign} from './materials.js?v=stations1'
+import {common,finishes,sign} from './materials.js?v=roma50'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]
 function tube(m,x,y,r,w,d,mat,light=.8,f=0,t=Math.PI,n=12){
@@ -41,6 +42,7 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  let back=edge+side*width,front=edge+side*.4,center=(back+edge)/2
  let x=(n)=>edge+side*n,light=outside?1.13:1
  let wall=(x,y,j,w,h,texture,l=1)=>m.side(x,y,j+side*w*.5,j-side*w*.5,h,texture,l)
+ const bay=route.reverse?route.half/5-1-index:index,far=other!==route.reverse
  let striped=f.includes('striped-tiles'),arcade=f.includes('blue-arcade'),total=route.half*2/d
  const gate=(other?s.farGates:s.gates)?.find(e=>e.i===index)
  const shaft=island&&s.gates.some(g=>g.i===index)
@@ -49,7 +51,7 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  m.side(edge,-.31,0,d,1.37,a.black,.59,4,1)
  m.side(edge-.008*side,.92,0,d,.15,'#b3aea2')
  m.flat(1.083,edge,x(.29),0,d,'#bab5a7')
- m.flat(1.081,x(.295),x(.59),0,d,/grey-tactile|white-edge|white-stripe/.test(f)?'#d8d6ca':a.bump,1,1,d/1.18)
+ m.flat(1.081,x(.295),x(.59),0,d,/grey-tactile|white-edge|white-stripe/.test(f)||/B1[589]|B20/.test(s.code)?'#d8d6ca':a.bump,1,1,d/1.18)
  if(b1){
   m.flat(1.083,x(1.93),x(2.22),0,d,a.bump,.96,1,d/1.18)
   if(index%5==1)m.flat(1.086,x(2.19),x(width-.1),d*.39,d*.42,'#e9b847')
@@ -65,7 +67,8 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  if(!island&&!gate&&!arcade){
   let low=outside&&(!/red-brick|graffiti|twin-portals/.test(f)||(s.code==='B19'&&other!==route.reverse))
   if(s.code==='B17'&&other===route.reverse)low=false
-  m.side(back,1.05,0,d,low?1.12:h-1.05,t.wall,light,2,1)
+  const shared=far&&(s.code==='B17'||s.code==='B19')
+  if(!shared)m.side(back,1.05,0,d,low?1.12:h-1.05,t.wall,light,2,1)
   if(f.includes('windows'))for(let j of [1,2.5,4,5.5,7,8.5]){
    m.box(back,2.1,j,.083,2.54,.088,'#344861')
    m.box(back,3.14,j,.071,.074,1.5,'#505158')
@@ -74,12 +77,17 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
    wall(x(width-.122),1.075,2.3,1.68,2.06,a.steel,.53)
    m.box(x(width-.132),1.09,2.3,.064,2.05,.082,black)
   }
-  if(s.code=='B05')for(let dy of [1.76,2.14])m.side(x(width-.034),dy,0,d,.16,'#a7291e')
-  if(low){
+  if((low&&bay%3===1&&!shared&&s.code!=='B02')||(jonio&&bay%3===2&&index%4!==1)){
+   const mid=5
+   m.box(x(width-.14),1.48,mid,.126,1.59,2.4,'#193247')
+   wall(x(width-.208),1.53,mid,2.3,1.48,poster(s,bay,far))
+   if(low)for(const z of [mid-1.1,mid+1.1])m.box(x(width-.147),1.07,z,.079,.53,.074,'#274c73')
+  }
+  if(low&&!shared&&s.code!=='B02'){
    for(let j=0;j<3;j++)m.box(back,2.2+.22*j,d/2,.055,.05,d,'#929da5')
    m.box(back,2.1,d-.1,.1,.61,.09,roof)
   }
-  m.box(x(width-.04),1.07,d/2,.12,striped?.59:.18,d,'#625f5d')
+  if(!shared)m.box(x(width-.04),1.07,d/2,.12,striped?.59:.18,d,'#625f5d')
   if(striped){
    for(let i=0;i<15;i++){
     let k=i%6
@@ -88,20 +96,22 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   }
   if(/stripes/.test(f)&&(!['B01','B02','B06','B08'].includes(s.code)||index%3==1))for(let j of [0,1,2,3])m.side(x(width-.037),1.31+j*.48,0,d,.44,j%2?'#303945':/red/.test(f)&&!/yellow/.test(f)?'#90352d':'#d7a831')
   if(/grey-stripe|dark-stripe/.test(f))m.side(x(width-.042),1.75,0,d,.37,'#626470')
-  if(f.includes('diagonal'))for(let j=0;j<10;j++)m.quad([back-.02*side,4,j+2],[back-.02*side,4,j+2.05],[back-.02*side,1.2,j+.05],[back-.02*side,1.2,j],black)
-  let height=jonio?.23:t.narrow?.36:/white-fascia|striped-tiles/.test(f)?.45:.65
-  let top=jonio?3.11:arcade?3.88:3.22
-  if(low)for(let u of [.25,.75])m.box(x(width-.122),2.79,d*u,.082,2.14,.087,'#777c7d')
+  if(f.includes('diagonal')&&s.code!=='B22')for(let j=0;j<10;j++)m.quad([back-.02*side,4,j+2],[back-.02*side,4,j+2.05],[back-.02*side,1.2,j+.05],[back-.02*side,1.2,j],black)
+  let height=/^B(1[5-9]|22)$/.test(s.code)?.34:jonio?.23:t.narrow?.36:/white-fascia|striped-tiles/.test(f)?.45:.65
+  let top=/^B(1[5-9]|22)$/.test(s.code)?3.06:jonio?3.11:arcade?3.88:3.22
+  if(low&&s.code!=='B02')for(let u of [.25,.75])m.box(x(width-.122),2.79,d*u,.082,2.14,.087,'#777c7d')
   m.box(x(width-.122),top,d/2,.23,height,d,t.white?'#e1dfd4':s.band)
   wall(x(width-.25),top+.01,d/2,jonio?1.42:Math.min(5.3,2.75+s.name.length*.128),height-.02,t.name,1.08)
   if(/double-band/.test(f))m.side(x(width-.15),4.03,0,d,.36,s.band)
   if(/white-stripe/.test(f))m.side(x(width-.142),3.03,0,d,.073,'#f8f6dd')
-  if(!low&&!jonio&&s.code!=='B17'&&s.code!=='B22'){
-    let poster=g(seed+index,a.posters)
-    m.box(x(width-.119),1.47,d*.64,.22,1.57,2.38,/gold/.test(f)?'#d1a353':'#373941')
-    wall(x(width-.233),1.52,d*.64,2.27,1.47,/graffiti/.test(f)?a.mosaic[index%3]:poster,1.1)
-    if(index%2==0||f.includes('steel-doors'))wall(x(width-.13),1.91,d*.2,1.65,.85,a.board)
-    else {m.box(x(width-.09),1.53,d*.18,.29,1.19,.56,red);wall(x(width-.245),2.21,d*.18,.46,.17,a.sos)}
+  const faoMosaic=s.code==='B14'&&index%3===1
+  if(!low&&!jonio&&!faoMosaic&&!/^B(16|17|18|22)$/.test(s.code)){
+    // The middle of a bay stays clear of the seats and columns on both runs.
+    const adZ=d/2
+    m.box(x(width-.153),1.47,adZ,.27,1.57,2.38,/gold/.test(f)?'#d1a353':'#373941')
+    wall(x(width-.294),1.52,adZ,2.27,1.47,poster(s,bay,far),1)
+    if(index%2==0||f.includes('steel-doors'))wall(x(width-.13),1.91,far?8:2,1.65,.85,a.board)
+    else {m.box(x(width-.09),1.53,far?8:2,.29,1.19,.56,red);wall(x(width-.245),2.21,far?8:2,.46,.17,a.sos)}
   }
  }
  if(shaft){
@@ -136,11 +146,20 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   else if(kind==='stone'){
    m.box(px,1.45,z,w,.12,2.54,'#bdb7aa')
    for(let v of [1.32,3.08])m.box(px,1.08,v,.47,.37,.16,'#86837e')
-  }else if(kind==='bench')bench(m,px,z,side,f.includes('sculpted'))
+  }else if(kind==='bench'){
+   if(s.code==='B22'){
+    for(let b of [-1,0,1]){
+     m.box(px,1.467,z+.52*b,.47,.093,.486,'#57636b')
+     m.box(px+.211*side,1.52,z+.52*b,.069,.4,.486,'#647078')
+    }
+    m.box(px,1.34,z,.15,.13,1.51,'#606269')
+    for(const k of [-.57,.57])m.box(px,1.07,z+k,.13,.32,.1,'#606269')
+   }else bench(m,px,z,side,f.includes('sculpted'))
+  }
   else if(kind==='person')m.people.push(item)
  }
  let ly=outside?4.66:4.12
- for(let a1 of (jonio||shaft||arcade?[.53]:[.67,width-.82])){
+ for(let a1 of (/^A(?:1[5-9]|2[0-7])$/.test(s.code)?[]:jonio||shaft||arcade?[.53]:[.67,width-.82])){
   m.box(x(a1),ly,d/2,.29,.12,d,'#686664')
   m.flat(ly-.014,x(a1-.084),x(a1+.084),0,d,glow,1.18)
   m.side(x(a1-.15),ly,0,d,.059,'#fffce0')
@@ -212,6 +231,10 @@ function station(m,r,s,a,t,d,i,seed){
    let h=/thin-band|white-stripe/.test(f)?.32:.46
    if(s.code.length!==4)m.side(x+sign*.043,2.5,0,d,h,/white-stripe/.test(f)?'#e5e3d9':s.band,.9)
    if(s.code.length!==4)m.side(x+sign*.068,2.49,d*.5-sign*2,d*.5+sign*2,h+.03,t.plaque,1.07)
+   if(s.layout==='island'&&i%2===0){
+    const y=1.28,z=1.45
+    m.side(x+sign*.17,y,z-sign*1.12,z+sign*1.12,1.435,poster(s,r.reverse?r.half/5-1-i:i,(sign===side)!==r.reverse))
+   }
    for(let j=0;j<3;j++)m.box(x+sign*.085,.15+j*.17,d*.5,.07,.07,d,'#282630')
   }
   wall(-2.31*side,side)
@@ -240,6 +263,15 @@ function station(m,r,s,a,t,d,i,seed){
   const bay=r.reverse?14-i:i
   if(s.code==='B19'&&(bay===1||bay===13))overpass(m,r,a,c,d,true)
   if(s.code==='B15'&&bay===13)overpass(m,r,a,c,d,false)
+  if(/^B1[5-9]$/.test(s.code))for(const x of [0,gap]){
+   for(const u of [-.045,.045])m.box(x+u,4.07,5,.022,.023,10,'#393939')
+   m.box(x,4.62,5,.024,.024,10,'#57504c')
+   m.box(x,4.09,2.12,.017,.54,.017,'#4e4b46')
+   if(bay%2===0){
+    m.box(x,4.58,2.12,3.13,.052,.04,'#3b3e40')
+    for(let b of [-1,1])m.box(x+1.26*b,4.6,2.12,.053,.37,.056,'#494c4a')
+   }
+  }
  }
 }
 
@@ -323,14 +355,39 @@ function landscape(m,a,d,i,r,s,st,seed){
    m.flat(-.34,start+b*15,b*70,0,d,ground)
   }
  }else m.flat(-.34,-70,70,0,d,ground)
+ if(!bridge&&r.original(s)>18235){
+  // The tail tracks are in an open cutting after the covered terminus.
+  const outer=r.reverse?-1:1,base=outer>0?4.25:0
+  rail(m,a,base+4.25*outer,base+4.25*outer,d,.93,true)
+  m.flat(15,-60,60,0,d,'#b3d4e5')
+  for(const x of [-10.3,14.55]){
+   m.side(x,-.3,0,d,5.48,a.stone,.86,3,1)
+   m.box(x,5.18,d*.5,.34,.19,d,'#777366')
+  }
+ }
  for(let b of [-1,1]){
   let x=b<0?-2.4:6.62
   if(parallel&&(b==1)!==r.reverse){
    // Leave the platform and the exit footprint clear at the shared stops.
-   const offset=z=>x+b*18*clamp((r.half+200-Math.abs(z-r.closest(z).s))/190)
+   const offset=z=>{
+    const near=r.closest(z),shared=near.code==='B17'||near.code==='B19'
+    return x+b*(shared?11.8:18)*clamp((r.half+200-Math.abs(z-near.s))/190)
+   }
    const start=offset(s-d/2),end=offset(s+d/2)
    for(const track of [2.6,6.85])rail(m,a,start+track*b,end+track*b,d,.92,true)
-   if(st&&(st.code==='B17'||st.code==='B19'))sharedPlatform(m,a,st,b,(start+end)/2,d)
+   if(st&&(st.code==='B17'||st.code==='B19')){
+    const base=(start+end)/2,from=(b>0?r.separation(s):0)+b*st.back,to=base+b*1.08
+    const gate=(r.reverse?st.gates:st.farGates).find(e=>e.i===i)
+    // The central platform continues towards Metromare. Leave openings
+    // above stairs and subways rather than drawing a floor across them.
+    const add=(l,h)=>m.flat(1.069,from,to,l,h,a.stone)
+    if(!gate)add(0,d)
+    else {add(0,5-gate.span*.5);add(5+gate.span*.5,d)}
+    m.flat(4.94,from,to,0,d,'#bab5a7')
+    m.side(to,-.28,0,d,1.35,a.black)
+    m.flat(1.076,to-b*.46,to,0,d,'#f1eada')
+    sharedPlatform(m,a,st,b,base,d)
+   }
    x=(start+end)/2+b*9
   }
   if(bridge){
@@ -341,7 +398,7 @@ function landscape(m,a,d,i,r,s,st,seed){
     m.box(xx,.85,5,1.6,.6,2.44,'#364755')
    }
   }
-  if(!st){
+  if(!st&&r.original(s)<18235){
    m.box(x,-.27,d/2,.23,.69,d,'#9b948b')
    for(let j=0;j<3;j++)m.box(x,.53+j*.25,d*.5,.05,.052,d,'#5e6668')
    for(let j of [.1,.5,.9])m.box(x,.34,d*j,.064,.84,.061,'#5e6668')
@@ -394,8 +451,10 @@ export class World{
   m.people=[];let lit=st?1:open?1.12:i%3===1?.79:.59
   m.flat(-.325,-2.72,7.44,0,d,black)
   rail(m,a,0,0,d,lit)
+  const siding=r.line!=='A'&&r.original(mid)>18235
   let double=st?['side','island'].includes(st.layout):!r.single(mid)&&r.separation(mid)<5.4
-  if(double)rail(m,a,r.separation(s),r.separation(end),d,lit)
+  if(siding)rail(m,a,4.25,4.25,d,lit)
+  else if(double)rail(m,a,r.separation(s),r.separation(end),d,lit)
   if(open)landscape(m,a,d,i,r,mid,st,seed)
   if(st){
    let t=this.trim.get(st.code)

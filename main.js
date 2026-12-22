@@ -1,13 +1,13 @@
 import {Renderer,clamp} from './engine.js'
-import {assemble,Route,lineColors as colors} from './route.js?v=survey2'
-import {Service} from './service.js?v=folla1'
-import {Train} from './train.js?v=folla1'
-import {World} from './world.js?v=folla1'
+import {assemble,Route,lineColors as colors} from './route.js?v=roma50'
+import {Service} from './service.js?v=roma50'
+import {Train} from './train.js?v=roma50'
+import {World} from './world.js?v=roma50'
 import {Sound} from './sound.js?v=folla1'
 import {concertDraw} from './atmosphere.js'
 import {cab} from './cab.js'
 import {icon} from './icons.js'
-import {currentExit,exitVector,isArcade} from './access.js?v=survey2'
+import {currentExit,exitVector,isArcade} from './access.js?v=roma50'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const show=(q,v)=>$(q).hidden=!v
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -44,7 +44,8 @@ async function init(){
  for(let i of $$('i[data-i]'))i.innerHTML=icon(i.dataset.i)
  soundIcon()
  let styles,access
- ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json'+(n==='styles'||n==='access'?'?v=survey2':'')).then(r=>r.json())))
+ ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json'+(n==='styles'||n==='access'?'?v=roma50':'')).then(r=>r.json())))
+ await Promise.allSettled([document.fonts.load('italic 900 48px Title'),document.fonts.load('700 28px Barlow')])
  net=assemble(track,styles,access)
  const query=new URLSearchParams(location.search),code=query.get('station')
  if(code){
@@ -197,6 +198,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
+ <div class="references">${link('./stazioni.html#'+s.code,'Foto e modello 3D')}${link('./stazioni.html#manifesti','50 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -250,6 +252,7 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
+ <p>${link('./stazioni.html','Foto e modelli delle stazioni')} · ${link('./stazioni.html#manifesti','50 manifesti romani')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>Listen for a busker on one train in five. The original, synthesised song is loudest in the third carriage, near the portable speaker. Board train takes you there on these journeys.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>

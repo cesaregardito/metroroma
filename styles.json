@@ -6,8 +6,8 @@
    "roof": "flat",
    "wall": "#d5ceae",
    "floor": "#797976",
-   "column": "#454848",
-   "ceiling": "#2d2e31",
+   "column": "#363537",
+   "ceiling": "#222225",
    "band": "#9e3231",
    "detail": "Rows of burgundy, cream and pale green ceramic tiles face a line of dark rectangular piers between the tracks.",
    "features": [
@@ -31,9 +31,9 @@
    "layout": "split",
    "roof": "barrel",
    "wall": "#ddd0b6",
-   "floor": "#5a5651",
+   "floor": "#49484a",
    "column": "#cd612c",
-   "ceiling": "#2e2c2d",
+   "ceiling": "#242329",
    "band": "#9e2330",
    "detail": "Narrow red and cream tiles wrap around the cross-passages above a grey plinth and a white guidance strip.",
    "features": [
@@ -85,7 +85,7 @@
    "wall": "#dbcba8",
    "floor": "#878688",
    "column": "#db642e",
-   "ceiling": "#2d2b2c",
+   "ceiling": "#262426",
    "band": "#cd4425",
    "detail": "Orange round columns stand against alternating rows of scarlet and cream tiles above a grey plinth.",
    "features": [
@@ -109,7 +109,7 @@
    "roof": "flat",
    "wall": "#d0c3aa",
    "floor": "#727c80",
-   "column": "#a1b398",
+   "column": "#a3b8a4",
    "ceiling": "#899884",
    "band": "#b1b8ab",
    "detail": "Large pale green columns support long white lighting boxes above red and cream wall tiles and grey seating.",
@@ -135,7 +135,7 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#e1e0de",
-   "floor": "#908f8f",
+   "floor": "#696866",
    "column": "#c5c6c6",
    "ceiling": "#414245",
    "band": "#8e3438",
@@ -146,7 +146,8 @@
     "white-signs",
     "spotlights",
     "grey-stripe",
-    "large-tiles"
+    "large-tiles",
+    "resin"
    ],
    "refs": [
     "https://www.comune.roma.it/web/it/notizia/metro-a-ottaviano-stazione-rinnovata.page",
@@ -160,9 +161,9 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#cfc2a8",
-   "floor": "#635d5a",
-   "column": "#c5b99e",
-   "ceiling": "#797877",
+   "floor": "#545252",
+   "column": "#777474",
+   "ceiling": "#454448",
    "band": "#e75525",
    "detail": "A low ceiling spans rectangular track piers beside pale travertine, a dark wall rail and renewed resin paving.",
    "features": [
@@ -476,7 +477,7 @@
    "roof": "flat",
    "wall": "#b7a587",
    "floor": "#494644",
-   "column": "#b5a389",
+   "column": "#b9ac98",
    "ceiling": "#413b38",
    "band": "#b64a27",
    "detail": "The tracks spread around a broad central platform with stairs between heavy rectangular travertine piers.",
@@ -527,7 +528,7 @@
    "floor": "#47433f",
    "column": "#202122",
    "ceiling": "#706960",
-   "band": "#c05a35",
+   "band": "#b45030",
    "detail": "Black central piers frame the opposite platform, where a long orange sign reads PORTA FURBA QUADRARO.",
    "features": [
     "travertine",
@@ -552,7 +553,7 @@
    "floor": "#494743",
    "column": "#566590",
    "ceiling": "#e5dfd1",
-   "band": "#ba4539",
+   "band": "#a5392e",
    "detail": "The platform opens directly onto a bright hall with square piers in multicoloured mosaics and a patterned stone floor.",
    "features": [
     "mosaic",
@@ -678,7 +679,7 @@
    "column": "#383432",
    "ceiling": "#9b968b",
    "band": "#cd4828",
-   "detail": "Parallel rows of lamps and red service pipes run down the low ceiling above the terminal platforms.",
+   "detail": "A continuous line of lights and red service pipes runs above dark paving. A pale guidance strip turns towards the entrances between stone piers.",
    "features": [
     "travertine",
     "pipes",
@@ -700,10 +701,10 @@
    "name": "Rebibbia",
    "layout": "side",
    "roof": "flat",
-   "wall": "#606167",
-   "floor": "#98938e",
+   "wall": "#454548",
+   "floor": "#4e4b47",
    "column": "#737981",
-   "ceiling": "#323036",
+   "ceiling": "#262629",
    "band": "#102f61",
    "detail": "Runs of dark silver panels contain metal seats and bright posters under the navy sign band and linear lights.",
    "features": [
@@ -714,7 +715,9 @@
     "bench",
     "posters",
     "fluorescent",
-    "thin-band"
+    "thin-band",
+    "white-fascia",
+    "studded"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=2110s",
@@ -729,8 +732,8 @@
    "name": "Ponte Mammolo",
    "layout": "side",
    "roof": "shed",
-   "wall": "#615e52",
-   "floor": "#565c60",
+   "wall": "#68645d",
+   "floor": "#434753",
    "column": "#1d4271",
    "ceiling": "#a09c91",
    "band": "#1e3558",
@@ -740,12 +743,11 @@
     "skylights",
     "crossbeams",
     "viaduct",
-    "railings",
-    "stripes",
     "yellow",
-    "windows",
     "bench",
-    "thin-band"
+    "thin-band",
+    "studded",
+    "white-fascia"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1990s",
@@ -761,8 +763,8 @@
    "name": "Santa Maria del Soccorso",
    "layout": "side",
    "roof": "flat",
-   "wall": "#565a61",
-   "floor": "#737377",
+   "wall": "#44474c",
+   "floor": "#4d4e4e",
    "column": "#3d434a",
    "ceiling": "#302f32",
    "band": "#1c355a",
@@ -773,7 +775,9 @@
     "posters",
     "fluorescent",
     "red-cabinets",
-    "steel-doors"
+    "steel-doors",
+    "white-fascia",
+    "studded"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1900s",
@@ -788,9 +792,9 @@
    "name": "Pietralata",
    "layout": "side",
    "roof": "flat",
-   "wall": "#a4a4a7",
+   "wall": "#494745",
    "floor": "#49474a",
-   "column": "#a04c36",
+   "column": "#403d3a",
    "ceiling": "#323338",
    "band": "#172e53",
    "detail": "Broad yellow and charcoal bands wrap ribbed wall panels between pale poster frames and blue recesses.",
@@ -802,7 +806,8 @@
     "fluorescent",
     "white-fascia",
     "grey-tactile",
-    "studded"
+    "studded",
+    "dark-piers"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1820s",
@@ -818,9 +823,9 @@
    "name": "Monti Tiburtini",
    "layout": "side",
    "roof": "flat",
-   "wall": "#747478",
+   "wall": "#4c4d4e",
    "floor": "#494b50",
-   "column": "#343337",
+   "column": "#403f40",
    "ceiling": "#292b30",
    "band": "#17345c",
    "detail": "Steel grey poster bays and narrow red emergency cabinets sit under a continuous light strip beside the dark studded platform.",
@@ -829,7 +834,9 @@
     "studded",
     "posters",
     "bench",
-    "fluorescent"
+    "fluorescent",
+    "dark-piers",
+    "white-fascia"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1740s",
@@ -844,9 +851,9 @@
    "name": "Quintiliani",
    "layout": "side",
    "roof": "flat",
-   "wall": "#5a5f61",
-   "floor": "#5e5d60",
-   "column": "#264d86",
+   "wall": "#464950",
+   "floor": "#4e5053",
+   "column": "#414248",
    "ceiling": "#323435",
    "band": "#1b3866",
    "detail": "Large blue square piers flank a wide, brightly lit opening with yellow and charcoal stripes contrasting with the grey poster bays.",
@@ -858,7 +865,9 @@
     "stripes",
     "yellow",
     "posters",
-    "fluorescent"
+    "fluorescent",
+    "white-fascia",
+    "studded"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1660s",
@@ -876,8 +885,8 @@
    "roof": "flat",
    "wall": "#b2b1ad",
    "floor": "#4b4a4b",
-   "column": "#797470",
-   "ceiling": "#88837d",
+   "column": "#deb924",
+   "ceiling": "#55514c",
    "band": "#1c3455",
    "detail": "An exposed concrete slab spans the tracks above long fluorescent strips and backlit posters set in pale grey walls.",
    "features": [
@@ -886,7 +895,8 @@
     "posters",
     "bench",
     "white-fascia",
-    "studded"
+    "studded",
+    "round-columns"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1570s",
@@ -901,7 +911,7 @@
    "name": "Bologna",
    "layout": "stacked",
    "roof": "vault",
-   "wall": "#929293",
+   "wall": "#565659",
    "floor": "#48484b",
    "column": "#be4731",
    "ceiling": "#2b3544",
@@ -914,7 +924,8 @@
     "stripes",
     "stairs",
     "studded",
-    "round-columns"
+    "round-columns",
+    "white-fascia"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1450s",
@@ -929,10 +940,10 @@
    "name": "Policlinico",
    "layout": "split",
    "roof": "vault",
-   "wall": "#89888c",
+   "wall": "#444244",
    "floor": "#444443",
    "column": "#a45335",
-   "ceiling": "#27292b",
+   "ceiling": "#2b2b2c",
    "band": "#142c51",
    "detail": "Long parallel light strips and a branching yellow tactile path lead past the recesses of the dark tunnel platform.",
    "features": [
@@ -940,7 +951,8 @@
     "recesses",
     "tactile",
     "dark",
-    "studded"
+    "studded",
+    "white-fascia"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1340s",
@@ -955,7 +967,7 @@
    "name": "Castro Pretorio",
    "layout": "split",
    "roof": "vault",
-   "wall": "#a3a2a3",
+   "wall": "#424243",
    "floor": "#414349",
    "column": "#727a82",
    "ceiling": "#203758",
@@ -967,7 +979,8 @@
     "stripes",
     "yellow",
     "studded",
-    "fluorescent"
+    "fluorescent",
+    "white-fascia"
    ],
    "refs": [
     "https://www.youtube.com/watch?v=y9ZZLd7kV5w&t=1230s",
@@ -1008,10 +1021,10 @@
    "name": "Cavour",
    "layout": "side",
    "roof": "barrel",
-   "wall": "#c4b397",
+   "wall": "#b39c7c",
    "floor": "#c4b397",
    "column": "#b7aa94",
-   "ceiling": "#98968e",
+   "ceiling": "#9b8c76",
    "band": "#243e68",
    "detail": "A broad speckled vault spans tan wall panels, irregular marble paving and long suspended light strips.",
    "features": [
@@ -1034,10 +1047,10 @@
    "name": "Colosseo",
    "layout": "side",
    "roof": "barrel",
-   "wall": "#d0bfa5",
+   "wall": "#b6aa90",
    "floor": "#cebc9c",
    "column": "#cdbfa9",
-   "ceiling": "#c5bfb1",
+   "ceiling": "#aaa18c",
    "band": "#17375b",
    "detail": "Pale stone curves into a single high vault above both tracks, with projecting light boxes along the platforms.",
    "features": [
@@ -1066,7 +1079,7 @@
    "wall": "#cbbc9e",
    "floor": "#b9ac92",
    "column": "#cfc0aa",
-   "ceiling": "#333335",
+   "ceiling": "#27272b",
    "band": "#273a53",
    "detail": "Colourful FAO panels wrap broad square piers beneath a low ceiling with exposed crossbeams.",
    "features": [
@@ -1091,7 +1104,7 @@
    "layout": "side",
    "roof": "shed",
    "wall": "#e2d2b7",
-   "floor": "#cabfab",
+   "floor": "#bfb5a4",
    "column": "#d4c7b1",
    "ceiling": "#d7d0bc",
    "band": "#2d435f",
@@ -1119,9 +1132,9 @@
    "name": "Garbatella",
    "layout": "side",
    "roof": "coffer",
-   "wall": "#934839",
+   "wall": "#b3a78e",
    "floor": "#42434a",
-   "column": "#9a543b",
+   "column": "#4a4b4d",
    "ceiling": "#c8c6ba",
    "band": "#233656",
    "detail": "Open slots between concrete beams cast bars of sunlight over brick piers and dark paving.",
@@ -1176,7 +1189,7 @@
    "name": "Marconi",
    "layout": "side",
    "roof": "coffer",
-   "wall": "#afa18e",
+   "wall": "#b7ad9c",
    "floor": "#39393c",
    "column": "#a79983",
    "ceiling": "#d7d4cb",
@@ -1235,7 +1248,7 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#d5c3a2",
-   "floor": "#bbb19e",
+   "floor": "#b4a890",
    "column": "#1c3760",
    "ceiling": "#222327",
    "band": "#152e53",
@@ -1260,7 +1273,7 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#d9cdb6",
-   "floor": "#a19c92",
+   "floor": "#8f887c",
    "column": "#182b4b",
    "ceiling": "#1c2028",
    "band": "#203a63",
@@ -1289,7 +1302,7 @@
    "floor": "#383c3e",
    "column": "#993d31",
    "ceiling": "#242321",
-   "band": "#293b54",
+   "band": "#e9e7da",
    "detail": "Red piers punctuate diagonal marble cladding above black rubber paving, with daylight beyond the platform ends.",
    "features": [
     "diagonal-marble",
@@ -1299,7 +1312,8 @@
     "twin-tactile",
     "strip-lights",
     "escalators",
-    "open-end"
+    "open-end",
+    "white-fascia"
    ],
    "refs": [
     "https://commons.wikimedia.org/wiki/File:Laurentina_Metro_B_Station_in_2021.01.jpg",
@@ -1316,7 +1330,7 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#e6dfce",
-   "floor": "#656569",
+   "floor": "#686765",
    "column": "#b4ada1",
    "ceiling": "#9ca0a3",
    "band": "#dcd8ce",
@@ -1342,7 +1356,7 @@
    "layout": "side",
    "roof": "flat",
    "wall": "#e2dfd8",
-   "floor": "#797976",
+   "floor": "#a19f98",
    "column": "#e67325",
    "ceiling": "#bfc0c1",
    "band": "#373c42",
@@ -1368,7 +1382,7 @@
    "layout": "stacked",
    "roof": "flat",
    "wall": "#d9d9d8",
-   "floor": "#717479",
+   "floor": "#a3a29d",
    "column": "#e86d2b",
    "ceiling": "#b5afa2",
    "band": "#353b43",
@@ -1394,7 +1408,7 @@
    "layout": "stacked",
    "roof": "flat",
    "wall": "#dddad3",
-   "floor": "#928d88",
+   "floor": "#aaa69c",
    "column": "#d96428",
    "ceiling": "#b8bdc0",
    "band": "#3c4248",

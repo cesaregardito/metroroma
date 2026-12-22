@@ -1,4 +1,4 @@
-import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=survey2'
+import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=roma50'
 import {clamp,rand} from './engine.js'
 import {riders} from './passengers.js?v=folla1'
 
@@ -13,7 +13,7 @@ export function fixtures(route,stop,i,d,seed,other=false){
  const gate=(other?stop.farGates:stop.gates)?.find(e=>e.i===i)
  const eur=stop.code==='B20'||stop.code==='B21'
  const useBay=!gate&&!eur&&(!island||!stop.gates?.some(e=>Math.abs(e.i-i)<=1))
- const pillars=stop.code!=='B101'&&!/center-columns|dark-piers|centre-pillars|navy-mosaic/.test(f)
+ const pillars=!['B101','A06','A07'].includes(stop.code)&&!/center-columns|dark-piers|centre-pillars|navy-mosaic/.test(f)
  if(useBay&&(island||(pillars&&/columns|pillars|piers|mosaic|light-boxes|twin-canopies|surface|orange/.test(f)))){
   const px=back-side*(island?.73:1.25)
   add('pillar',px,d*.81,/wide|mosaic|pillars/.test(f)?.69:.49)

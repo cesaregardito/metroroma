@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roma in metro · Stazioni e manifesti</title>
+<meta name="theme-color" content="#122332">
+<link rel="icon" href="mark.svg"><link rel="preload" href="display.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:Barlow;src:url(text.ttf)}@font-face{font-family:Barlow;src:url(medium.ttf);font-weight:550 900}@font-face{font-family:Title;src:url(display.ttf);font-weight:900;font-style:italic}
+:root{--ink:#122332;--paper:#f8f6f0;--orange:#c23917;--rule:#17263238}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.43 Barlow,Arial,sans-serif}
+h1,h2,p,figure,fieldset{margin:0}
+a{color:inherit;text-underline-offset:.18em}
+a,button,select{touch-action:manipulation}
+button,select,.go{cursor:pointer;border:1px solid var(--rule);border-radius:8px;color:inherit;background:transparent;min-height:42px;font:650 16px Barlow,Arial,sans-serif;padding:9px 14px}
+button:hover,select:hover{background:#dce7e9}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ee7e3b;outline-offset:3px}
+.wrap{width:min(1190px,93%);margin:auto}
+header{background:var(--ink);color:var(--paper)}
+header .wrap,nav,.tools,.pager,.title,.controls,footer,dialog .row{display:flex;align-items:center;gap:12px}
+header .wrap{justify-content:space-between}
+.brand{font:italic 900 29px/1 Title,sans-serif;letter-spacing:-.3px;text-decoration:none}
+.brand b{color:#ff774b}
+nav{gap:26px}
+nav a{font-weight:650;font-size:16px;text-decoration:none;border-bottom:4px solid transparent;padding:19px 2px 15px}
+nav a[aria-current]{color:#ffb08e;border-color:#ff7248}
+.go{background:var(--orange);color:white;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:16px;margin-left:auto;border:none;white-space:nowrap}
+.go:hover{background:#a82d12}
+main{padding:27px 0 42px}
+.tools,.title{margin-bottom:20px}
+.pager{gap:6px;max-width:100%}
+.pager select{background:white;flex:1;min-width:0;width:280px}
+.pager button{font-size:23px;line-height:20px;padding:8px 12px}
+.title{align-items:center;margin-bottom:16px}
+h1{font:italic 900 clamp(42px,5.6vw,74px)/1 Title,Arial,sans-serif;text-transform:uppercase;letter-spacing:-.014em;overflow-wrap:anywhere}
+#badge{padding:6px 12px;min-width:1.55em;text-align:center;color:#fff;font-size:clamp(23px,3vw,32px);font-weight:700;line-height:1.17;border-radius:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.panel{min-width:0}
+.photo,.render{width:100%;display:block;position:relative;overflow:hidden;background:#162434;aspect-ratio:16/9;border-radius:9px}
+.photo img,.render canvas{width:100%;height:100%;display:block;object-fit:contain}
+.render canvas{touch-action:pan-y;cursor:grab}
+.render canvas:active{cursor:grabbing}
+.tag{position:absolute;top:11px;left:11px;font-size:13px;font-weight:650;letter-spacing:.045em;background:#081621df;color:white;border-radius:5px;padding:4px 10px;pointer-events:none}
+.photo .tag:after{content:"  →"}
+.credit,footer,.index,.notes,.kicker{color:#4b606c;font-size:14px}
+.credit{padding-top:7px}
+.controls{flex-wrap:wrap;margin-top:8px;gap:5px}
+.controls button{min-height:34px;font-size:14px;padding:6px 10px}
+.controls button[aria-pressed=true]{color:white;background:var(--ink)}
+#gate{width:100%;margin-top:8px;background:#fff;min-height:38px;font-size:15px}
+#flip{margin-left:auto}
+.notes{margin-top:5px}
+.copy{display:grid;grid-template-columns:1fr 1fr 1fr;gap:25px;margin-top:22px;border-top:1px solid var(--rule);padding-top:20px}
+h2{font-size:21px;letter-spacing:-.025em;margin-bottom:6px;line-height:1.18}
+.copy p{font-size:17px}
+section.sources{margin-top:23px;padding:18px 0 0;border-top:1px solid var(--rule)}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.links a{background:#e2e8e7;padding:7px 10px;border-radius:6px;font-size:14px;font-weight:650;text-decoration:none}
+.links a:hover{text-decoration:underline}
+.links a:after{content:' →'}
+#plans{font-size:15px}
+footer{justify-content:space-between;border-top:1px solid var(--rule);padding:19px 0 32px}
+#ads p{max-width:45em;margin:12px 0 25px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 15px}
+#grid button{min-width:0;border:0;padding:0;text-align:left;background:none}
+#grid canvas{display:block;width:100%;aspect-ratio:800/512;box-shadow:0 3px 6px #17253620;transition:transform .18s}
+#grid button:hover canvas{transform:translateY(-3px)}
+#grid span{font-size:14px;display:block;margin-top:6px}
+dialog{background:var(--ink);color:white;width:min(940px,96vw);border:none;border-radius:12px;padding:13px}
+dialog::backdrop{background:#091523da}
+dialog canvas{display:block;width:100%;max-height:73dvh;object-fit:contain}
+dialog .row{gap:7px;margin-top:10px}
+dialog button{border-color:#ffffff78}
+dialog button:hover{background:#213d55}
+#counter{flex:1;padding-left:4px}
+#err{color:var(--orange)}
+@media(max-width:850px){.copy{grid-template-columns:1fr 1fr;gap:18px}.copy div:last-child{grid-column:1/-1}#grid{grid-template-columns:repeat(2,1fr)}.index{display:none}.brand{font-size:24px}}
+@media(max-width:650px){
+ .wrap{width:92%}nav{gap:13px}nav a{padding:14px 0 11px;font-size:15px}.brand{font-size:21px}
+ .tools{gap:8px;flex-wrap:wrap;margin-bottom:14px}.pager{width:100%}.pager select{width:auto}.go{min-height:37px;font-size:15px;padding:7px 12px}.index{display:block}
+ main{padding-top:17px}.title{gap:9px}
+ h1{font-size:clamp(35px,8.5vw,47px)}.pair,.copy{grid-template-columns:1fr}.pair{gap:14px}
+ .credit,.notes{font-size:13px}.copy{margin-top:17px}.controls button{padding:5px 8px;min-height:38px}
+ #grid{grid-template-columns:1fr}#grid span{font-size:15px}#ads p{margin:10px 0 18px}
+ footer{align-items:start;gap:16px}footer p{max-width:66%}
+}
+</style></head>
+<body>
+<header><div class="wrap"><a class="brand" href="./?v=roma50">ROMA <b>IN METRO</b></a><nav aria-label="Raccolte"><a id="tab" href="#B20">Stazioni</a><a id="posters" href="#manifesti">Manifesti</a></nav></div></header>
+<main class="wrap">
+<p id="err" role="status">Caricamento…</p>
+<div id="stations" hidden>
+ <div class="tools">
+  <div class="pager"><button id="prev" aria-label="Stazione precedente">←</button><select id="station" aria-label="Scegli una stazione"></select><button id="next" aria-label="Stazione successiva">→</button></div>
+  <span class="index" id="position"></span><a id="play" class="go" href="./?v=roma50">Parti da qui <span>→</span></a>
+ </div>
+ <div class="title"><span id="badge"></span><h1 id="name"></h1></div>
+ <div class="pair">
+  <figure class="panel"><a class="photo" id="source" target="_blank" rel="noopener noreferrer"><img id="photo" alt=""><span class="tag">FOTO</span></a><figcaption class="credit" id="credit"></figcaption></figure>
+  <div class="panel">
+   <div class="render"><canvas id="model" aria-label="Vista della stazione. Trascina in orizzontale per guardarti intorno." tabindex="0"></canvas><span class="tag">MODELLO 3D</span></div>
+   <div class="controls"><button id="platform">Banchina</button><button id="exit">Accesso</button><button id="flip"></button></div>
+   <select id="gate" aria-label="Percorso da osservare" hidden></select>
+   <p class="notes" id="direction"></p>
+  </div>
+ </div>
+ <div class="copy">
+  <div><h2>Nella stazione</h2><p id="observed"></p></div>
+  <div><h2>Nel simulatore</h2><p id="built"></p></div>
+  <div><h2>Dettagli da verificare</h2><p id="limits"></p></div>
+ </div>
+ <section class="sources"><h2>Fonti della ricostruzione</h2><p id="plans"></p><div id="refs" class="links"></div></section>
+</div>
+<div id="ads" hidden>
+ <h1>50 manifesti romani</h1>
+ <p>Gli annunci che trovi in banchina, dal Raccordo all’ultimo supplì. Le ditte sono inventate. Le scuse per il ritardo, forse, le hai già sentite. Tocca un manifesto per ingrandirlo.</p>
+ <div id="grid"></div>
+</div>
+</main>
+<footer class="wrap"><p>Simulazione indipendente. Le fotografie sono di epoche diverse. Geometrie, arredi e distanze sono approssimativi.</p><a href="./?v=roma50">Simulatore →</a></footer>
+<dialog id="lightbox"><canvas id="large"></canvas><div class="row"><span id="counter"></span><button id="back" aria-label="Manifesto precedente">←</button><button id="more" aria-label="Manifesto successivo">→</button><button id="done">Chiudi</button></div></dialog>
+<script type="module" src="atlante.js"></script>
+</body></html>
