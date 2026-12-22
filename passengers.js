@@ -1,4 +1,4 @@
-import {appearance,builds,head,headWidth,hairEnds} from './profili.js?v=volti'
+import {appearance,builds,head,headWidth,hairEnds} from './profili.js?v=occhi'
 import {Mesh,rand} from './engine.js'
 import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=volti'
 import {numberTenHead,romaHair} from './dieci.js?v=capitano'

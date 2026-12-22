@@ -50,12 +50,14 @@ const noses=[
  [.006,.013,1.544,1.520,.016],
  [.008,.016,1.563,1.513,.037]
 ]
-// Half-width, open height, lift at the outer corner and spacing.
+// Use the guitarist's proportions. Vary size and spacing without
+// tilting the eyes or pinching their corners.
 const eyes=[
- [.017,.011,.001,.041],
- [.014,.015,0,.039],
- [.020,.007,-.002,.043],
- [.018,.010,.006,.040]
+ // Half-width, half-height, spacing and rise of the brow at the temple.
+ [.015,.006,.039,-.004],
+ [.014,.0065,.037,0],
+ [.016,.006,.042,.002],
+ [.015,.0067,.040,-.001]
 ]
 export const hairEnds=[1.49,1.395,1.322,1.217]
 export const headWidth=p=>Math.max(faces[p.face][3],faces[p.face][4])
@@ -111,23 +113,38 @@ function nose(m,index,chin,depth,h,skin){
  m.quad(D,C,G,H,skin,.66)
 }
 
-// Spend the six faces of each former eye box on three eye sections and
-// their upper lids. Follow the front facets, including on wider heads.
-function eye(m,index,side,chin,depth,cheek,h,sleep){
- const [w,open,lift,spacing]=eyes[index],dark='#291e1d'
- const slope=Math.tan(Math.PI/10)*depth/cheek
- let last
- for(const u of [-1,-.38,.38,1]){
-  const x=spacing+w*u,z=chin-depth+slope*x-.002
-  const y=1.553+u*lift*.5+(sleep?-.003*(1-u*u):0)
-  const half=sleep?.0007:open*(Math.abs(u)===1?.085:.5)
-  const row=[y-half,y+half,y+half+.0024].map(v=>[x*side,v*h,z])
-  if(last){
-   m.quad(last[0],last[1],row[1],row[0],sleep||u===.38?dark:'#ede5d8')
-   m.quad(last[1],last[2],row[2],row[1],dark)
+// Match the front silhouette of the guitarist's eye beads with two
+// facets each for the white, pupil and brow. Follow the cheek plane.
+function eye(m,index,side,chin,depth,cheek,h,sleep,hair){
+ const [w,r,spacing,rise]=eyes[index],slope=Math.tan(Math.PI/10)*depth/cheek
+ const point=(x,y,d)=>[x*side,y*h,chin-depth+slope*x-d]
+ const ink='#24252b'
+ function oval(x,width,height,offset,color){
+  const y=1.553
+  const bottom=point(x,y-height,offset),top=point(x,y+height,offset)
+  for(const s of [-1,1]){
+   const lower=point(x+s*width*.85,y-height*.53,offset-.0007)
+   const upper=point(x+s*width,y+height*.39,offset-.0007)
+   m.quad(bottom,lower,upper,top,color,s===1?.92:1)
   }
-  last=row
  }
+ if(sleep){
+  let prev
+  for(let i=-2;i<=2;i++){
+   const x=spacing+w*i/2,y=1.549+.001*i*i
+   const edge=[point(x,y,.002),point(x,y+.0025,.002)]
+   if(prev)m.quad(prev[0],edge[0],edge[1],prev[1],ink)
+   prev=edge
+  }
+ }else{
+  oval(spacing,w,r,.002,'#eee4cc')
+  oval(spacing-.002,r,r,.0036,ink)
+ }
+ const inner=spacing-.021,outer=Math.min(spacing+.022,cheek*.58)
+ const y=1.575-rise*.5
+ const a=point(spacing,1.573,.001),b=point(spacing,1.581,.001)
+ m.quad(point(inner,y-.0045,.001),a,b,point(inner,y+.0045,.001),hair,.83)
+ m.quad(a,point(outer,y+rise-.0025,.001),point(outer,y+rise+.0025,.001),b,hair,.89)
 }
 
 export function head(m,form,p,h,skin,hair,activity,k,torso){
@@ -142,7 +159,7 @@ export function head(m,form,p,h,skin,hair,activity,k,torso){
  m.transform=rotate
  nape(m,p,h,chin,hair,torso)
  for(const side of [-1,1]){
-  eye(m,p.eyes,side,chin,depth,cheek,h,activity==='sleep')
+  eye(m,p.eyes,side,chin,depth,cheek,h,activity==='sleep',hair)
   const ear=p.hair===1||p.hair===3?.86:.95
   m.box(side*(cheek*ear),1.532*h,chin,.013,.046,.039,skin)
  }

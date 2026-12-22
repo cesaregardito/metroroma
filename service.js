@@ -1,4 +1,4 @@
-import {Walker} from './walking.js?v=volti'
+import {Walker} from './walking.js?v=occhi'
 import {clamp} from './engine.js'
 const opensec=1.15,closesec=2
 // Both ends of the cycle are beyond the far portal, including the trailing car.

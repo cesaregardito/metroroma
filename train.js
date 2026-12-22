@@ -1,6 +1,6 @@
 import {Mesh,clamp} from './engine.js?v=cartelli'
 import {fleet} from './materials.js?v=cartelli'
-import {drawRiders} from './passengers.js?v=volti'
+import {drawRiders} from './passengers.js?v=occhi'
 import {amplifier} from './amplifier.js'
 import {drawMusician} from './musician.js?v=casuale'
 const black='#1e2228',silver='#d5d5cf',edge='#636e76',red='#bc1822'
