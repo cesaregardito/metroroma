@@ -1,5 +1,6 @@
 // Procedural railway soundscape. All distances in metres, all times in seconds.
-import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=boarding1';
+import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=stornello1';
+import {duration as songDuration, verseAt} from './rhythm.js?v=stornello1';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = (param, value, now, tau = .075) => param.setTargetAtTime(value, now, tau);
 
@@ -11,6 +12,7 @@ export class Sound {
     this.joint = 13;
     this.clips = new Map();
     this.busyUntil = this.captionUntil = 0;
+    this.playhead = this.retryAt = 0;
   }
 
   enable(on) {
@@ -27,6 +29,7 @@ export class Sound {
         return;
       }
     }
+    if (!on) this._stopSong();
     this.enabled = !!on;
     this._gate();
   }
@@ -54,13 +57,9 @@ export class Sound {
 
   journey(concert) {
     this._cancelSpeech();
-    if (this.song) {
-      this.song.onended = null;
-      this.song.stop();
-      this.song = null;
-    }
+    this._stopSong();
+    this.playhead = 0;
     this.lastLineTime = -Infinity;
-    this.busyUntil = this.captionUntil = 0;
     this.atmosphere = new Atmosphere(concert, this.ctx?.currentTime || 0);
     this._prepare();
   }
@@ -70,11 +69,15 @@ export class Sound {
     for (const name of this.atmosphere.concert ? ['avviso', 'canto'] : ['avviso']) {
       if (this.clips.has(name)) continue;
       this.clips.set(name, null);
-      fetch(new URL('./' + name + '.mp3', import.meta.url))
+      const file = name === 'canto' ? './canto.mp3?v=stornello1' : './avviso.mp3';
+      fetch(new URL(file, import.meta.url))
         .then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); })
         .then(data => this.ctx.decodeAudioData(data))
         .then(buffer => this.clips.set(name, buffer))
-        .catch(() => this.clips.delete(name));
+        .catch(() => {
+          this.clips.delete(name);
+          if (name === 'canto') this.retryAt = this.ctx.currentTime + 10;
+        });
     }
   }
 
@@ -86,32 +89,62 @@ export class Sound {
     return source;
   }
 
+  // Follow the audio clock across stops, camera changes and simulation speeds.
+  // While muted or still downloading, animate at normal speed and seek on join.
+  songTime(dt = 0) {
+    if (!this.paused) {
+      this.playhead = this.song
+        ? (this.ctx.currentTime - this.songStart) % this.song.loopEnd
+        : (this.playhead + dt) % songDuration;
+    }
+    return this.playhead;
+  }
+
+  _startSong(t) {
+    const clip = this.clips.get('canto');
+    if (!clip) {
+      if (!this.clips.has('canto') && t >= this.retryAt) this._prepare();
+      return;
+    }
+    this.musicGain = this._gain(this.mix, 0);
+    const song = this.ctx.createBufferSource();
+    song.buffer = clip;
+    song.loop = true;
+    song.loopEnd = Math.min(songDuration, clip.duration);
+    song.connect(this.musicGain);
+    const offset = this.playhead % song.loopEnd;
+    song.start(t, offset);
+    this.songStart = t - offset;
+    this.song = song;
+  }
+
+  _stopSong() {
+    if (!this.song) return;
+    this.songTime();
+    this.song.stop();
+    this.song.disconnect();
+    this.musicGain.disconnect();
+    this.song = this.musicGain = null;
+  }
+
   onboard(u, announcements) {
     if (!this.enabled || this.paused || this.ctx.state !== 'running') return '';
     const t = this.ctx.currentTime;
-    const quiet = t >= this.busyUntil && (!this.utterance || t > this.lastLineTime + 12);
-    const cue = this.atmosphere.next(u, t, announcements, quiet, !!this.song);
+    if (this.atmosphere.concert && !this.song) this._startSong(t);
+    let quiet = t >= this.busyUntil && (!this.utterance || t > this.lastLineTime + 12);
+    const cue = this.atmosphere.next(u, t, announcements, quiet);
     if (cue === 'warning') {
       this.announce(warning);
       this.atmosphere.played(cue, t);
-    } else if (cue === 'song') {
-      const clip = this.clips.get('canto');
-      if (clip) {
-        this.musicGain ??= this._gain(this.mix, 0);
-        this.songStart = t;
-        this.song = this._clip(clip, this.musicGain);
-        this.song.onended = () => { this.song = null; };
-        this.atmosphere.played(cue, t);
-      } else if (!this.clips.has('canto')) {
-        this.atmosphere.playAt = Infinity;
-      }
+      quiet = false;
     }
+    const caption = announcements && t < this.captionUntil ? warning : '';
     if (this.song) {
       const level = musicLevel(u);
       smooth(this.musicGain.gain, level * (quiet ? 1 : .16), t, quiet ? .14 : .035);
-      if (level > .055) return '♫ Roma, canta con me';
+      if (!caption && level > .09) return level > .8 ? '♫ ' + verseAt(this.songTime()) : '♫ Fior de limone';
     }
-    return announcements && t < this.captionUntil ? warning : '';
+    return caption;
   }
 
   _gain(dest, gain) {
@@ -328,7 +361,7 @@ export class Sound {
 
   _cancelSpeech() {
     clearTimeout(this.speechTimer);
-    this.captionUntil = 0;
+    this.busyUntil = this.captionUntil = 0;
     if (this.recorded) {
       this.recorded.stop();
       this.recorded = null;

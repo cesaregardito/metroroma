@@ -1,14 +1,11 @@
-// Pick a different slot in each group of five new train journeys. Persist the
-// unplayed slots across reloads. Private browsers can use the in-memory copy.
+// One busker per pair of journeys, in random order. Keep the second draw
+// across reloads, or in memory if the browser blocks local storage.
 export function concertDraw(store,random=Math.random){
- const key='roma-metro-concert-v1'
+ const key='roma-metro-concert-v2'
  let remaining=''
  return ()=>{
-  try{remaining=store?.getItem(key)??remaining}catch{}
-  if(!/^[01]{1,4}$/.test(remaining)||remaining.indexOf('1')!==remaining.lastIndexOf('1')){
-   const slot=Math.floor(random()*5)
-   remaining='0'.repeat(slot)+'1'+'0'.repeat(4-slot)
-  }
+  try{remaining=store?.getItem(key)??remaining}catch{store=null}
+  if(remaining!=='0'&&remaining!=='1')remaining=random()<.5?'10':'01'
   const picked=remaining[0]==='1'
   remaining=remaining.slice(1)
   try{store?.setItem(key,remaining)}catch{store=null}
@@ -24,14 +21,9 @@ export class Atmosphere{
   this.concert=concert
   this.random=random
   this.warningAt=now+32+random()*30
-  this.playAt=null
  }
- next(u,t,announcements,quiet,performing){
-  const atDoor=u.soundView==='platform'&&u.door>.75&&Math.abs(u.walker.z-1.94)<4.4&&Math.abs(u.walker.x)<4.2
-  if(this.concert&&this.playAt===null&&(u.soundView==='car'||atDoor||(u.driver&&u.state==='run')))this.playAt=t+.65
-  if(!quiet||performing||u.ended)return
-  const onTrain=u.soundView==='car'||(u.driver&&u.soundView==='cab')
-  if(this.playAt!==null&&t>=this.playAt&&(onTrain||atDoor))return 'song'
+ next(u,t,announcements,quiet){
+  if(!quiet||u.ended)return
   if(t<this.warningAt||!announcements||u.state==='opening'||u.state==='closing')return
   // Leave the departure and arrival calls clear.
   if(u.state==='dwell'&&u.soundView!=='platform'&&!u.holds&&u.auto&&7-u.timer<4.2*u.rate)return
@@ -39,18 +31,20 @@ export class Atmosphere{
   return 'warning'
  }
  played(kind,t){
-  if(kind==='song')this.playAt=t+240+this.random()*120
-  else this.warningAt=t+105+this.random()*85
+  if(kind==='warning')this.warningAt=t+105+this.random()*85
  }
 }
 
 // The loudspeaker is in car 3, 1.94 metres ahead of the train centre.
-// Once it starts, you can still hear it through the open doors as you walk past.
+// The walls between cars attenuate the music even near the speaker.
 export function musicLevel(u){
  if(u.soundView==='car'){
   const d=Math.abs(45-18*u.walker.car+u.walker.z-1.94)
-  return .30+.46/(1+d/15)
+  return u.walker.car===2 ? .94+.46/(1+d/9) : .24/(1+d/14)
  }
- if(u.soundView==='platform')return .36*u.door/(1+Math.hypot(u.walker.x-1,u.walker.z-1.94)/6)
- return u.soundView==='cab'?.12:.035
+ if(u.soundView==='platform'){
+  const d=Math.hypot(u.walker.x-1,u.walker.z-1.94-(u.s-u.at.s))
+  return (.045+.16*u.door)/(1+d/10)
+ }
+ return u.soundView==='cab' ? .05 : .07
 }

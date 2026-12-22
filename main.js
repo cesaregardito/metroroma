@@ -1,10 +1,10 @@
 import {Renderer,clamp} from './engine.js'
 import {assemble,Route,lineColors as colors} from './route.js?v=scale1'
-import {Service} from './service.js?v=scale1'
-import {Train} from './train.js?v=scale1'
-import {World} from './world.js?v=scale1'
-import {Sound} from './sound.js?v=boarding1'
-import {concertDraw} from './atmosphere.js?v=boarding1'
+import {Service} from './service.js?v=stornello1'
+import {Train} from './train.js?v=stornello1'
+import {World} from './world.js?v=stornello1'
+import {Sound} from './sound.js?v=stornello1'
+import {concertDraw} from './atmosphere.js?v=stornello1'
 import {cab} from './cab.js'
 import {icon} from './icons.js'
 import {currentExit,exitVector,isArcade,centralPassage,landingView} from './access.js?v=scale1'
@@ -37,8 +37,6 @@ function selectHome(){
  $('#from').textContent=a[start].name;$('#to').textContent='Towards '+(reverse?a[0]:a.at(-1)).name
  $$('#mode button').forEach((b,i)=>b.setAttribute('aria-pressed',!!i===driver))
  $$('.lines button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.a==line);b.style.setProperty('--bg',colors[b.dataset.a])})
- let src=line=='A'?'A.webp':'B.webp'
- if($('#scene').getAttribute('src')!==src)$('#scene').src=src
 }
 async function init(){
  for(let i of $$('i[data-i]'))i.innerHTML=icon(i.dataset.i)
@@ -81,6 +79,8 @@ function play(){
   }
  }
  game.concert=preview||drawConcert()
+ game.songTime=game.concert?0:-1
+ game.crowdTime=0
  preview=false
  audio.journey(game.concert)
  world=new World(route)
@@ -210,7 +210,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=scale1#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=scale1#manifesti','47 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=stornello1#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=stornello1#manifesti','47 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -266,9 +266,9 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=scale1','Foto e modelli delle stazioni')} · ${link('./stazioni.html?v=scale1#manifesti','47 manifesti romani')}</p>
+ <p>${link('./stazioni.html?v=stornello1','Foto e modelli delle stazioni')} · ${link('./stazioni.html?v=stornello1#manifesti','47 manifesti romani')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D. Hold Shift to run and press Space to jump on the platform or in a carriage.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
- <p>Listen for a busker on one train in five. The original, synthesised song is loudest in the third carriage, near the portable speaker. Board train takes you there on these journeys.</p>
+ <p>On half the trains a guitarist sings “Fior de limone” throughout the journey. Tap Board train to join him in the third carriage, or walk through any open door. Listen for his song from the platform and the other carriages.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
  <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
  <p>Use assisted driving to let the train drive itself. Skip is available on board once you are clear of the doorway. From the platform, the train cameras are previews. Return to Platform to continue walking.</p>
@@ -283,7 +283,7 @@ function credits(){
  <p>Station models draw on platform photos and video from different years. Details such as artwork, advertisements, lighting, platform furniture and streetscapes are illustrative. Explore each stop’s sources in the station guide.</p>
  <p>Entrance locations draw on station plans, photographs and © ${link('https://www.openstreetmap.org/copyright','OpenStreetMap contributors (ODbL)')} via ${link('https://download.geofabrik.de/europe/italy/centro.html','Geofabrik')}. The underground routes and dimensions are estimates for the game. Use official operator information for travel.</p>
  <p>The cab is based on ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_MA300_(RA_389.0)_-_Cabina.jpg','MA300 cab')} and ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_MA300_(RA_392.0)_-_dashboard.jpg','instrument')} photos.</p>
- <p>Menu photographs by Valerio171006 on Wikimedia Commons, ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_Line_A_305.jpg','Battistini')} and ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_403_(B).jpg','Cavour')}, resized and displayed with shading under ${link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}. Individual station photographs have separate credits in the guide.</p>
+ <p>The cover shows a view from the simulator at Colosseo. Individual station photographs have separate credits in the guide.</p>
  <p>Barlow and Barlow Condensed by the Barlow Project Authors · ${link('OFL.txt','OFL 1.1')}</p>
  <button class="hot" data-a="gallery">Station guide</button></div>`)
 }
@@ -509,14 +509,12 @@ function loop(t){
  audio.update({speed:u.v,accel:u.a,mode:u.soundView,tunnel:u.tunnel,passing:u.passing,paused:false})
  const cue=audio.onboard(u,announcements),caption=$('#soundtrack')
  if(caption.textContent!==cue)caption.textContent=cue
+ u.crowdTime+=dt
+ if(u.onFoot&&t-lastRender>75)dirty=true
  if(u.concert){
-  if(audio.enabled)u.songTime=audio.song?audio.ctx.currentTime-audio.songStart:-1
-  else if(u.songTime>=0){
-   u.silentPlayed=true
-   u.songTime=u.songTime+dt<19?u.songTime+dt:-1
-  }else if(!u.silentPlayed&&u.soundView==='car')u.songTime=0
+  u.songTime=audio.songTime(dt)
   const nearby=u.soundView==='car'?u.walker.car===2:u.soundView==='platform'&&Math.abs(u.walker.z-1.94)<9
-  if(nearby&&t-lastRender>(u.songTime>=0?30:115))dirty=true
+  if(nearby&&t-lastRender>30)dirty=true
  }
  let cam=u.camera()
  if(u.onFoot&&u.onPlatform&&t-lastRender>40&&u.at.gates.some(g=>Math.abs(g.z-u.walker.z)<17&&
@@ -524,6 +522,7 @@ function loop(t){
  if((Math.abs(u.opposite-u.s)<260&&(opposite!==u.opposite||farDoor!==u.farDoor))||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
  if(dirty||t-lastRender>500){
   engine.begin(cam,u.r.open(cam.s)?'#a6d7ef':'#11141d',!!(u.v>.01||drag||keys.size||stickId!==null))
+  engine.peopleTime=u.crowdTime
   world.render(engine,cam.s,u.elapsed);train.draw(engine,u);engine.end()
   lastRender=t;dirty=false
  }

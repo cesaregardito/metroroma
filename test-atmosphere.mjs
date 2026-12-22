@@ -1,60 +1,117 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import {Atmosphere,concertDraw,musicLevel} from './atmosphere.js'
+import {Atmosphere,concertDraw,musicLevel,warning} from './atmosphere.js'
+import {Sound} from './sound.js'
 import {assemble,Route} from './route.js'
 import {Service} from './service.js'
 import {riders} from './passengers.js'
-import {playing} from './rhythm.js'
+import {playing,duration} from './rhythm.js'
 const load=f=>JSON.parse(fs.readFileSync(f+'.json'))
 const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes')
 const noop={door(){},announce(){}}
 
-const score=Array.from({length:1900},(_,n)=>playing(n*.01))
+const score=Array.from({length:duration*100},(_,n)=>playing(n*.01))
 assert(score.every(x=>Number.isFinite(x.phase)&&Math.abs(x.stroke)<=1&&x.mouth>=0&&x.mouth<=1))
 assert(score.some(x=>x.stroke<-.5)&&score.some(x=>x.stroke>.5))
-assert(score.some(x=>x.mouth>.8)&&score[0].mouth===0&&score.at(-1).mouth===0)
-assert.equal(new Set(score.map(x=>x.chord)).size,5)
+assert(score.some(x=>x.mouth>.8)&&score.some(x=>x.mouth<.1))
+assert(new Set(score.map(x=>x.chord)).size>=3)
 
-// All possible slots, with a page reload after each journey.
+// Both orders, with a page reload after each journey.
 const store={getItem(){return this.value},setItem(_,v){this.value=v}}
-for(let pick=0;pick<5;pick++){
- for(let i=0;i<5;i++)assert.equal(concertDraw(store,()=>.01+pick/5)(),i===pick)
+for(const pick of [.2,.8]){
+ assert.equal(concertDraw(store,()=>pick)(),pick<.5)
+ assert.equal(concertDraw(store,()=>assert.fail('second slot should be saved'))(),pick>=.5)
 }
 for(const storage of [null,{getItem(){throw Error()},setItem(){throw Error()}}]){
  const draw=concertDraw(storage)
- for(let i=0;i<100;i++)assert.equal(Array.from({length:5},draw).filter(Boolean).length,1)
+ for(let i=0;i<100;i++)assert.notEqual(draw(),draw())
 }
 const route=new Route(network,shapes,'B',false),u=new Service(route,0,false,noop)
 const busker=new Atmosphere(true,0,()=>0),standard=new Atmosphere(false,0,()=>0)
-assert.equal(busker.next(u,1,true,true,false),undefined)
-const doorSong=new Atmosphere(true,0,()=>0)
+for(const schedule of [busker,standard]){
+ assert.equal(schedule.next(u,31,true,true),undefined)
+ assert.equal(schedule.next(u,32,false,true),undefined)
+ assert.equal(schedule.next(u,32,true,false),undefined)
+ assert.equal(schedule.next(u,32,true,true),'warning')
+ schedule.played('warning',32)
+ assert.equal(schedule.next(u,136,true,true),undefined)
+ assert.equal(schedule.next(u,137,true,true),'warning')
+}
+const far=musicLevel(u)
 u.walker.x=2.1;u.walker.z=3
-assert.equal(doorSong.next(u,1,false,true,false),undefined)
-assert.equal(doorSong.next(u,2,false,true,false),'song')
-assert.equal(standard.next(u,31,true,true,false),undefined)
-assert.equal(standard.next(u,32,false,true,false),undefined)
-assert.equal(standard.next(u,32,true,false,false),undefined)
-assert.equal(standard.next(u,32,true,true,true),undefined)
-assert.equal(standard.next(u,32,true,true,false),'warning')
-standard.played('warning',32)
-assert.equal(standard.next(u,136,true,true,false),undefined)
-assert.equal(standard.next(u,137,true,true,false),'warning')
+const near=musicLevel(u)
+assert(far>0&&near>3*far)
+u.door=0
+assert(musicLevel(u)>0&&musicLevel(u)<near/3)
+u.door=1
 u.concert=true
 u.enter()
 assert.equal(u.walker.car,2)
-assert.equal(busker.next(u,2,true,true,false),undefined)
-assert.equal(busker.next(u,3,true,true,false),'song')
-assert.equal(busker.next(u,3,true,false,false),undefined)
-busker.played('song',3)
-assert.equal(busker.next(u,20,true,true,false),undefined)
 const loud=musicLevel(u)
-u.walker.car=0
-assert(musicLevel(u)<loud)
+assert(loud>5*near)
+for(const car of [0,1,3,4,5]){
+ u.walker.car=car
+ assert(musicLevel(u)>0&&musicLevel(u)<loud/5)
+}
 u.close()
-assert.equal(busker.next(u,33,true,true,false),undefined)
+assert.equal(busker.next(u,137,true,true),undefined)
 u.update(2.1)
 u.s=u.next.s-3
-assert.equal(busker.next(u,34,true,true,false),undefined)
+assert.equal(busker.next(u,138,true,true),undefined)
+
+// Track source lifetimes, seeks and volume targets with a controllable audio clock.
+const gain=()=>({connect(){},disconnect(){},gain:{cancelScheduledValues(){},setTargetAtTime(v){this.target=v}}})
+const audio=new Sound(),game=new Service(route,0,false,noop)
+audio.ctx={currentTime:0,state:'running',createGain:gain,createBufferSource(){
+ return {connect(){},disconnect(){},start(t,offset){this.offset=offset},stop(){this.stopped=true}}
+}}
+audio.master=gain();audio.events=gain();audio._note=()=>{}
+audio.clips.set('avviso',{duration:2})
+audio.clips.set('canto',null)
+audio.journey(true)
+game.concert=true
+assert.equal(audio.songTime(.25),.25)
+audio.enable(true)
+audio.onboard(game,true)
+assert.equal(audio.songTime(.25),.5)
+audio.clips.set('canto',{duration})
+audio.onboard(game,true)
+const first=audio.song
+assert(first.loop&&first.offset===.5)
+assert.equal(audio.musicGain.gain.target,far)
+game.enter()
+audio.ctx.currentTime=duration*3+1
+audio.onboard(game,false)
+assert.equal(audio.songTime(),1.5)
+assert.equal(audio.musicGain.gain.target,loud)
+game.select('cab')
+audio.onboard(game,false)
+assert(audio.musicGain.gain.target<loud/5)
+game.select('car')
+assert.equal(audio.onboard(game,true),warning)
+assert(audio.musicGain.gain.target>0&&audio.musicGain.gain.target<loud/4)
+audio.ctx.currentTime+=5
+audio.onboard(game,true)
+assert.equal(audio.musicGain.gain.target,loud)
+assert.equal(audio.songTime(),6.5)
+audio.update({paused:true})
+assert.equal(audio.songTime(10),6.5)
+audio.paused=false;audio._gate()
+audio.onboard(game,true)
+assert.equal(audio.song,first)
+audio.enable(false)
+assert(first.stopped)
+assert.equal(audio.songTime(duration+2),8.5)
+audio.enable(true)
+audio.onboard(game,true)
+const second=audio.song
+assert(second.loop&&second.offset===8.5)
+audio.journey(false)
+audio.onboard(game,true)
+assert(second.stopped&&!audio.song)
+audio.journey(true)
+audio.onboard(game,true)
+assert.equal(audio.song.offset,0)
 
 let counts=[],aisles=0,waiting=0,states=0
 for(const line of ['A','B','B1'])for(const reverse of [false,true]){

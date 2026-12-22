@@ -1,6 +1,6 @@
 import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=scale1'
 import {clamp,rand} from './engine.js'
-import {riders} from './passengers.js?v=folla1'
+import {riders} from './passengers.js?v=stornello1'
 
 // Metres in track coordinates. Each island is made from two back-to-back halves.
 // The renderer and the collision model share the same furniture placements.

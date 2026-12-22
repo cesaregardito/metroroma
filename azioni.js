@@ -1,0 +1,219 @@
+import {clamp,mix,rand,texture} from './engine.js'
+
+// A passenger's activity belongs to the passenger, not to the current camera.
+const solo=['paper','book','beer','music','pizza','watch','fan'],bench=[...solo,'sleep']
+export function activityFor(seed,seated){
+ const choice=rand(seed+245.78)
+ if(choice<.21)return 'rest'
+ if(choice<.42)return 'phone'
+ const choices=seated?bench:solo
+ return choices[Math.floor(rand(seed+77.33)*choices.length)]
+}
+
+// Pairs occupy two consecutive seats under the same window. Seat numbers and
+// the local X direction both reverse at the far end of the train.
+export function pairPassengers(row){
+ for(let i=1;i<row.length;i++){
+  const a=row[i-1],b=row[i]
+  if(Math.abs(b.k-a.k)!==1||rand(a.k+613.52)>.45)continue
+  const side=-Math.sign((b.z-a.z)*a.x)
+  const activity=rand(a.k+644.3)<.46?'couple':'chat'
+  Object.assign(a,{activity,side,sync:a.k})
+  Object.assign(b,{activity,side:-side,sync:a.k})
+  break
+ }
+}
+
+const period={beer:8.7,pizza:6.7,watch:10.1,chat:3.5,music:1.04,fan:1.36,
+ paper:5,book:5,sleep:5.8,couple:5.7,phone:4}
+export function gesture(activity,seed,side,seconds){
+ if(activity==='rest')return 0
+ const t=seconds/period[activity]+rand(seed+218.71)
+ let k=.5-.5*Math.cos(t*2*Math.PI)
+ if(activity==='beer'||activity==='pizza'||activity==='watch')k=clamp((k-.53)*2.65)
+ if(activity==='chat'&&side<0)k=1-k
+ // Quantise the pose, not time, so that both halves of a gesture share meshes.
+ return Math.round(k*14)/14
+}
+
+const news=[]
+function newspaper(front){
+ const page=front?0:1
+ if(!news[page])news[page]=texture(256,512,(c,w,h)=>{
+  c.scale(1,4/3)
+  const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
+  const type=(s,y,size,color)=>{
+   c.font='900 '+size+'px Georgia, serif';c.textAlign='center'
+   c.fillStyle=color;c.fillText(s,w/2,y,w-18)
+  }
+  rect(0,0,w,h,'#eee9d9')
+  if(!front){
+   rect(8,9,240,46,'#194e6a')
+   type('SPORT',44,34,'#fff7e2')
+   type('Derby rinviato',93,32,'#171c27')
+   type('L’arbitro cerca posto',123,24,'#171c27')
+   rect(10,135,236,99,'#428763')
+   c.strokeStyle='#e7e8d1';c.lineWidth=3;c.strokeRect(17,142,222,84)
+   c.beginPath();c.arc(128,184,30,0,Math.PI*2);c.stroke()
+   rect(127,142,3,84,'#e7e8d1')
+   for(let i=0;i<2;i++)for(let j=0;j<18;j++)
+    rect(10+120*i,245+7*j,113-(j%5===3?18:0),3,'#696973')
+   return
+  }
+  rect(8,9,240,46,'#962d29');type('ER BINARIO',44,34,'#fff7e2')
+  type('Arriva il bus,',93,35,'#171c27');type('era un miraggio',125,32,'#171c27')
+  rect(10,136,157,92,'#8ebbbf');rect(10,206,157,22,'#686771')
+  rect(25,159,124,47,'#bd3631');rect(28,163,118,22,'#303a47')
+  for(let i=0;i<5;i++)rect(29+i*23,163,2,22,'#dedfd8')
+  for(const x of [44,128]){
+   c.fillStyle='#242432';c.beginPath();c.arc(x,206,10,0,Math.PI*2);c.fill()
+  }
+  for(let i=0;i<3;i++)for(let j=i===2?0:14;j<34;j++)
+   rect(10+80*i,137+7*j,74-(j%6===4?15:0),3,'#696973')
+ })
+ return news[page]
+}
+const blend=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k))
+const plus=(a,b,r=1)=>a.map((v,i)=>v+r*b[i])
+const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a]
+const unit=p=>p.map(x=>x/(Math.hypot(...p)||1))
+const ink='#1c2533',metal='#d5dee0',gold='#ffd050'
+function tube(m,a,b,r,color,end=r,n=7,capped=false){
+ const v=unit(plus(b,a,-1)),u=unit(cross(v,Math.abs(v[1])<.9?[0,1,0]:[1,0,0])),w=cross(v,u)
+ let p,q
+ for(let i=0;i<=n;i++){
+  const t=i*Math.PI*2/n,d=plus(u.map(x=>x*Math.cos(t)),w,Math.sin(t))
+  const x=plus(a,d,r),y=plus(b,d,end)
+  if(i){
+   m.quad(p,x,y,q,color,.94-.12*d[2]+.08*d[1])
+   if(capped){m.quad(p,x,a,a,color,.83);m.quad(q,y,b,b,color,1.04)}
+  }
+  p=x;q=y
+ }
+}
+function bead(m,[x,y,z],r,color,h=r){
+ tube(m,[x,y-h,z],[x,y-h*.28,z],.007,color,r,6)
+ tube(m,[x,y-h*.28,z],[x,y+h*.51,z],r,color,r*.94,6)
+ tube(m,[x,y+h*.51,z],[x,y+h,z],r*.94,color,.006,6)
+}
+export function headphones(m){
+ for(const s of [-1,1]){
+  tube(m,[s*.115,1.56,-.03],[s*.101,1.664,-.029],.014,ink)
+  tube(m,[s*.101,1.66,-.029],[s*.045,1.71,-.029],.014,ink)
+  tube(m,[s*.103,1.546,-.03],[s*.14,1.546,-.03],.06,ink,.05,10,true)
+  tube(m,[s*.14,1.546,-.03],[s*.146,1.546,-.03],.04,gold,.04,10,true)
+ }
+ tube(m,[-.052,1.71,-.029],[.052,1.71,-.029],.014,ink)
+}
+
+// The hands and the props use one set of anchors. Dimensions here are in
+// body coordinates before scaling to the passenger's height and seat.
+export function arms(m,activity,k,side,seated,short,coat,skin,hue){
+ const sitting=s=>[s*.108,.965,-.282],hanging=s=>[s*.245,.795,-.105]
+ const hands={},elbows={}
+ for(const s of [-1,1]){
+  hands[s]=seated?sitting(s):hanging(s)
+  elbows[s]=[s*.235,1.045,seated?-.061:-.018]
+ }
+ const both=(w,y,z)=>{
+  for(const s of [-1,1]){
+   hands[s]=[s*w,y,z];elbows[s]=[s*.234,1.081,-.135]
+  }
+ }
+ if(activity==='phone'){
+  both(.055,1.227+.018*k,-.295)
+  m.box(0,1.19+.018*k,-.32,.09,.147,.019,ink)
+  m.box(-.023,1.3+.018*k,-.332,.023,.024,.01,'#68797f')
+ }else if(activity==='sleep'){
+  both(.093,.992,-.294)
+  for(const s of [-1,1])hands[s]=[-s*.076,.97+.034*s,-.22]
+ }else if(activity==='couple'){
+  hands[side]=[side*.279,.75+.238/hue,-.29]
+  elbows[side]=[side*.229,1.07,-.108]
+ }else if(activity==='chat'){
+  hands[side]=[side*(.205+.042*k),1+.263*k,-.29-.065*k]
+  elbows[side]=[side*.207,1.072,-.141]
+  if(k>.28){
+   const h=hands[side]
+   tube(m,h,plus(h,[.006*side,.066,-.039]),.018,skin,.012)
+  }
+ }else if(activity==='paper'||activity==='book'){
+  const paper=activity==='paper',w=paper?.213:.134,y=(paper?1.217:1.137)+.029*k
+  const h=paper?.162:.098,z=paper?-.392:-.357
+  both(w-.014,y-.032,z+.027)
+  for(const s of [-1,1]){
+   const page=(x,b)=>[s*x,y+b*h,z+.061*x/w-b*.049]
+   const left=s>0?0:w,right=w-left
+   const face=(l,r,t,b,c)=>m.quad(page(l,t),page(r,t),page(r,b),page(l,b),c,s>0?.96:1)
+   face(left,right,1,-1,paper?newspaper(s>0):s>0?'#266875':'#14475b')
+   if(!paper){
+    tube(m,page(0,1),page(w,1),.01,'#fff6de')
+    for(const j of [0,.28,.51]){
+     const a=page(.022,j),b=page(w-.022,j)
+     a[2]-=.003;b[2]-=.003;tube(m,a,b,.006,gold)
+    }
+   }
+  }
+ }else if(activity==='beer'){
+  const top=blend([.168,1.147,-.32],[.008,1.478,-.152],k)
+  const v=[0,-Math.cos(1.48*k),-Math.sin(1.48*k)]
+  const at=t=>plus(top,v,t),r=.037
+  tube(m,at(0),at(.16),r,metal,r,10,true)
+  tube(m,at(.008),at(.152),r+.001,'#007561',r+.001,10)
+  tube(m,at(.029),at(.088),r+.002,'#ffb72c',r+.002,10)
+  tube(m,at(.043),at(.072),r+.003,'#a11d27',r+.003,10)
+  hands[1]=plus(at(.113),[.031,0,.001])
+  elbows[1]=blend([.24,1.02,-.096],[.25,1.23,-.243],k)
+ }else if(activity==='pizza'){
+  const tip=blend([.08,1.26,-.228],[0,1.475,-.152],k)
+  const slice=(x,t)=>plus(tip,[x,-t*(.166-.065*k),-(.144+.04*k)*t])
+  const a=slice(-.086,1),b=slice(.086,1)
+  const base=p=>plus(p,[0,-.013,.003])
+  m.quad(base(a),base(b),base(tip),base(tip),'#d58932')
+  for(const p of [a,b])m.quad(p,tip,base(tip),base(p),'#de8833')
+  m.quad(a,b,tip,tip,'#ffcb44')
+  tube(m,a,b,.021,'#d08139',.021,7,true)
+  for(const [x,t] of [[-.04,.8],[.025,.69],[0,.39]]){
+   const cheese=(i)=>{
+    const a=i*Math.PI/4
+    return plus(slice(x+.02*Math.cos(a),t+.086*Math.sin(a)),[0,.003,-.002])
+   }
+   for(let i=0;i<4;i++)m.quad(cheese(i),cheese(i+1),cheese(7-i),cheese(8-i),'#c63728')
+  }
+  hands[1]=slice(.06,1);elbows[1]=[.234,1.039+k*.122,-.167]
+ }else if(activity==='watch'){
+  const a=hands[-1]=blend(hands[-1],[.058,1.217,-.31],k)
+  const b=elbows[-1]=blend(elbows[-1],[-.208,1.131,-.167],k)
+  tube(m,blend(a,b,.19),blend(a,b,.32),.057,ink)
+  const dial=plus(blend(a,b,.255),[0,.039,-.025])
+  tube(m,dial,plus(dial,[0,.018,-.012]),.033,metal,.033,10,true)
+  tube(m,plus(dial,[0,.018,-.012]),plus(dial,[0,.021,-.016]),.026,'#182230',.026,10,true)
+  hands[1]=blend(hands[1],[.054,1.27,-.28],k)
+  elbows[1]=blend(elbows[1],[.232,1.051,-.13],k)
+ }else if(activity==='fan'){
+  const pivot=hands[1]=[.13,1.172,-.305]
+  elbows[1]=[.247,1.028,-.136]
+  const rib=(i,r)=>{
+   const a=(i-6)*.18+.32,tilt=(k-.5)*.98
+   return plus(pivot,[r*Math.sin(a),r*Math.cos(a)*Math.cos(tilt),r*Math.cos(a)*Math.sin(tilt)])
+  }
+  for(let i=0;i<12;i++){
+   const band=(l,h,c)=>m.quad(rib(i,h),rib(i+1,h),rib(i+1,l),rib(i,l),c)
+   band(.065,.211,i%2?'#de234d':'#ff6953')
+   band(.211,.224,i%2?'#792654':'#992960')
+   tube(m,pivot,rib(i,.22),.003,gold,.002,4)
+  }
+  tube(m,pivot,rib(12,.22),.003,gold,.002,4)
+ }
+ for(const s of [-1,1]){
+  const shoulder=[s*.201+(activity==='couple'?side*.069:0),1.312,0],elbow=elbows[s],hand=hands[s]
+  const cuff=blend(shoulder,elbow,.67)
+  bead(m,shoulder,.076,coat,.067)
+  tube(m,shoulder,short?cuff:elbow,.079,coat,short?.075:.061)
+  if(short)tube(m,cuff,elbow,.055,skin,.049,7,true)
+  const sleeve=short?skin:coat
+  bead(m,elbow,short?.05:.061,sleeve)
+  tube(m,elbow,hand,short?.049:.062,sleeve,.039)
+  bead(m,hand,.047,skin,.05)
+ }
+}

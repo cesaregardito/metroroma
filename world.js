@@ -1,10 +1,10 @@
 import {poster} from './manifesti.js?v=roma47'
-import {fixtures} from './walking.js?v=scale1'
+import {fixtures} from './walking.js?v=stornello1'
 import {platformWidth} from './access.js?v=scale1'
 import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=scale1'
 import {overpass,marconiPortal,sharedPlatform} from './south.js?v=roma47'
 import {Mesh,rand,clamp,mix} from './engine.js'
-import {drawPassenger} from './passengers.js?v=folla1'
+import {drawPassenger} from './passengers.js?v=stornello1'
 import {common,finishes,sign} from './materials.js?v=roma50'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]

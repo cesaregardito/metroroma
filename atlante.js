@@ -1,7 +1,7 @@
 import {Renderer} from './engine.js'
-import {Train} from './train.js?v=scale1'
+import {Train} from './train.js?v=stornello1'
 import {centralPassage,landingView} from './access.js?v=scale1'
-import {World} from './world.js?v=scale1'
+import {World} from './world.js?v=stornello1'
 import {Route,assemble,lineColors} from './route.js?v=scale1'
 import {campaign,printPoster} from './manifesti.js?v=roma47'
 
@@ -104,7 +104,7 @@ function view(){
  el('stairs').hidden=stop.layout!=='split'
  el('stairs').setAttribute('aria-pressed',landing)
  const terminal=stop===route.stops.at(-1)
- el('play').href='./?v=scale1&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
+ el('play').href='./?v=stornello1&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
  el('exit').textContent=stop.layout==='split'?'Passaggi':'Accesso'
  el('flip').textContent='Altro lato ⇄'
  el('platform').setAttribute('aria-pressed',!portal)
