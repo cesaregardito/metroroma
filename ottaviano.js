@@ -1,8 +1,8 @@
-import {printPanel} from './segnaletica.js?v=cartelli'
+import {printPanel} from './segnaletica.js?v=pulizia'
 // Ottaviano after the 2025 renovation. Local x runs along the platform and
 // positive z points through the back wall. Each 10 m section shares materials.
-import {Mesh,texture,rand} from './engine.js?v=cartelli'
-import {poster} from './manifesti.js?v=dieci'
+import {Mesh,texture,rand} from './engine.js?v=pulizia'
+import {poster} from './manifesti.js?v=pulizia'
 
 const burgundy='#672529',white='#fffcf2',yellow='#fdb920',steel='#91918f'
 function rect(c,col,x,y,w,h){c.fillStyle=col;c.fillRect(x,y,w,h)}
@@ -137,7 +137,7 @@ function materials(t,lepanto){
    rect(c,'#c82b22',0,0,64,256)
    for(const [i,l] of [...'SOS'].entries())write(c,l,white,10,48+i*78,44,55)
   }),
-  fan:texture(256,256,(c,w,h)=>{
+  fan:texture(256,256,c=>{
    c.translate(128,128)
    c.fillStyle='#484846';c.beginPath();c.arc(0,0,127,0,Math.PI*2);c.fill()
    for(let i=0;i<9;i++){
@@ -254,7 +254,7 @@ function suspended(h,t,at,lights){
   h.side(x+b*.098,3.454,z-b*.745,z+b*.745,.401,t.led,1.19)
  }
 }
-export function ottaviano(h,r,s,tr,i,other,gate){
+export function ottaviano({h,r,s,t:tr,i,other,gate}){
  const t=materials(tr,s.code==='A07'),end=s.back,lepanto=s.code==='A07',side=other?-s.side:s.side
  const bay=r.reverse?r.half/5-1-i:i,far=other!==r.reverse
  h.flat(1.07,-5,5,1.52,end,t.dark)

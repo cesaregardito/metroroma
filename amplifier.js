@@ -1,10 +1,11 @@
-import {Mesh,texture} from './engine.js'
+import {speaker} from './carriage.js?v=pulizia'
+import {Mesh,texture} from './engine.js?v=pulizia'
 
 // A small battery PA in the third carriage, facing down the aisle.
 let model
 export function amplifier(){
  if(model)return model
- const m=new Mesh((x,y,z)=>[1.07+z,1.078+y,-7.06-x])
+ const m=new Mesh((x,y,z)=>[speaker.x+z,1.078+y,speaker.z-x])
  const body='#1f2229',trim='#454650',metal='#acb1b8',amber='#ffa13d'
  m.flat(.003,-.18,.18,-.21,.21,'#74746f')
  m.flat(.005,-.151,.151,-.177,.177,'#535451')

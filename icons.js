@@ -20,8 +20,7 @@ const icons={
  skip:'<path fill="currentColor" stroke="none" d="M4 4v16l13-8z"/><path d="M19 5v14" stroke-width="3"/>',
  horn:'<path d="M3 7h6l9-4v14l-9-4H3zM6 13l2 7h4l-2-6m11-7v6"/>',
  reset:'<path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/>',
- minus:'<path d="M4 12h16"/>',plus:'<path d="M4 12h16M12 4v16"/>',
- look:'<circle cx="12" cy="12" r="4"/><path d="M2 12q10-16 20 0-10 16-20 0z"/>',
+ minus:'<path d="M4 12h16"/>',
  swap:'<path d="M3 7h17l-4-4M21 17H4l4 4"/>'
 }
 export function icon(name){return '<svg xmlns="http://www.w3.org/2000/svg" class="svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'}

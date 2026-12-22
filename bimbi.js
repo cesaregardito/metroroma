@@ -1,6 +1,6 @@
-import {Mesh,rand} from './engine.js'
-import {head} from './profili.js?v=bimbi'
-import {armSwing,gait} from './passo.js?v=bimbi'
+import {Mesh,rand,recentCache} from './engine.js?v=pulizia'
+import {head} from './profili.js?v=pulizia'
+import {armSwing,gait} from './passo.js?v=pulizia'
 
 // Sizes are relative to a 1.20 m child. The head grows much less than
 // the limbs. Seated models scale around the bench, leaving feet dangling.
@@ -10,7 +10,7 @@ const styles=[
  ['#8363bc','#f9de8d','#3a4163'],['#d8577c','#ffd3bf','#315571'],
  ['#409169','#fbe4a9','#433e58'],['#388cca','#e8f4eb','#22334e']
 ]
-const models=new Map(),sole='#f6eddc'
+const getModel=recentCache(128),sole='#f6eddc'
 const circles=[]
 function form(m,x,z,rows,color,n=8,shade=.81){
  const rim=circles[n]??=Array.from({length:n},(_,i)=>{
@@ -117,13 +117,7 @@ function model({variant:id,skin,girl,seated,activity},far){
 
 export function drawChild(g,p,lit,c,far){
  const key=[c.variant,c.skin,+c.seated,c.activity,+far].join('/')
- let mesh=models.get(key)
- if(mesh)models.delete(key)
- else{
-  mesh=model(c,far)
-  if(models.size>=128)models.delete(models.keys().next().value)
- }
- models.set(key,mesh)
+ const mesh=getModel(key,()=>model(c,far))
  if(c.activity==='walk')mesh(g,p,lit,c.stride,c.pace,c.span)
  else g.draw(mesh,p,lit)
 }

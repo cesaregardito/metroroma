@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
-import {assemble,Route} from './route.js'
-import {Service} from './service.js'
-import {isArcade,currentExit,exitVector} from './access.js'
+import {assemble,Route} from './route.js?v=pulizia'
+import {Service} from './service.js?v=pulizia'
+import {isArcade,currentExit,exitVector} from './access.js?v=pulizia'
 
 const url=n=>new URL('./'+n+'.json',import.meta.url),load=n=>JSON.parse(readFileSync(url(n),'utf8'))
 const a=load('access')

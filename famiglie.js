@@ -1,7 +1,8 @@
-import {appearance,skinTone} from './profili.js?v=bimbi'
-import {platformWidth,isArcade} from './access.js?v=bimbi'
-import {clamp,rand} from './engine.js'
-import {activityFor} from './azioni.js?v=bimbi'
+import {lastCar,doorDistance,rowCenter,seatIndex,seatPosition,concertCar} from './carriage.js?v=pulizia'
+import {appearance,skinTone} from './profili.js?v=pulizia'
+import {platformWidth,isArcade,bayLength} from './access.js?v=pulizia'
+import {rand} from './engine.js?v=pulizia'
+import {activityFor} from './azioni.js?v=pulizia'
 
 // Use the original saloon coordinates, including the reversed rear car.
 // Each window has just three usable seats (the first is by a handrail),
@@ -11,7 +12,7 @@ export function trainFamilies(cars,opposite=false){
  let adults=0
  cars.forEach((people,j)=>{
   adults+=people.length
-  const flip=j===5?-1:1,rows=new Map()
+  const flip=j===lastCar?-1:1,rows=new Map()
   for(const p of people){
    if(p.totti)continue
    const action=p.activity||activityFor(p.k,p.seated)
@@ -20,17 +21,17 @@ export function trainFamilies(cars,opposite=false){
    if(!p.seated){
     // Standing riders are by the end windows. Keep to the wall on
     // the gangway side of the adult, clear of the performer's area.
-    if(action==='paper'||(j===2&&!opposite&&p.z<0))continue
+    if(action==='paper'||(j===concertCar&&!opposite&&p.z<0))continue
     const z=p.z+Math.sign(p.z)*.55
     rows.set(p,{p,child:{x,z,yaw,seated:false},score:2+rand(p.k+81)})
     continue
    }
-   const centre=4*Math.round(flip*p.z/4),row=x+':'+centre
-   const seat=Math.round((flip*p.z-centre+.85)/.566)
+   const centre=rowCenter(flip*p.z),row=x+':'+centre
+   const seat=seatIndex(centre,flip*p.z)
    for(const direction of [-1,1]){
     const next=seat+direction
     if(next<1||next>3)continue
-    const z=flip*(centre-.85+next*.566)
+    const z=flip*seatPosition(centre,next)
     if(people.some(q=>q.x===x&&Math.abs(q.z-z)<.01))continue
     const score=(action==='paper'?6.5:0)+rand(p.k+38.5*direction)
     if(!rows.has(row)||score<rows.get(row).score)rows.set(row,{p,child:{x,z,yaw,seated:true},score})
@@ -81,17 +82,16 @@ export function platformFamilies(route,s,{walkers,bays},other){
  waiting.sort((a,b)=>a.score-b.score)
  for(const {p,i,bay} of waiting){
   if(left<=0)break
-  const sign=rand(p.k+39.71)<.5?-1:1,base=10*i-route.half
+  const sign=rand(p.k+39.71)<.5?-1:1,base=bayLength*i-route.half
   const offsets=p.seated?[[0,1]]:[[Math.cos(p.yaw),-Math.sin(p.yaw)],[0,1],[.65,.76],[.65,-.76],[1,0]]
   for(const [dx,dz] of offsets){
    for(const a of [sign,-sign]){
     const x=p.x+a*dx*.56,z=p.z+a*dz*.56,along=base+z
-    if(z<.42||z>9.58)continue
+    if(z<.42||z>bayLength-.42)continue
     if(!p.seated){
      const across=(x-origin)*side
      if(across<3.55||across>1.52+width-.36||Math.abs(along)>55.2)continue
-     const local=along-45+18*clamp(Math.round((45-along)/18),0,5)
-     if(Math.abs(local-(clamp(Math.round((local+6)/4),0,3)*4-6))<.96)continue
+     if(doorDistance(along)<.96)continue
      if(s.layout==='island'&&s.gates.some(g=>Math.abs(along-g.z)<7.46))continue
      if(arcade&&(Math.abs(along)>53.8||Math.abs(along-Math.round(along/5)*5)<1.17||across>4))continue
      if(eur&&!arcade&&Math.abs(along-Math.round(along/10)*10)<1.07&&across>4.1)continue

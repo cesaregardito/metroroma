@@ -1,4 +1,4 @@
-import {clamp,mix,rand,texture} from './engine.js'
+import {clamp,mix,rand,texture} from './engine.js?v=pulizia'
 
 // A passenger's activity belongs to the passenger, not to the current camera.
 const solo=['paper','book','beer','music','pass','watch','fan'],bench=[...solo,'sleep']

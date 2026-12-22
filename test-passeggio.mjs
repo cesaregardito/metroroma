@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {assemble,Route} from './route.js'
-import {Service} from './service.js'
-import {moveWalkers} from './banchina.js'
-import {platformLayout} from './walking.js?v=bimbi'
-import {riders} from './passengers.js?v=bimbi'
-import {shirts} from './maglie.js'
+import {assemble,Route} from './route.js?v=pulizia'
+import {Service} from './service.js?v=pulizia'
+import {moveWalkers} from './banchina.js?v=pulizia'
+import {platformLayout} from './walking.js?v=pulizia'
+import {riders} from './passengers.js?v=pulizia'
+import {shirts} from './maglie.js?v=pulizia'
 
 const data=name=>JSON.parse(readFileSync(name+'.json','utf8'))
 const network=assemble(data('track'),data('styles'),data('access')),shapes=data('shapes')

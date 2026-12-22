@@ -1,14 +1,17 @@
 // A fictional street guitarist. Coordinates are metres above the carriage floor.
-import {Mesh,mix,clamp} from './engine.js'
-import {guitar} from './guitar.js'
-import {playing} from './rhythm.js?v=casuale'
+import {Mesh,mix,clamp} from './engine.js?v=pulizia'
+import {guitar} from './guitar.js?v=pulizia'
+import {playing} from './rhythm.js?v=pulizia'
 
-const skin='#bd7d56',light='#ce9068',dark='#8f5239',hair='#382422',ink='#24252b'
+const skin='#bd7d56',light='#ce9068',hair='#382422',ink='#24252b'
 const shirt='#27665e',trim='#174741',tee='#eee4cc',jeans='#344057',rust='#c34925'
 const {cos,sin,PI}=Math,turn=PI*2
 const offset=(a,b,s=1)=>a.map((v,i)=>v+b[i]*s)
 const lerp=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k))
-const unit=a=>a.map(v=>v/(Math.hypot(...a)||1))
+function unit(a){
+ const length=Math.hypot(...a)||1
+ return a.map(v=>v/length)
+}
 const cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u]
 
 // A loft for tapered clothing, heads and shoes. The last two coordinates in
@@ -39,7 +42,7 @@ function bead(m,[x,y,z],r,c,h=r,d=r,n=7){
  shape(m,c,[[y-h,0,0,x,z],[y-h*.53,r*.85,d*.85,x,z],[y+h*.39,r,d,x,z],[y+h,.01*r,.01*d,x,z]],n)
 }
 function face(m,openness,t){
- const blink=Math.cos(t*2.15)>.991,eye=blink?.0018:.006
+ const blink=cos(t*2.15)>.991,eye=blink?.0018:.006
  // Ears, jaw, nose, eyelids and a separate mouth, articulated on each vowel.
  shape(m,skin,[[.025,.044,.047,0,.048],[.068,.086,.084,0,.026],[.116,.098,.107,0,.009],[.199,.099,.108,0,-.002],[.236,.071,.085]],14)
  shape(m,hair,[[.008-.011*openness,.01,.02,0,.065],[.022-.011*openness,.057,.063,0,.051],[.061,.084,.093,0,.017],[.081,.089,.092,0,.009]],12)
@@ -91,10 +94,9 @@ function performer(seconds,idle){
  for(const s of [-1,1]){
   const x=s*.167,z=s*.062
   for(const [w,d,y,col] of [[.14,.206,.003,'#81817d'],[.11,.178,.005,'#72736e'],[.081,.153,.006,'#555651']]){
-   for(let j=0;j<10;j++){
-    const side=k=>[x+w*cos(turn*k/10),y,z+.048+d*sin(turn*k/10)]
-    m.quad([x,y,z+.048],side(j),side(j+1),[x,y,z+.048],col)
-   }
+   const side=k=>[x+w*cos(turn*k/10),y,z+.048+d*sin(turn*k/10)]
+   const centre=[x,y,z+.048]
+   for(let j=0;j<10;j++)m.quad(centre,side(j),side(j+1),centre,col)
   }
   shape(m,jeans,[[.097,.075,.082,x,z],[.18,.071,.071,x,z],[.4,.069,.077,x+s*.009,z+.035+drop*.046],[.47,.077,.089,x,z+.062+drop*.056],[.68,.092,.101,x*.81+hip*.5,z*.6+.02],[.89+bob,.103,.119,s*.092+hip,0],[.94+bob,.086,.117,s*.075+hip,0]],8)
   shape(m,tee,[[0,.079,.152,x,z+.055],[.036,.084,.158,x,z+.055],[.044,.082,.155,x,z+.05]],8)
@@ -111,14 +113,15 @@ function performer(seconds,idle){
   m.quad([s*.086,1.484,.013],[s*.128,1.432,.087],[s*.099,1.347,.151],[s*.064,1.404,.141],shirt,1.14)
  }
  const yaw=.23+.17*sin(pulse/8),nod=.058*beat*cos(pulse+.4)-.07
+ const cy=cos(yaw),sy=sin(yaw),cn=cos(nod),sn=sin(nod)
  m.transform=(x,y,z)=>{
-  const v=z*cos(nod)+y*sin(nod)
-  return chest(x*cos(yaw)+v*sin(yaw),1.482+y*cos(nod)-z*sin(nod),.03+v*cos(yaw)-x*sin(yaw))
+  const v=z*cn+y*sn
+  return chest(x*cy+v*sy,1.482+y*cn-z*sn,.03+v*cy-x*sy)
  }
  face(m,mouth,active?seconds:idle)
  // The sound hole and both wrists share this moving coordinate system.
- const angle=.322+.032*beat*sin(pulse/4+.8)
- const inst=(x,y,z)=>chest(.021-x*cos(angle)+y*sin(angle),1.068+x*sin(angle)+y*cos(angle),.246+z)
+ const angle=.322+.032*beat*sin(pulse/4+.8),ca=cos(angle),sa=sin(angle)
+ const inst=(x,y,z)=>chest(.021-x*ca+y*sa,1.068+x*sa+y*ca,.246+z)
  m.transform=undefined
  const strap='#5b3829'
  m.quad(chest(-.182,1.46,-.04),chest(-.126,1.466,-.039),chest(-.124,1.396,.118),chest(-.178,1.39,.111),strap)

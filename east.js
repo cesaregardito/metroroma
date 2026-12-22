@@ -1,5 +1,5 @@
-import {nameplate,stripRatio} from './segnaletica.js?v=cartelli'
-import {texture,rand} from './engine.js'
+import {nameplate,stripRatio} from './segnaletica.js?v=pulizia'
+import {texture,rand} from './engine.js?v=pulizia'
 
 // All coordinates here are in a ten-metre platform bay. Negative depth
 // faces the running tunnel. Keep its narrowest point beyond the train.
@@ -157,7 +157,7 @@ function ceilingSlabs(h,lo,hi,y,color,step=2.5){
  h.flat(y,-5,5,lo,hi,color)
  for(let x=-5;x<4.99;x+=step)h.flat(y-.006,x,x+.019,lo,hi,'#645f59')
 }
-export function east(m,r,s,a,t,h,end,d,i,other,gate){
+export function east({s,a,t,h,end,i,other,gate}){
  if(s.code!=='A19'&&s.code!=='A22')stoneBay(h,s,t,end,gate)
  if(gate&&/^(A16|A17|A18|A23|A27)$/.test(s.code)){
   const depth=gate.cross?gate.pier:gate.hall||gate.lift?gate.end:gate.start

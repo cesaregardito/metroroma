@@ -1,9 +1,9 @@
-import {Renderer} from './engine.js?v=cartelli'
-import {Train} from './train.js?v=bimbi'
-import {centralPassage,landingView} from './access.js?v=bimbi'
-import {World} from './world.js?v=bimbi'
-import {Route,assemble,lineColors} from './route.js?v=bimbi'
-import {campaign,printPoster} from './manifesti.js?v=dieci'
+import {Renderer} from './engine.js?v=pulizia'
+import {Train} from './train.js?v=pulizia'
+import {centralPassage,previewGate,landingView} from './access.js?v=pulizia'
+import {World} from './world.js?v=pulizia'
+import {Route,assemble,lineColors} from './route.js?v=pulizia'
+import {campaign,printPoster} from './manifesti.js?v=pulizia'
 
 const el=id=>document.getElementById(id)
 const canvas=el('model'),dialog=el('lightbox')
@@ -95,7 +95,7 @@ function view(){
  stop=route.stops.find(s=>s.code===code)
  if(stop!==previous){
   const gates=stop.gates
-  const preferred=centralPassage(stop)||gates.filter(k=>k.axial).sort((a,b)=>Math.abs(a.z)-Math.abs(b.z))[0]||gates.find(k=>k.twin||k.type==='interchange')||gates.find(k=>!k.lift&&!k.hall)||gates[0]
+  const preferred=previewGate(stop)||gates.find(k=>k.twin||k.type==='interchange')||gates.find(k=>!k.lift&&!k.hall)||gates[0]
   el('gate').replaceChildren(...gates.map((g,i)=>new Option((i+1)+' · '+g.label+(g.lift?'':' · '+gateType[g.type]+(g.down?' in discesa':'')),i)))
   el('gate').value=gates.indexOf(preferred)
  }
@@ -104,9 +104,8 @@ function view(){
  el('stairs').hidden=stop.layout!=='split'
  el('stairs').setAttribute('aria-pressed',landing)
  const terminal=stop===route.stops.at(-1)
- el('play').href='./?v=bimbi&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
+ el('play').href='./?v=pulizia&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
  el('exit').textContent=stop.layout==='split'?'Passaggi':'Accesso'
- el('flip').textContent='Altro lato ⇄'
  el('platform').setAttribute('aria-pressed',!portal)
  el('exit').setAttribute('aria-pressed',portal&&!landing)
  el('direction').textContent=(terminal?'Arrivo da '+route.first:'Verso '+route.dest)+' · Trascina la vista per ruotarla.'

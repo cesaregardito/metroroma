@@ -1,6 +1,6 @@
-import {giubileo} from './timing.js?v=cammino'
-import {destra,urtima,stamattina} from './tempi.js?v=osterie'
-import {osterie} from './osterie.js?v=cammino'
+import {giubileo} from './timing.js?v=pulizia'
+import {destra,urtima,stamattina} from './tempi.js?v=pulizia'
+import {osterie} from './osterie.js?v=pulizia'
 
 // Fior de limone. The other recordings supply their own vocal timings.
 const chords=["G","D7","G","G","C","G","D7","G","C","G","D","D7","Em","C","D7","G"]

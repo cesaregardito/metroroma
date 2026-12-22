@@ -1,4 +1,4 @@
-import {texture} from './engine.js?v=cartelli'
+import {texture} from './engine.js?v=pulizia'
 
 const ink='#131e31',paper='#fffdf5',here='#b51924'
 const colours={A:'#e4510b',B:'#1555a1',B1:'#008495',C:'#178051'}

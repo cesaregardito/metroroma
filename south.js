@@ -1,6 +1,6 @@
-import {poster} from './manifesti.js?v=dieci'
-import {sign} from './materials.js?v=cartelli'
-import {texture,rand} from './engine.js?v=cartelli'
+import {poster} from './manifesti.js?v=pulizia'
+import {sign} from './materials.js?v=pulizia'
+import {texture,rand} from './engine.js?v=pulizia'
 
 const warm='#fff4c9',dark='#29292a',tube='#254a68',iron='#636566'
 
@@ -81,7 +81,7 @@ function blueMarker(){
   for(let x of [38,71]){c.beginPath();c.roundRect(x,27,19,55,9);c.fill();c.fillRect(x+1,86,17,13)}
  })
 }
-export function south(m,r,s,a,t,h,end,d,i,other,gate){
+export function south({r,s,a,t,h,end,d,i,other,gate}){
  const bay=r.reverse?14-i:i,west=other!==r.reverse
  if(s.code==='B15'){
   // Suspended conduits under the two separate platform canopies.

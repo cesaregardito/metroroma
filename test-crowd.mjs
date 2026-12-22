@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import {assemble,Route} from './route.js'
-import {Service} from './service.js'
-import {riders,drawPassenger} from './passengers.js'
-import {appearance,bodyFor} from './profili.js?v=bimbi'
-import {rand} from './engine.js'
-import {activityFor,gesture,passLift,searchSeconds} from './azioni.js'
-import {guestDraw} from './atmosphere.js'
-import {shirts,shirtNumber} from './maglie.js'
-import {songs,songAt,duration,playing,verseAt,concertOpener} from './rhythm.js'
+import {assemble,Route} from './route.js?v=pulizia'
+import {Service} from './service.js?v=pulizia'
+import {riders,drawPassenger} from './passengers.js?v=pulizia'
+import {appearance,bodyFor} from './profili.js?v=pulizia'
+import {rand} from './engine.js?v=pulizia'
+import {activityFor,gesture,passLift,searchSeconds} from './azioni.js?v=pulizia'
+import {guestDraw} from './atmosphere.js?v=pulizia'
+import {shirts,shirtNumber} from './maglie.js?v=pulizia'
+import {songs,songAt,duration,playing,verseAt,concertOpener} from './rhythm.js?v=pulizia'
 
 const load=name=>JSON.parse(fs.readFileSync(name+'.json'))
 const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes')

@@ -1,8 +1,9 @@
-import {platformFamilies} from './famiglie.js?v=bimbi'
-import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=bimbi'
-import {clamp,rand} from './engine.js'
-import {riders} from './passengers.js?v=bimbi'
-import {makeWalkers} from './banchina.js?v=bimbi'
+import {lastCar,carCenter,nearestCar,nearestDoor,doorDistance,seatRows,concertCar,speaker} from './carriage.js?v=pulizia'
+import {platformFamilies} from './famiglie.js?v=pulizia'
+import {platformWidth,gateObstacles,stationArea,isArcade,bayLength} from './access.js?v=pulizia'
+import {clamp,rand} from './engine.js?v=pulizia'
+import {riders} from './passengers.js?v=pulizia'
+import {makeWalkers} from './banchina.js?v=pulizia'
 
 // Metres in track coordinates. Each island is made from two back-to-back halves.
 // The renderer and the collision model share the same furniture placements.
@@ -39,8 +40,7 @@ function fixtures(route,stop,i,d,seed,other){
  for(let n=0;wanted&&n<20;n++){
   const k=seed+129*n+49,z=.72+rand(k)*(d-1.44),along=i*d-route.half+z
   if(Math.abs(along)>55.2)continue
-  const local=along-carCenter(nearestCar(along))
-  if(Math.abs(local-(clamp(Math.round((local+6)/4),0,3)*4-6))<1.02)continue
+  if(doorDistance(along)<1.02)continue
   if(island&&stop.gates.some(g=>Math.abs(along-g.z)<7.46))continue
   // Wait beyond the walkers. At the EUR arcades stand between piers.
   if(arcade&&(Math.abs(along)>53.8||Math.abs(along-Math.round(along/5)*5)<1.17))continue
@@ -60,9 +60,9 @@ export function platformLayout(route,stop,other=false){
  if(!sides){sides=[];layouts.set(stop,sides)}
  const id=+other
  if(!sides[id]){
-  const bays=Array.from({length:route.half/5},(_,i)=>{
-   const seed=Math.round(stop.s+10*i-route.half+5)+711
-   return fixtures(route,stop,i,10,seed+(other?33:0),other)
+  const bays=Array.from({length:2*route.half/bayLength},(_,i)=>{
+   const seed=Math.round(stop.s+bayLength*(i+.5)-route.half)+711
+   return fixtures(route,stop,i,bayLength,seed+(other?33:0),other)
   })
   const walkers=makeWalkers(route,stop,bays,other)
   sides[id]={bays:bays.map(b=>b.filter(item=>!item.moving)),walkers}
@@ -71,15 +71,13 @@ export function platformLayout(route,stop,other=false){
  return sides[id]
 }
 const radius=.25, platformEdge=1.52+radius, carWall=1.03, gravity=9.81
-const carCenter=j=>45-18*j
-export const nearestCar=z=>clamp(Math.round((45-z)/18),0,5)
 function obstacles(route,stop){
  const blocks=[...gateObstacles(route,stop),{kind:'stop sign',x:stop.side*2.36,z:route.half-.6,w:.42,depth:.06}]
  for(const other of stop.layout==='island'?[false,true]:[false]){
   const {bays,walkers}=platformLayout(route,stop,other)
   for(const [i,bay] of bays.entries())for(const a of bay){
-   blocks.push({...a,z:10*i-route.half+a.z})
-   if(a.child&&!a.child.seated)blocks.push({...a.child,z:10*i-route.half+a.child.z})
+   blocks.push({...a,z:bayLength*i-route.half+a.z})
+   if(a.child&&!a.child.seated)blocks.push({...a.child,z:bayLength*i-route.half+a.child.z})
   }
   blocks.push(...walkers)
   for(const p of walkers)if(p.child)blocks.push(p.child)
@@ -98,8 +96,8 @@ function separate(p,b){
  const len=Math.hypot(ax,az)
  if(len>0&&len<r){p.x+=ax*(r/len-1);p.z+=az*(r/len-1)}
 }
-const seats=[],speaker={x:1.07,z:-7.06,w:.35,depth:.37},busker={x:.805,z:-7.88,w:.68,depth:.65}
-for(const side of [-1,1])for(const z of [-4,0,4])seats.push({x:side*.97,z,w:.8,depth:2.30})
+const seats=[],busker={x:.805,z:-7.88,w:.68,depth:.65}
+for(const side of [-1,1])for(const z of seatRows)seats.push({x:side*.97,z,w:.8,depth:2.30})
 export class Walker{
  constructor(){
   this.x=0;this.z=0;this.car=0;this.travel=0;this.speed=0
@@ -145,7 +143,7 @@ export class Walker{
   const p={x:this.x+dx,z:this.z+dz}
   const j=platform?nearestCar(p.z-offset):this.car,center=carCenter(j)+offset
   const localZ=platform?p.z-center:p.z
-  const door=clamp(Math.round((localZ+6)/4),0,3)*4-6
+  const door=nearestDoor(localZ)
   const open=!u.driver&&!u.ended&&u.state==='dwell'&&u.door===1
   const between=side*this.x>carWall+.0001&&side*this.x<platformEdge-.0001&&
    Math.abs(this.z-(platform?center:0)-door)<=.46001
@@ -169,13 +167,13 @@ export class Walker{
   }else{
    p.x=side*clamp(x,-carWall,allowed?platformEdge:carWall)
    p.z=clamp(p.z,-8.32,j===0?7.14:8.32)
-   if(j===5)p.z=Math.max(p.z,-7.14)
+   if(j===lastCar)p.z=Math.max(p.z,-7.14)
    for(const b of seats)separate(p,b)
    for(const b of riders(u.r,j))if(!b.seated){
     separate(p,b)
     if(b.child)separate(p,b.child)
    }
-   if(u.concert&&j===2){separate(p,speaker);separate(p,busker)}
+   if(u.concert&&j===concertCar){separate(p,speaker);separate(p,busker)}
    // A passenger or a seat can push us back towards the wall. Only a
    // genuine doorway can extend the walking area beyond the saloon.
    p.x=side*clamp(side*p.x,-carWall,allowed?platformEdge:carWall)

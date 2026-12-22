@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {assemble,Route} from './route.js'
-import {centralPassage,currentExit,landingView} from './access.js'
-import {Service} from './service.js'
-import {drawEscalator} from './architecture.js'
+import {assemble,Route} from './route.js?v=pulizia'
+import {centralPassage,currentExit,landingView} from './access.js?v=pulizia'
+import {Service} from './service.js?v=pulizia'
+import {drawEscalator} from './architecture.js?v=pulizia'
 
 const load=name=>JSON.parse(readFileSync(name+'.json','utf8'))
 const network=assemble(load('track'),load('styles'),load('access'))

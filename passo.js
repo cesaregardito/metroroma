@@ -1,5 +1,5 @@
-import {Mesh,clamp} from './engine.js'
-import {arms} from './azioni.js?v=bimbi'
+import {Mesh,clamp} from './engine.js?v=pulizia'
+import {arms} from './azioni.js?v=pulizia'
 
 const {sin,cos,sqrt,PI}=Math
 const smooth=x=>x*x*(3-2*x)

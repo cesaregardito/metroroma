@@ -1,4 +1,4 @@
-import {rand} from './engine.js'
+import {rand} from './engine.js?v=pulizia'
 
 export function skinTone(palette){
  const shade=rand(palette+5)

@@ -3,6 +3,22 @@ const near=.072, far=245, white='#ffffff';
 export const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n))
 export const mix=(a,b,t)=>a+(b-a)*t
 export const rand=(n)=>{let k=Math.sin(n*173.47+18.326)*45581.454;return k-Math.floor(k)}
+// Independent least-recently-used caches keep models and canvases bounded.
+// A hit moves the entry to the back of the insertion-ordered map.
+export function recentCache(limit){
+ const entries=new Map()
+ return (key,create)=>{
+  let value=entries.get(key)
+  if(value!==undefined)entries.delete(key)
+  else{
+   value=create()
+   if(entries.size>=limit)entries.delete(entries.keys().next().value)
+  }
+  entries.set(key,value)
+  return value
+ }
+}
+
 const colors=new Map()
 function rgb(s){
  if(!colors.has(s)){
@@ -90,15 +106,18 @@ function gpu(gl){
  function flush(t,b){
   if(!b.length)return
   t=t||blank
-  if(!store.has(t)){
-   let tx=gl.createTexture();store.set(t,{tx,revision:t.revision});gl.bindTexture(gl.TEXTURE_2D,tx)
+  let cached=store.get(t)
+  if(!cached){
+   const tx=gl.createTexture()
+   cached={tx,revision:t.revision}
+   store.set(t,cached)
+   gl.bindTexture(gl.TEXTURE_2D,tx)
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,t.c)
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
    // Keep the letters sharp when looking down the platform at a shallow angle.
    if(t.print&&samples>1)gl.texParameterf(gl.TEXTURE_2D,anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,samples)
    gl.generateMipmap(gl.TEXTURE_2D)
   }else{
-   const cached=store.get(t)
    gl.bindTexture(gl.TEXTURE_2D,cached.tx)
    if(cached.revision!==t.revision){
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,t.c)
@@ -106,7 +125,7 @@ function gpu(gl){
     cached.revision=t.revision
    }
   }
-  store.get(t).seq=seq
+  cached.seq=seq
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b),gl.STREAM_DRAW)
   gl.drawArrays(gl.TRIANGLES,0,b.length/8)
  }
@@ -202,6 +221,7 @@ function raster(ctx){
  }
  return {start,polygon,finish(){ctx.putImageData(frame,0,0)}}
 }
+const triangles=[0,1,2,0,2,3]
 export class Renderer{
  constructor(canvas){
   this.canvas=canvas
@@ -240,7 +260,7 @@ export class Renderer{
     if(out)continue
     let r=data[j+14]*lit,g=data[j+15]*lit,b=data[j+16]*lit
     if(this.gl){
-     for(let k of [0,1,2,0,2,3]){
+     for(const k of triangles){
       let a=q[k];buf.push(a[0],a[1],a[2],a[3],a[4],r,g,b)
      }
     }else this.cpu.polygon(q,tex,r,g,b)

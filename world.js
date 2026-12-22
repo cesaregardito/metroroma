@@ -1,13 +1,13 @@
-import {stripRatio} from './segnaletica.js?v=cartelli'
-import {poster} from './manifesti.js?v=dieci'
-import {platformLayout} from './walking.js?v=bimbi'
-import {moveWalkers} from './banchina.js?v=bimbi'
-import {platformWidth} from './access.js?v=bimbi'
-import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=bimbi'
-import {overpass,marconiPortal,sharedPlatform} from './south.js?v=cartelli'
-import {Mesh,rand,clamp,mix} from './engine.js?v=cartelli'
-import {drawPassenger} from './passengers.js?v=bimbi'
-import {common,finishes,sign} from './materials.js?v=cartelli'
+import {stripRatio} from './segnaletica.js?v=pulizia'
+import {poster} from './manifesti.js?v=pulizia'
+import {platformLayout} from './walking.js?v=pulizia'
+import {moveWalkers} from './banchina.js?v=pulizia'
+import {platformWidth} from './access.js?v=pulizia'
+import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=pulizia'
+import {overpass,marconiPortal,sharedPlatform} from './south.js?v=pulizia'
+import {Mesh,rand,clamp,mix} from './engine.js?v=pulizia'
+import {drawPassenger} from './passengers.js?v=pulizia'
+import {common,finishes,sign} from './materials.js?v=pulizia'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]
 function tube(m,x,y,r,w,d,mat,light=.8,f=0,t=Math.PI,n=12){
@@ -36,18 +36,42 @@ function bench(m,x,z,side,sculpt){
  }
  for(let i of [-.61,.61])m.box(x,1.07,z+i,.27,.41,.075,'#424347')
 }
-function platform(m,s,a,t,side,origin,d,index,other,route,seed){
+// Opposite faces point in opposite directions. Only the exit signs
+// between entrances need to look up the nearest non-lift opening.
+function hangingSigns(t,gates,gate,index,side,other){
+ if(gate){
+  t.cross??={}
+  const name=gate.lift?'ASCENSORE':gate.type==='interchange'?'CAMBIO':'USCITA'
+  const across=b=>t.cross[(gate.type||'')+b]??=sign(b<0?'←   '+name:name+'   →','#14161c','#ffda7c',66)
+  return [across(side),across(-side)]
+ }
+ if(index%4===1){
+  let near
+  for(const g of gates)if(!g.lift&&(!near||Math.abs(g.i-index)<Math.abs(near.i-index)))near=g
+  if(!near){
+   const exit=t.exit??=sign('USCITA   ↗','#101216','#ffe196',64)
+   return [exit,exit]
+  }
+  t.ahead??=sign('USCITA   ↑','#14161c','#ffda7c',70)
+  t.behind??=sign('USCITA   ↓','#14161c','#ffda7c',70)
+  return near.i>index?[t.ahead,t.behind]:[t.behind,t.ahead]
+ }
+ const board=index%4===0?(other?t.returnDir:t.direction):(other?t.returnBoard:t.display)
+ return [board,board]
+}
+function platform(m,s,a,t,side,origin,d,index,other,route){
  let jonio=s.code==='B101',b1=s.code.length===4
  const renewed=s.code==='A05'||s.code==='A06'||s.code==='A07'||s.code==='A09'
  let f=s.features.join(' '),island=s.layout=='island',outside=/surface|viaduct/.test(f)
  let edge=origin+side*1.52
  let width=platformWidth(route,s)
- let back=edge+side*width,front=edge+side*.4,center=(back+edge)/2
+ let back=edge+side*width,center=(back+edge)/2
  let x=(n)=>edge+side*n,light=outside?1.13:1
  let wall=(x,y,j,w,h,texture,l=1)=>m.side(x,y,j+side*w*.5,j-side*w*.5,h,texture,l)
  const bay=route.reverse?route.half/5-1-index:index,far=other!==route.reverse
  let striped=f.includes('striped-tiles'),arcade=f.includes('blue-arcade'),total=route.half*2/d
- const gate=(other?s.farGates:s.gates)?.find(e=>e.i===index)
+ const gates=other?s.farGates:s.gates
+ const gate=gates?.find(e=>e.i===index)
  const shaft=island&&s.gates.some(g=>g.i===index)
  let h=s.roof=='barrel'?4.55:5.15
  if(!renewed)m.flat(1.07,edge,back,0,d,t.ground,light,1,1)
@@ -104,7 +128,7 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
    if(/grey-stripe|dark-stripe/.test(f))m.side(x(width-.042),1.75,0,d,.37,'#626470')
    if(f.includes('diagonal')&&s.code!=='B22')for(let j=0;j<10;j++)m.quad([back-.02*side,4,j+2],[back-.02*side,4,j+2.05],[back-.02*side,1.2,j+.05],[back-.02*side,1.2,j],black)
    let height=/^B(1[5-9]|22)$/.test(s.code)?.34:jonio?.23:t.narrow?.36:/white-fascia|striped-tiles/.test(f)?.45:.65
-   let top=/^B(1[5-9]|22)$/.test(s.code)?3.06:jonio?3.11:arcade?3.88:3.22
+   let top=/^B(1[5-9]|22)$/.test(s.code)?3.06:jonio?3.11:3.22
    if(low&&s.code!=='B02')for(let u of [.25,.75])m.box(x(width-.122),2.79,d*u,.082,2.14,.087,'#777c7d')
    m.box(x(width-.122),top,d/2,.23,height,d,t.white?'#e1dfd4':s.band)
    const seatBack=f.includes('sculpted')&&index%2===0
@@ -222,21 +246,9 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   if(f.includes('spotlights'))for(let j=0;j<4;j++)m.box(x(a1),ly-.085,j*d/4+.2,.23,.091,.24,'#ffffee')
  }
  if(!renewed&&(f.includes('pipes')||f.includes('red-duct')))for(let j of [0,1])m.box(x(-.02-j*.15),4.32,d*.5,.092,.098,d,'#972c22')
- let i=index%4
- const gates=other?s.farGates:s.gates
- if(gate)i=1
- if(!renewed&&(gate||(i!==3&&index!=total-2&&(!b1||index%3===1)))){
-  let mid=x(1.75),z=gate?.cross?d*.86:d*.54,sgn=i===1?t.exit:i===0?(other?t.returnDir:t.direction):(other?t.returnBoard:t.display)
-  const near=gates?.filter(e=>!e.lift).sort((a,b)=>Math.abs(a.i-index)-Math.abs(b.i-index))[0]
-  const ahead=near&&near.i>index
-  const across=b=>{const key=(gate?.type||'')+b
-   t.cross??={}
-   const name=gate?.lift?'ASCENSORE':gate?.type==='interchange'?'CAMBIO':'USCITA'
-   return t.cross[key]??=sign(b<0?'←   '+name:name+'   →','#14161c','#ffda7c',66)
-  }
-  if(gate)sgn=across(side)
-  else if(i===1&&near)sgn=ahead?(t.ahead??=sign('USCITA   ↑','#14161c','#ffda7c',70)):(t.behind??=sign('USCITA   ↓','#14161c','#ffda7c',70))
-  const returnSign=gate?across(-side):i===1&&near?(ahead?(t.behind??=sign('USCITA   ↓','#14161c','#ffda7c',70)):(t.ahead??=sign('USCITA   ↑','#14161c','#ffda7c',70))):sgn
+ if(!renewed&&(gate||(index%4!==3&&index!==total-2&&(!b1||index%3===1)))){
+  const mid=x(1.75),z=gate?.cross?d*.86:d*.54
+  const [sgn,returnSign]=hangingSigns(t,gates,gate,index,side,other)
   for(let j of [-.78,.78])m.box(mid+j,3.82,z,.029,1.12,.03,'#59595b')
   m.box(mid,3.34,z,2.23,.56,.11,black)
   m.front(z-.061,3.36,mid-1.07,mid+1.07,.52,sgn,1.13)
@@ -252,12 +264,12 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  }
  if(index==total-1&&!other){m.front(d-.6,1.17,x(.84)-.21,x(.84)+.21,.48,a.stop);m.box(x(.84),1.06,d-.58,.046,.68,.054,black)}
 }
-function station(m,r,s,a,t,d,i,seed){
+function station(m,r,s,a,t,d,i){
  let side=s.side,other=s.layout=='side'||s.layout=='island',gap=r.separation(s.s)
  const split=s.layout==='split'
  let f=s.features.join(' '),outside=/surface|viaduct/.test(f)
- platform(m,s,a,t,side,0,d,i,false,r,seed)
- if(other||split)platform(m,s,a,t,-side,gap,d,i,true,r,seed+33)
+ platform(m,s,a,t,side,0,d,i,false,r)
+ if(other||split)platform(m,s,a,t,-side,gap,d,i,true,r)
  let w=other?gap/2+(/wide/.test(f)?8.3:6.65):4.5,c=other?gap/2:side*1.54
  if(other&&!outside&&s.layout=='side'&&/center-columns|dark-piers|centre-pillars|square-columns|square-pillars|transverse-beams/.test(f)&&s.code!=='B101'){
   for(let k of [1.5,d*.65]){
@@ -508,7 +520,7 @@ export class World{
   }
  }
  build({s,end,mid,i,stop:st,len:d}){
-  let r=this.r,a=this.a,seed=Math.round(mid)+711,open=r.open(mid)
+  let r=this.r,a=this.a,open=r.open(mid)
   let m=new Mesh((x,y,z)=>{let p=r.pos(s+z,x,y);return [p.x,p.y,p.z]})
   m.people=[];m.flights=[];let lit=st?1:open?1.12:i%3===1?.79:.59
   m.flat(-.325,-2.72,7.44,0,d,black)
@@ -517,24 +529,19 @@ export class World{
   let double=st?['side','island','split'].includes(st.layout):!r.single(mid)&&r.separation(mid)<5.4
   if(siding)rail(m,a,4.25,4.25,d,lit)
   else if(double)rail(m,a,r.separation(s),r.separation(end),d,lit)
-  if(open)landscape(m,a,d,i,r,mid,st,seed)
+  if(open)landscape(m,a,d,i,r,mid,st,Math.round(mid)+711)
   if(st){
    let t=this.trim.get(st.code)
    if(!t){
     t=finishes(st,r)
     this.trim.set(st.code,t)
    }
-   station(m,r,st,a,t,d,i,seed)
+   station(m,r,st,a,t,d,i)
   }else if(!open)tunnel(m,a,d,i,r,mid)
-  if(!open&&r.open(s-.5)&&!st){
-   if(r.original(s)===14162)marconiPortal(m,a,.01)
-   else portal(m,.01,double)
-  }
-  if(!open&&r.open(end+.5)&&!st){
-   if(r.original(end)===14162)marconiPortal(m,a,d-.01)
-   else portal(m,d-.01,double)
-  }
   if(!open&&!st){
+   const mouth=(at,z)=>r.original(at)===14162?marconiPortal(m,a,z):portal(m,z,double)
+   if(r.open(s-.5))mouth(s,.01)
+   if(r.open(end+.5))mouth(end,d-.01)
    let prev=r.closest(mid),offset=Math.abs(mid-prev.s)-r.half
    if(offset<d*.65){
     let z=mid>prev.s?.005:d-.005
@@ -580,8 +587,9 @@ export class World{
    if(k.stop)used.set(k.stop.code,k.stop)
    let p=this.r.pos(k.mid,2,2.5)
    let vis=(p.x-renderer.cam.x)*renderer.sa+(p.z-renderer.cam.z)*renderer.ca
-   if(vis< (this.r.open(k.mid)?-49:k.stop?-34:-13))continue
-   if(delta>140&&!k.stop&&!this.r.open(k.mid)&&Math.abs(renderer.cam.pitch)<.5&&delta>185)continue
+   const open=this.r.open(k.mid)
+   if(vis<(open?-49:k.stop?-34:-13))continue
+   if(delta>185&&!k.stop&&!open&&Math.abs(renderer.cam.pitch)<.5)continue
    let m=this.cache.get(k)
    if(!m){m=this.build(k);this.cache.set(k,m)}
    renderer.draw(m)

@@ -1,4 +1,4 @@
-import {rand,texture} from './engine.js'
+import {rand,texture} from './engine.js?v=pulizia'
 
 // Local metres. Origin at the sound hole, strings along +X, soundboard at Z=0.
 const half=[

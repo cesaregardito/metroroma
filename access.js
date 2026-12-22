@@ -1,4 +1,4 @@
-import {clamp} from './engine.js'
+import {clamp} from './engine.js?v=pulizia'
 
 // Exit positions are measured in metres from the platform midpoint in the
 // published route direction. Keep them attached to the fabric on a return run.
@@ -11,7 +11,7 @@ export function platformWidth(route,stop){
  if(stop.access?.width)return stop.access.width
  return /wide|open-hall/.test(stop.features.join(' '))?6.7:stop.layout==='split'?4.35:4.7
 }
-export function approach(r,s,other=false){
+function approach(r,s,other=false){
  const reverse=!!r.reverse!==other, data=s.access
  const list=reverse&&data?.reverse?.length?data.reverse:data?.exits
  const out=[]
@@ -82,9 +82,13 @@ export function planStation(r,s){
 export function isArcade(r,s,other){
  return (s.code==='B20'||s.code==='B21')&&(!r.reverse!==other)
 }
-export function centralPassage(s){
- return s.gates.filter(g=>g.cross).sort((a,b)=>Math.abs(a.z)-Math.abs(b.z))[0]
+function centralGate(s,accept){
+ let closest
+ for(const gate of s.gates)if(accept(gate)&&(!closest||Math.abs(gate.z)<Math.abs(closest.z)))closest=gate
+ return closest
 }
+export const centralPassage=s=>centralGate(s,g=>g.cross)
+export const previewGate=s=>centralPassage(s)||centralGate(s,g=>g.axial)
 export function landingView(s,gate){
  if(gate?.axial){
   const dir=gate.axial

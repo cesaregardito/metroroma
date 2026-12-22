@@ -1,6 +1,6 @@
-import {diagram} from './segnaletica.js?v=cartelli'
-import {planStation} from './access.js?v=bimbi'
-import {clamp,mix} from './engine.js'
+import {diagram} from './segnaletica.js?v=pulizia'
+import {planStation} from './access.js?v=pulizia'
+import {clamp,mix} from './engine.js?v=pulizia'
 const intervals={A:[[5420,5570]],B:[[390,1320],[10872,11103],[11385,12680],[12905,14162],[14256,16105],[18235,18450]]}
 export const lineColors={A:'#f47b20',B:'#226ed2',B1:'#278bab'}
 export function assemble(data,styles,access={}){

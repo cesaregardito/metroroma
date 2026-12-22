@@ -1,10 +1,10 @@
-import {nameplate} from './segnaletica.js?v=cartelli'
-import {texture,rand} from './engine.js'
+import {nameplate} from './segnaletica.js?v=pulizia'
+import {texture,rand} from './engine.js?v=pulizia'
 
 // The extension west of Ottaviano uses narrow glazed vertical tiles. The
 // colour courses continue round the returns at the circulation openings.
 function clinker(h,t,end,gate,palette){
- const mat=t.ceramics??=texture(512,256,(c,w,n)=>{
+ const mat=t.ceramics??=texture(512,256,c=>{
   for(let i=0;i<80;i++)for(let j=0;j<8;j++){
    c.fillStyle=palette[j];c.fillRect(i*6.4,j*32,7,32)
    c.fillStyle='rgba(23,16,14,'+(.03+rand(i+j*80)*.14)+')'
@@ -64,7 +64,7 @@ function lining(h,s,t,colour,ribs,band,bg,fg){
    c.fillStyle='#fffdeb40';c.fillRect(j+1.6,0,1,n)
    if(ribs>50){c.fillStyle='#00000015';c.fillRect(j+2.7,0,1.8,n)}
   }
-  if(s.code==='A14'||s.code==='A09'||s.code==='A12'){
+  if(s.code==='A14'||s.code==='A12'){
    const step=s.code==='A14'?32:8
    for(let j=0;j<n;j+=step){
     c.fillStyle='#11131a48';c.fillRect(0,j,w,1)
@@ -94,10 +94,9 @@ function lining(h,s,t,colour,ribs,band,bg,fg){
   j+=rows
  }
 }
-export function west(m,r,s,a,t,h,end,d,i,other,gate){
+export function west({s,a,t,h,end,gate}){
  const depth=gate?.pier??gate?.end
  const k=s.code,white='#fffce8',red='#af3027'
- if(k[0]!=='A'||Number(k.slice(1))>14)return
  const strip=(z,y,w,col)=>h.flat(y,-5,5,z-w*.5,z+w*.5,col,1.14)
  const rail=(z,y,w,height,col)=>h.box(0,y,z,10,height,w,col)
  const band=(y,height,col)=>h.front(end-.09,y,-5,5,height,col)
@@ -141,17 +140,9 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
   clinker(h,t,end,gate,[cream,cream,red,cream,red,cream,grey,grey])
   rail(2.77,4.04,.69,.34,'#79251c');glow(2.76,3.99,.23)
   rail(end-.79,3.99,.86,.37,'#aa3926');strip(end-.8,3.982,.145,white)
- }else if(k==='A05'){
-  partition(h,t,'#70876c','#e4e6d9',12)
-  clinker(h,t,end,gate,[red,cream,red,cream,red,cream,grey,grey])
-  for(const x of [-4.6,.4])h.box(x,4.19,end/2,.67,.24,end,'#9eac97')
-  rail(3.1,3.99,.76,.41,'#e9ebdc');strip(3.1,3.98,.49,white)
-  rail(end-.91,4.03,.86,.35,'#d5dace');strip(end-.91,4.018,.63,white)
-  tactile(h,t,end-1.72,.42,'#e8bc38')
  }else{
   const sheet={
    A08:['#5c5853',128,11,'#aa3524',white],
-   A09:['#242426',64,14,'#ebe6df','#392827'],
    A10:['#949089',128,12,'#ad2c20',white],
    A11:['#555453',128,10,'#9d2c20',white],
    A12:['#d4d1c7',64,6,'#edeae1','#3d4347'],
@@ -165,14 +156,6 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
    cove(h,end,3.825,4.36,1.37,'#c94124')
    if(!gate)for(const y of [1.73,1.845])band(y,.071,'#ad3322')
    tactile(h,t,3.49,.5,'#c5bfac')
-  }
-  if(k==='A09'){
-   cables(.25,4.36,red);glow(2.87,4.27,.13)
-   cove(h,end,3.82,4.28,1.45,'#368c8e')
-   rail(end-1.83,4.15,.44,.17,'#329397')
-   strip(end-2.03,4.14,.084,white)
-   if(!gate)strip(end-.32,3.214,.22,white)
-   tactile(h,t,3.54,.48,'#766f6d')
   }
   if(k==='A10'){
    cables(.6,4.23,'#853b24')

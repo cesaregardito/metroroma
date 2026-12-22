@@ -1,5 +1,6 @@
-import {Walker} from './walking.js?v=bimbi'
-import {clamp} from './engine.js'
+import {concertCar,halfTrain} from './carriage.js?v=pulizia'
+import {Walker} from './walking.js?v=pulizia'
+import {clamp} from './engine.js?v=pulizia'
 const opensec=1.15,closesec=2
 // Both ends of the cycle are beyond the far portal, including the trailing car.
 const approachTime=16,dwellTime=12,cycle=2*approachTime+dwellTime
@@ -16,7 +17,9 @@ export class Service{
  get next(){return this.r.stops[this.index+1]}
  get target(){return this.next||this.at}
  get dist(){return this.target.s-this.s}
- get limit(){return this.r.limit(this.s+54)}
+ get limit(){return this.r.limit(this.s+halfTrain)}
+ get stopTolerance(){return this.r.line==='A'?5:10}
+ get secondsToDeparture(){return 7-this.timer}
  // Only the walker's physical location grants permission to depart.
  get onPlatform(){return this.walker.onPlatform}
  get inDoor(){return this.walker.threshold}
@@ -25,7 +28,6 @@ export class Service{
  get soundView(){return this.onPlatform?'platform':this.view}
  get onFoot(){return this.onPlatform?this.view==='platform':this.view==='car'&&!this.driver&&!this.ended}
  get canSkip(){return !!this.next&&this.onBoard&&this.state!=='missed'}
- get boarding(){return this.state=='dwell'||this.state=='opening'}
  get stopped(){return this.v<.014}
  get auto(){return !this.driver||this.assist}
  get ended(){return !this.next&&this.state=='dwell'}
@@ -66,7 +68,7 @@ export class Service{
  }
  carriageView(){
   const guest=this.r.totti,third=this.concert||guest,both=this.concert&&guest
-  this.walker.car=third?2:0
+  this.walker.car=third?concertCar:0
   this.walker.x=0;this.walker.z=both?-5.22:third?-5.85:2
   this.walker.bearing=Math.PI+(both?0:guest?.39:this.concert?-.367:0)
   this.pan=0;this.tilt=third?-.175:-.026;this.zoom=1
@@ -92,7 +94,7 @@ export class Service{
     this.hintEnd=0;this.timer=0;this.holds=false;return
    }
    this.close()
-  }else if(this.state=='run'&&this.stopped&&this.dist<=(this.r.line=='A'?5:10)){this.arrive()}
+  }else if(this.state=='run'&&this.stopped&&this.dist<=this.stopTolerance){this.arrive()}
   else if(this.state=='run'&&this.stopped&&Math.abs(this.s-this.at.s)<=3){this.state='opening';this.timer=0;this.power=0;this.audio.door(true)}
   else if(this.state=='run')this.note(this.stopped?'Stop closer to the platform marker':'Stop the train to open doors')
  }
@@ -140,7 +142,7 @@ export class Service{
    if(this.door>=1){this.state='dwell';this.timer=0}
   }else if(this.state==='dwell'){
    if(!this.onBoard||this.holds)this.timer=0
-   else if(this.auto&&this.timer>7&&this.next)this.close()
+   else if(this.auto&&this.secondsToDeparture<0&&this.next)this.close()
   }else if(this.state==='closing'){
    this.door=clamp((closesec-this.timer)/1.07)
    if(this.timer>=closesec){this.state='run';this.timer=0;this.door=0;this.audio.announce('Prossima fermata. '+this.next.name)}
@@ -149,7 +151,7 @@ export class Service{
    if(this.auto){
     let top=(this.limit-2)/3.6
     for(let d=5;d<=180;d+=5){
-     let cap=(this.r.limit(this.s+54+d)-3)/3.6
+     let cap=(this.r.limit(this.s+halfTrain+d)-3)/3.6
      top=Math.min(top,Math.sqrt(cap*cap+Math.max(0,d-17)*1.77))
     }
     let goal=Math.min(top,Math.sqrt(Math.max(0,1.66*d)))
@@ -166,7 +168,7 @@ export class Service{
    this.s+=.5*(this.v+v0)*dt
    if(this.overspeed)this.excess=(this.excess||0)+dt
    if(this.auto&&this.dist<=.09){this.s=this.next.s;this.arrive()}
-   else if(!this.auto&&this.dist<-(this.r.line=='A'?5:10)){this.v=0;this.power=0;this.state='missed'}
+   else if(!this.auto&&this.dist<-this.stopTolerance){this.v=0;this.power=0;this.state='missed'}
   }
  }
  camera(){

@@ -1,5 +1,5 @@
-import {printPanel} from './segnaletica.js?v=cartelli'
-import {texture,rand} from './engine.js'
+import {printPanel} from './segnaletica.js?v=pulizia'
+import {texture,rand} from './engine.js?v=pulizia'
 
 // A bay spans ten metres along the track. +Z points away from the train,
 // towards the long wall with the exit openings, on either platform.
@@ -97,7 +97,7 @@ function trackWall(h,s,t,cipro){
  }
  band(h,s,t,cipro?-2.13:-2.012,true)
 }
-export function renovated(m,r,s,a,t,h,end,d,i,other,gate){
+export function renovated({r,s,a,t,h,end,i,other,gate}){
  const isCipro=s.code==='A05'
  floor(h,t,a,end,isCipro)
  trackWall(h,s,t,isCipro)
@@ -129,7 +129,7 @@ function beam(h,z,y,w,roof=4.47){
  for(const x of [-2,2])h.box(x,y+.24,z,.028,roof-y-.238,.028,'#727572')
 }
 function ceramics(t){
- return t.renTile??=texture(512,256,(c,w,n)=>{
+ return t.renTile??=texture(512,256,(c,w)=>{
   for(let j=0;j<8;j++){
    const y=32*j,red=j%2===0&&j<6
    rect(c,j>=6?'#797571':red?'#aa1f2a':'#ead7ad',0,y,w,32)

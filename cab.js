@@ -1,13 +1,11 @@
-import {Mesh,texture} from './engine.js?v=cabina3d'
+import {Mesh,texture,clamp} from './engine.js?v=pulizia'
 // Original CAF-inspired cab drawing. The controls are arranged after the
 // MA300 RA 389 and RA 392, with simplified indications for the simulator.
 const caches = new WeakMap();
 const PI = Math.PI;
-const bound = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-const sweep = value => (-1.145 + 1.29 * bound(value, 0, 1)) * PI;
+const sweep = value => (-1.145 + 1.29 * clamp(value)) * PI;
 const amber = '#ffd160';
 const warm = '#ffb332';
-const steel = '#8d9da3';
 
 function pen(c) {
   function gradient(x,y,X,Y,...stops) {
@@ -63,9 +61,9 @@ function pen(c) {
 
 function windscreen(c,w,h,top) {
   const {horiz,vert,box,path,oval,paint}=pen(c);
-  const edge=bound(Math.min(w*.042,h*.073),12,95);
+  const edge=clamp(Math.min(w*.042,h*.073),12,95);
   const span=Math.min(h,w);
-  const rim=bound(span*.02,5,21);
+  const rim=clamp(span*.02,5,21);
   const shade=c.createRadialGradient(w/2,h*.45,span*.22,w/2,h*.45,Math.hypot(w/2,h*.45));
   shade.addColorStop(0,'#00000000'); shade.addColorStop(.75,'#00172908'); shade.addColorStop(1,'#020a1363');
   box(0,0,w,h,0,shade);
@@ -91,7 +89,7 @@ function windscreen(c,w,h,top) {
   }
   box(0,0,w,rim,0,vert(0,rim,'#131a1f','#34393f','#080b0d'));
   // Lower windscreen gasket, parked articulated wiper and twin rubber blade.
-  const k=bound(span/840,.5,1.75);
+  const k=clamp(span/840,.5,1.75);
   const y=top-13*k;
   box(0,top,w,h-top,0,vert(top,24*k,'#151d22','#4a555d','#12161b'));
   const line=(p,color,width)=>path(p,null,color,width*k);
@@ -241,7 +239,7 @@ function instruments(c,half) {
 function live(c, state) {
   const {vert,box,oval,path,text,glow,gradient}=pen(c);
   const {speed=0,limit=0,power=0,distance=0,doors=false,line='A',destination='',station=''}=state;
-  const v=bound(speed,0,120), effort=bound(power,-1,1);
+  const v=clamp(speed,0,120), effort=clamp(power,-1,1);
   const excess=limit>0 && v>limit+.5;
   const light=excess?'#ff634a':amber;
   const tick=sweep(v/120), cap=sweep(limit/120);
@@ -422,7 +420,7 @@ export function drawCab(renderer,game) {
   const state={speed:Math.round(game.v*36)/10,limit:game.limit,power:game.power,
     distance:Math.round(game.dist),doors:game.door>.01,line:game.r.line,
     destination:game.r.dest,station:game.target.name};
-  const light=Math.round(bound(game.tunnel,0,1)*16);
+  const light=Math.round(clamp(game.tunnel)*16);
   const key=[...Object.values(state),light].join('|');
   if(key!==cab.key){
     const c=panel.c.getContext('2d');

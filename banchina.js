@@ -1,4 +1,5 @@
-import {clamp,rand} from './engine.js'
+import {carCenter,nearestCar,doorPitch} from './carriage.js?v=pulizia'
+import {clamp,rand} from './engine.js?v=pulizia'
 
 // One lane per platform, just inside the safety strip. Disjoint stretches
 // let walkers go at different speeds without walking through one another.
@@ -11,7 +12,6 @@ export function makeWalkers(route,s,bays,other){
  if(!count)return []
  const span=110/count,people=[]
  const gates=s.layout==='island'||!other?s.gates:s.farGates
- const centers=[-45,-27,-9,9,27,45]
  for(let j=0;j<count;j++){
   const index=Math.floor((j+.5)*choices.length/count)
   const person=choices[index],k=person.k
@@ -28,9 +28,9 @@ export function makeWalkers(route,s,bays,other){
    const t=(.08+.84*rand(k+312.2+n))*leg+(back?leg+p.track.turn:0)
    position(p,t,1)
    const z=p.z
-   const door=Math.min(...centers.map(c=>Math.abs(z-c)))
+   const local=Math.abs(z-carCenter(nearestCar(z)))
    const clear=Math.min(...gates.map(g=>Math.abs(z-g.z)-(s.layout==='island'?6.25:g.span/2)))
-   const room=Math.min(clear,Math.abs(door%4-2))
+   const room=Math.min(clear,Math.abs(local%doorPitch-doorPitch/2))
    if(room>best){best=room;p.offset=t}
    if(best>1.16)break
   }

@@ -1,10 +1,11 @@
-import {Mesh,clamp} from './engine.js?v=cartelli'
-import {fleet} from './materials.js?v=cartelli'
-import {drawRiders} from './passengers.js?v=bimbi'
-import {amplifier} from './amplifier.js'
-import {drawMusician} from './musician.js?v=casuale'
+import {carCount,lastCar,carCenter,doors,seatRows,seatPosition,concertCar} from './carriage.js?v=pulizia'
+import {Mesh,clamp} from './engine.js?v=pulizia'
+import {fleet} from './materials.js?v=pulizia'
+import {drawRiders} from './passengers.js?v=pulizia'
+import {amplifier} from './amplifier.js?v=pulizia'
+import {drawMusician} from './musician.js?v=pulizia'
 const black='#1e2228',silver='#d5d5cf',edge='#636e76',red='#bc1822'
-const bays=[-6,-2,2,6],sides=[-1,1]
+const sides=[-1,1]
 
 // Keep the painted metal, seals, livery and fleet numbers. The glazing is a
 // cutout, so the very same seats and handrails are visible from either side.
@@ -30,7 +31,7 @@ function seats(m,side,z,line){
  m.side(side*.89,1.07,z-1.11,z+1.11,.39,'#636569')
  m.flat(1.45,side*.77,side*1.32,z-1.13,z+1.13,'#552a30')
  for(let j=0;j<4;j++){
-  const t=z-.85+j*.566,col=j===0&&z===4?'#4d84ab':seat
+  const t=seatPosition(z,j),col=j===0&&z===4?'#4d84ab':seat
   m.flat(1.554,side*.77,side*1.27,t-.275,t+.275,col,1.13)
   m.side(side*.77,1.45,t-.275,t+.275,.104,col,.75)
   m.side(side*1.21,1.545,t-.275,t+.275,.425,col)
@@ -85,7 +86,7 @@ function shell(t,front,board,line){
   m.side(x-side*.024,.84,-8.74,8.74,.243,silver)
   m.side(x-side*.024,3.19,-8.74,8.74,.227,silver)
   m.side(x*.992,3.41,-8.74,8.74,.11,'#a2a3a1')
-  for(let z of bays){
+  for(let z of doors){
    for(let b of sides){
     const j=z+.766*b
     m.side(x+side*.006,1.07,j-.037,j+.037,2.14,black)
@@ -97,7 +98,7 @@ function shell(t,front,board,line){
    m.flat(3.184,x-side*.207,x+side*.015,z-.79,z+.79,'#fffde4')
    m.side(x-side*.21,3.185,z+side*.77,z-side*.77,.195,board)
   }
-  for(let z of [-4,0,4])wall(m,t,side,z,line)
+  for(let z of seatRows)wall(m,t,side,z,line)
   for(let b of sides){
    const z=7.725*b
    m.side(x,.84,b*6.775,b*8.75,1.176,silver)
@@ -141,7 +142,7 @@ function leaves(t,open,side){
  const m=new Mesh()
  for(let b of sides){
   const progress=side===b?open:0,x=b*(1.404+.072*progress),inside=x-b*.057
-  for(let z of bays)for(let j of sides){
+  for(let z of doors)for(let j of sides){
    const h=z+j*(.373+.745*progress)
    m.side(x,1.083,h-b*.372,h+b*.372,2.111,t.door)
    m.side(inside,1.086,h-.372,h+.372,1.138,'#dcdfdc')
@@ -203,15 +204,15 @@ export class Train{
     this.tailDoors=leaves(this.tx,game.door,-st.side)
     this.last=game.door;this.side=st.side
    }
-   const hidden=occluder(g.cam,r.pos(s+45-18*game.walker.car))
-   for(let j=0;j<6;j++){
-    const d=s+45-18*j,p=r.pos(d)
+   const hidden=occluder(g.cam,r.pos(s+carCenter(game.walker.car)))
+   for(let j=0;j<carCount;j++){
+    const d=s+carCenter(j),p=r.pos(d)
     if(!visible(g,p)||hidden?.(p))continue
-    if(j===5)p.yaw+=Math.PI
+    if(j===lastCar)p.yaw+=Math.PI
     const l=r.open(d)?1:1-.23*clamp((Math.abs(d-r.closest(d).s)-r.half)/20)
-    g.draw(j===0||j===5?this.lead:this.middle,p,l)
-    g.draw(j===5?this.tailDoors:this.doors,p,l)
-    if(game.concert&&j===2){
+    g.draw(j===0||j===lastCar?this.lead:this.middle,p,l)
+    g.draw(j===lastCar?this.tailDoors:this.doors,p,l)
+    if(game.concert&&j===concertCar){
      g.draw(amplifier(),p,l)
      if(Math.abs(s+1.09-g.cam.s)<30)drawMusician(g,p,l,game)
     }
@@ -228,17 +229,17 @@ export class Train{
    this.lastReturnDoor=door
   }
   if(Math.abs(opp-s)<274){
-   for(let j=0;j<6;j++){
-    let d=opp-45+j*18,k=r.closest(d)
+   for(let j=0;j<carCount;j++){
+    let d=opp-carCenter(j),k=r.closest(d)
     // Keep an entire car while either end is visible in the far bore.
     const split=k.layout==='split'&&Math.abs(k.s-d)<r.half+10
     if(stop&&(!split||k!==stop))continue
     if(!split&&(Math.abs(k.s-d)<r.half?k.layout==='stacked':r.single(d)||r.separation(d)>5.4))continue
     let p=r.pos(d,r.separation(split?k.s:d));if(!visible(g,p))continue
-    if(j!==5)p.yaw+=Math.PI
+    if(j!==lastCar)p.yaw+=Math.PI
     let l=r.open(d)||Math.abs(d-k.s)<r.half?1:.7
-    g.draw(j===0||j===5?this.opposite:this.middle,p,l)
-    g.draw(door?(j===5?this.farTail:this.farDoors):this.shut,p,l)
+    g.draw(j===0||j===lastCar?this.opposite:this.middle,p,l)
+    g.draw(door?(j===lastCar?this.farTail:this.farDoors):this.shut,p,l)
     if(Math.abs(d-g.cam.s)<50)drawRiders(g,r,j,p,l,true)
    }
   }

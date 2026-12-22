@@ -1,7 +1,7 @@
-import {nameplate} from './segnaletica.js?v=cartelli'
-import {poster} from './manifesti.js?v=dieci'
-import {texture} from './engine.js?v=cartelli'
-import {sign} from './materials.js?v=cartelli'
+import {nameplate} from './segnaletica.js?v=pulizia'
+import {poster} from './manifesti.js?v=pulizia'
+import {texture} from './engine.js?v=pulizia'
+import {sign} from './materials.js?v=pulizia'
 
 const graphite='#292b2e', metal='#93989b', white='#fffde9'
 const across=[-1,1]
@@ -214,7 +214,7 @@ function foriAccess(h,t,end,g){
 
 // The local x axis follows the platform and z points away from the train.
 // Mirror the wall-mounted fittings with the same offset as world.platform.
-export function north(m,r,s,a,t,h,end,d,i,other,gate){
+export function north({m,r,s,a,t,h,end,d,i,other,gate}){
  const side=other?-s.side:s.side
  const u=f=>side*(.5-f)*d
  const platformB=r.reverse!==other

@@ -1,13 +1,14 @@
-import {trainFamilies} from './famiglie.js?v=bimbi'
-import {drawChild} from './bimbi.js?v=bimbi'
-import {appearance,skinTone,bodyFor,builds,head,headWidth,hairEnds} from './profili.js?v=bimbi'
-import {Mesh,rand} from './engine.js'
-import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=sagome'
-import {numberTenHead,romaHair} from './dieci.js?v=capitano'
-import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=bimbi'
-import {walker} from './passo.js?v=bimbi'
+import {carCount,lastCar,seatRows,seatPosition,concertCar} from './carriage.js?v=pulizia'
+import {trainFamilies} from './famiglie.js?v=pulizia'
+import {drawChild} from './bimbi.js?v=pulizia'
+import {appearance,skinTone,bodyFor,builds,head,headWidth,hairEnds} from './profili.js?v=pulizia'
+import {Mesh,rand,recentCache} from './engine.js?v=pulizia'
+import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=pulizia'
+import {numberTenHead,romaHair} from './dieci.js?v=pulizia'
+import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=pulizia'
+import {walker} from './passo.js?v=pulizia'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
-const models=new Map()
+const getModel=recentCache(420)
 const searchStart=new WeakMap()
 const numberTen=shirts.length
 // All poses reuse these cross-sections. Only the radii and centres vary.
@@ -211,13 +212,7 @@ export function drawPassenger(g,p,seed,seated,lit,rider){
   k=rider?.totti?Math.round((.5+.5*Math.sin(now*1.15))*16)/16:gesture(activity,rider?.sync??seed,side,now)
  }
  const key=[profile.id,+!!seated,+far,print,activity,side,k].join('/')
- let model=models.get(key)
- if(model)models.delete(key)
- else{
-  model=person(profile,seated,far,print,activity,k,side)
-  if(models.size>=420)models.delete(models.keys().next().value)
- }
- models.set(key,model)
+ const model=getModel(key,()=>person(profile,seated,far,print,activity,k,side))
  if(walking)model(g,p,lit,rider.stride,rider.pace)
  else g.draw(model,p,lit)
 }
@@ -230,30 +225,30 @@ export function riders(route,j,opposite=false){
  if(!trains){trains=[];loads.set(route,trains)}
  const id=+opposite
  if(!trains[id]){
-  const cars=Array.from({length:6},(_,i)=>adults(route,i,opposite))
+  const cars=Array.from({length:carCount},(_,i)=>adults(route,i,opposite))
   trainFamilies(cars,opposite)
   trains[id]=cars
  }
  return trains[id][j]
 }
 function adults(route,j,opposite){
- const id=j+(opposite?6:0)
- const people=[],seed=route.len+id*117+(route.reverse?83:0),flip=j===5?-1:1
+ const id=j+(opposite?carCount:0)
+ const people=[],seed=route.len+id*117+(route.reverse?83:0),flip=j===lastCar?-1:1
  for(const side of [-1,1]){
-  for(const z of [-4,0,4]){
+  for(const z of seatRows){
    const row=[]
    for(let n=1;n<4;n++){
     // The first seat at each window is next to the vertical handrail.
     const k=seed+side*47+z*4+n
     if(rand(k)>.72)continue
-    row.push({seated:true,x:side*1.03,z:flip*(z-.85+n*.566),yaw:side*Math.PI/2,k:k+300})
+    row.push({seated:true,x:side*1.03,z:flip*seatPosition(z,n),yaw:side*Math.PI/2,k:k+300})
    }
    pairPassengers(row)
    people.push(...row)
   }
   for(const end of [-1,1]){
-   if((j===0&&end>0)||(j===5&&end<0))continue
-   if(j===2&&!opposite&&end===-1){
+   if((j===0&&end>0)||(j===lastCar&&end<0))continue
+   if(j===concertCar&&!opposite&&end===-1){
     if(side===1)continue
     if(route.totti){
      // Keep the aisle and both doorways open, opposite the musician.
@@ -271,7 +266,7 @@ function adults(route,j,opposite){
  return people
 }
 export function drawRiders(g,route,j,p,lit,opposite=false){
- const yaw=p.yaw+(j===5?Math.PI:0),a=Math.sin(yaw),b=Math.cos(yaw)
+ const yaw=p.yaw+(j===lastCar?Math.PI:0),a=Math.sin(yaw),b=Math.cos(yaw)
  for(const adult of riders(route,j,opposite))for(let r=adult;r;r=r.child){
   const x=p.x+b*r.x+a*r.z,z=p.z+b*r.z-a*r.x
   if((x-g.cam.x)**2+(z-g.cam.z)**2>1600)continue

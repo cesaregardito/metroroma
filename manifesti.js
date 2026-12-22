@@ -1,4 +1,4 @@
-import {texture} from './engine.js'
+import {texture,recentCache} from './engine.js?v=pulizia'
 
 // Entries keep their printed catalogue number even after a poster is withdrawn.
 // The compact array index is used only for the rotation and texture cache.
@@ -62,7 +62,7 @@ const swatches=[
  '0e2136 d2e6f4 3483bf ef4943','fff5cf 80273b f58972 fecf62','352239 f8c1ce b33b68 ffeaa5',
  '152e32 f1e5b7 d89237 64ac92','fff5e0 35284d ec5b49 9eb8fc','1a2651 f8f1db f4b221 4b8abc'
 ].map(p=>p.split(' ').map(s=>'#'+s))
-function art(c,kind,[k,p,a,b],n){
+function art(c,kind,[k,,a,b],n){
  const turn=2*Math.PI,white='#fff2d6',dark='#172237'
  const box=(x,y,w,h,col,r=0)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
  const circ=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
@@ -510,7 +510,7 @@ function catPoster(c,[brand,headline,sub,kind]){
 export function printPoster(c,index,w=800,h=512){
  const [brand,headline,sub,kind,number]=campaign[index]
  const id=number-1
- const palette=swatches[(id*5+Math.floor(id/8))%swatches.length], [k,p,a,b]=palette
+ const palette=swatches[(id*5+Math.floor(id/8))%swatches.length], [k,p,a]=palette
  c.save();c.scale(w/800,h/512)
  if(kind==='kitten'||kind==='colosseum'){catPoster(c,campaign[index]);c.restore();return}
  const block=(color,x,y,W,H)=>{c.fillStyle=color;c.fillRect(x,y,W,H)}
@@ -563,14 +563,8 @@ export function posterNumber(code,bay,opposite=false,slot=0){
  const special=(base+bay*8+14)%campaign.length
  return special>=47?special:(base+bay*7)%47
 }
-const cache=new Map()
+const getPoster=recentCache(24)
 export function poster(s,bay,opposite,slot=0){
  const id=posterNumber(s.code,bay,opposite,slot)
- let t=cache.get(id)
- if(!t){
-  t=texture(512,256,(c,w,h)=>printPoster(c,id,w,h));t.ad=id
-  if(cache.size>=24)cache.delete(cache.keys().next().value)
- }else cache.delete(id)
- cache.set(id,t)
- return t
+ return getPoster(id,()=>texture(512,256,(c,w,h)=>printPoster(c,id,w,h)))
 }

@@ -1,6 +1,6 @@
 // Procedural railway soundscape. All distances in metres, all times in seconds.
-import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=casuale';
-import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=casuale';
+import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=pulizia';
+import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=pulizia';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = (param, value, now, tau = .075) => param.setTargetAtTime(value, now, tau);
 
@@ -127,11 +127,11 @@ export class Sound {
     }
   }
 
-  _clip(buffer, dest, delay = 0) {
+  _source(buffer, dest, loop = false) {
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
+    source.loop = loop;
     source.connect(dest);
-    source.start(this.ctx.currentTime + delay);
     return source;
   }
 
@@ -158,11 +158,8 @@ export class Sound {
     }
     // Keep the singer clear of the tunnel reflections sent from the train mix.
     this.musicGain = this._gain(this.master, 0);
-    const song = this.ctx.createBufferSource();
-    song.buffer = clip;
-    song.loop = true;
+    const song = this._source(clip, this.musicGain, true);
     song.loopEnd = this.loopLength || clip.duration;
-    song.connect(this.musicGain);
     // If a file failed to load, the remaining songs still play back to back.
     const part = this.program?.find(s => this.playhead < s.start + s.length);
     const offset = part ? part.offset + Math.max(0, this.playhead - part.start) : this.program ? 0 : this.playhead;
@@ -227,14 +224,6 @@ export class Sound {
     return f;
   }
 
-  _noise(dest, loop) {
-    const n = this.ctx.createBufferSource();
-    n.buffer = this.buffer;
-    n.loop = loop;
-    n.connect(dest);
-    return n;
-  }
-
   _build() {
     const c = this.ctx;
     this.buffer = c.createBuffer(1, Math.ceil(c.sampleRate * 4.9), c.sampleRate);
@@ -280,7 +269,7 @@ export class Sound {
       let voice;
       if (q != null) {
         voice = this._filter(g, type, 90, q);
-        this._noise(voice, true).start(0, Math.random() * 4);
+        this._source(this.buffer, voice, true).start(0, Math.random() * 4);
       } else {
         voice = c.createOscillator();
         voice.type = type;
@@ -361,30 +350,26 @@ export class Sound {
     this.speed = v;
   }
 
-  _envelope(dest, start, duration, level, pan, attack = .006) {
-    const g = this._gain(this._pan(dest, pan), 0);
+  _envelope(dest, start, duration, level, attack, hold = 0) {
+    const g = this._gain(dest, 0);
     g.gain.setValueAtTime(0, start);
     g.gain.linearRampToValueAtTime(level, start + attack);
+    if (hold) g.gain.setValueAtTime(level, start + duration * hold);
     g.gain.exponentialRampToValueAtTime(.00001, start + duration);
     return g;
   }
 
   _burst(offset, duration, hz, q, level, pan = 0) {
     const t = this.ctx.currentTime + offset;
-    const g = this._envelope(this.events, t, duration, level, pan, Math.min(.04, duration * .06));
-    const n = this._noise(this._filter(g, 'bandpass', hz, q), false);
+    const g = this._envelope(this._pan(this.events, pan), t, duration, level, Math.min(.04, duration * .06));
+    const n = this._source(this.buffer, this._filter(g, 'bandpass', hz, q));
     n.start(t, Math.random() * 2);
     n.stop(t + duration);
   }
 
-  _note(dest, offset, duration, hz, level, hold = 0, endHz = hz, pan = 0) {
+  _note(dest, offset, duration, hz, level, hold = 0, endHz = hz) {
     const t = this.ctx.currentTime + offset;
-    const g = this._envelope(dest, t, duration, level, pan);
-    if (hold) {
-      g.gain.cancelScheduledValues(t + duration);
-      g.gain.setValueAtTime(level, t + duration * hold);
-      g.gain.exponentialRampToValueAtTime(.00001, t + duration);
-    }
+    const g = this._envelope(dest, t, duration, level, .006, hold);
     const o = this.ctx.createOscillator();
     o.frequency.setValueAtTime(hz, t);
     o.frequency.linearRampToValueAtTime(endHz, t + duration);
@@ -457,7 +442,8 @@ export class Sound {
       this.captionUntil = t + 3.8;
       const clip = this.clips.get('avviso');
       if (clip) {
-        this.recorded = this._clip(clip, this.pa, .575);
+        this.recorded = this._source(clip, this.pa);
+        this.recorded.start(this.ctx.currentTime + .575);
         return;
       }
     }

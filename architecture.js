@@ -1,14 +1,14 @@
-import {nameplate,stripRatio} from './segnaletica.js?v=cartelli'
-import {poster} from './manifesti.js?v=dieci'
-import {Mesh,texture,rand} from './engine.js?v=cartelli'
-import {sign} from './materials.js?v=cartelli'
-import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=bimbi'
-import {west} from './west.js?v=cartelli'
-import {renovated} from './ciprospagna.js?v=cartelli'
-import {ottaviano} from './ottaviano.js?v=cartelli'
-import {east} from './east.js?v=cartelli'
-import {north} from './north.js?v=cartelli'
-import {south} from './south.js?v=cartelli'
+import {nameplate,stripRatio} from './segnaletica.js?v=pulizia'
+import {poster} from './manifesti.js?v=pulizia'
+import {Mesh,texture,rand} from './engine.js?v=pulizia'
+import {sign} from './materials.js?v=pulizia'
+import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=pulizia'
+import {west} from './west.js?v=pulizia'
+import {renovated} from './ciprospagna.js?v=pulizia'
+import {ottaviano} from './ottaviano.js?v=pulizia'
+import {east} from './east.js?v=pulizia'
+import {north} from './north.js?v=pulizia'
+import {south} from './south.js?v=pulizia'
 
 const white='#fffde9',black='#14171c',steel='#888e92',blue='#102449'
 // Use platform coordinates for the station and local right / forward axes for
@@ -610,7 +610,7 @@ export function entrance(m,r,s,a,t,side,origin,e){
  if(e.cross)return crossPassage(f,r,s,a,t,e,wall,side!==s.side)
  passage(f,s,a,t,e,wall,side,r,r.reverse!==(side!==s.side))
 }
-export function islandStair(m,s,a,t,g){
+function islandStair(m,s,a,t,g){
  const w=g.span/2,top=floor+3.24,back=s.back
  const h=frame(m,(x,y,z)=>[x+back,y,z])
  stair(h,5+islandStart,6.48,3.24,w,'stairs',t,a.stone,false)
@@ -630,13 +630,14 @@ export function platformDetails(m,r,s,a,t,side,origin,d,i,other,gate){
  const code=s.code,trim=s.access?.trim||s.band
  const h=into(m,origin,d/2,side),outside=/surface|viaduct/.test(s.features.join(' '))
  const end=s.back
- if(code==='A06'||code==='A07')return ottaviano(h,r,s,t,i,other,gate)
- if(code==='A05'||code==='A09')return renovated(m,r,s,a,t,h,end,d,i,other,gate)
+ const bay={m,r,s,a,t,h,end,d,i,other,gate}
+ if(code==='A06'||code==='A07')return ottaviano(bay)
+ if(code==='A05'||code==='A09')return renovated(bay)
  if(code[0]==='A'){
-  if(Number(code.slice(1))<=14)west(m,r,s,a,t,h,end,d,i,other,gate)
-  else east(m,r,s,a,t,h,end,d,i,other,gate)
- }else if(code.length===4||Number(code.slice(1))<=14)north(m,r,s,a,t,h,end,d,i,other,gate)
- else south(m,r,s,a,t,h,end,d,i,other,gate)
+  if(Number(code.slice(1))<=14)west(bay)
+  else east(bay)
+ }else if(code.length===4||Number(code.slice(1))<=14)north(bay)
+ else south(bay)
  if(s.layout==='island'){
   if(gate&&!other)islandStair(m,s,a,t,gate)
   return
@@ -679,8 +680,7 @@ export function platformDetails(m,r,s,a,t,side,origin,d,i,other,gate){
   }
  }
  if(s.layout==='split'&&s.roof==='barrel'){
-  const band=code==='A09'?'#417e81':s.band
-  h.box(0,4.19,end-.39,10,.24,.71,band)
+  h.box(0,4.19,end-.39,10,.24,.71,s.band)
   h.box(0,4.14,end-.76,10,.045,.062,white)
   for(const x of [-4.94,0])h.box(x,4.17,end/2+.63,.042,.27,end-1.31,steel)
  }

@@ -1,14 +1,15 @@
-import {Renderer,clamp} from './engine.js?v=cartelli'
-import {assemble,Route,lineColors as colors} from './route.js?v=bimbi'
-import {Service} from './service.js?v=bimbi'
-import {Train} from './train.js?v=bimbi'
-import {World} from './world.js?v=bimbi'
-import {Sound} from './sound.js?v=casuale'
-import {concertOpener,songAt} from './rhythm.js?v=casuale'
-import {concertDraw,guestDraw} from './atmosphere.js?v=casuale'
-import {drawCab} from './cab.js?v=cabina3d'
-import {icon} from './icons.js'
-import {currentExit,exitVector,isArcade,centralPassage,landingView} from './access.js?v=bimbi'
+import {concertCar,speakerOffset} from './carriage.js?v=pulizia'
+import {Renderer,clamp} from './engine.js?v=pulizia'
+import {assemble,Route,lineColors as colors} from './route.js?v=pulizia'
+import {Service} from './service.js?v=pulizia'
+import {Train} from './train.js?v=pulizia'
+import {World} from './world.js?v=pulizia'
+import {Sound} from './sound.js?v=pulizia'
+import {concertOpener,songAt} from './rhythm.js?v=pulizia'
+import {concertDraw,guestDraw} from './atmosphere.js?v=pulizia'
+import {drawCab} from './cab.js?v=pulizia'
+import {icon} from './icons.js?v=pulizia'
+import {currentExit,exitVector,isArcade,previewGate,landingView} from './access.js?v=pulizia'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const show=(q,v)=>$(q).hidden=!v
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -17,7 +18,7 @@ const badge=l=>'<span class="badge tinybadge" style="--line:'+colors[l]+'">'+l+'
 const keys=new Set(),audio=new Sound(),dialog=$('#dialog')
 let preview=new URLSearchParams(location.search).get('concerto')==='1'
 let line='A',start=0,reverse=false,driver=false,sound=true,announcements=true,clock=1,helpful=true
-let editLine,editStart,editDir,gline,gindex,net,track,shapes,photos,game,world,engine,train,drag,dirty=true,lastRender=0,pausedFrom
+let editLine,editStart,editDir,gline,gindex,net,track,shapes,photos,game,world,engine,train,drag,dirty=true,lastRender=0
 let lastTime=0,controlKey='',currentModal='',timer=null
 const lines=['A','B','B1'],views={platform:'Platform',car:'Carriage',cab:'Cab',front:'Track',outside:'Exterior'}
 function report(e){$('#error').textContent='The simulator could not continue. '+(e.message||e);show('#error',true);console.error(e)}
@@ -68,8 +69,9 @@ function play(){
  })
  game.rate=clock
  const query=new URLSearchParams(location.search)
- if(!driver&&game.at.code===query.get('station')){
-  const gate=centralPassage(game.at)||game.at.gates.filter(g=>g.axial).sort((a,b)=>Math.abs(a.z)-Math.abs(b.z))[0]
+ const previewStation=!driver&&game.at.code===query.get('station')
+ if(previewStation){
+  const gate=previewGate(game.at)
   const landing=query.get('view')==='scale'&&landingView(game.at,gate)
   if(landing){
    game.walker.x=landing.x;game.walker.z=landing.z
@@ -85,7 +87,7 @@ function play(){
  preview=false
  audio.journey(game.concert,game.songTime)
  world=new World(route)
- if(!driver&&game.at.code===query.get('station')&&query.get('view')==='schema')world.faceStrip(game)
+ if(previewStation&&query.get('view')==='schema')world.faceStrip(game)
  train=new Train(route,world.a)
  $('#hud .badge').textContent=line
  document.body.classList.add('running')
@@ -135,12 +137,13 @@ function choose(){
  </div>`)
  $('#pick').onchange=e=>{editStart=+e.target.value;choose()}
 }
-function beginChoose(l=line,i=start,dir=reverse){
+function beginChoose(l,i,dir=reverse){
  editLine=l;editStart=i;editDir=dir;choose()
 }
 function stationName(s){
  return {'Santa Maria del Soccorso':'S. Maria del Soccorso','Sant’Agnese/Annibaliano':'Sant’Agnese','Porta Furba - Quadraro':'Porta Furba'}[s]||s
 }
+const titles={Battistini:[-8,-14],Anagnina:[-38,24],Rebibbia:[-26,-15],Laurentina:[-40,25],Jonio:[14,4],Bologna:[9,-9],Termini:[14,8],Colosseo:[-69,10],Spagna:[-58,-11],Piramide:[9,7],'EUR Magliana':[19,-8],'San Giovanni':[13,4]}
 function mapArt(l,idx){
  let point=(lat,lon)=>[60+(lon-12.412)*1800,42+(41.951-lat)*2400]
  let pt=s=>point(s.lat,s.lon)
@@ -153,7 +156,7 @@ function mapArt(l,idx){
  for(let k of lines)for(let [i,s] of net[k].entries()){
   if(k=='B1'&&i>=4)continue
   let [x,y]=pt(s),o=l=='B1'&&k=='B'&&i>=7?'B1':k,j=o!=k?i-3:i
-  let name=s.name,titles={Battistini:[-8,-14],Anagnina:[-38,24],Rebibbia:[-26,-15],Laurentina:[-40,25],Jonio:[14,4],Bologna:[9,-9],Termini:[14,8],Colosseo:[-69,10],Spagna:[-58,-11],Piramide:[9,7],'EUR Magliana':[19,-8],'San Giovanni':[13,4]}
+  let name=s.name
   let sel=o==l&&j==idx
   if(sel)svg+='<circle cx="'+x+'" cy="'+y+'" r="9" stroke="#fff" fill="#121921" stroke-width="2"/>'
   svg+='<circle data-stop="'+o+':'+j+'" cx="'+x+'" cy="'+y+'" r="'+(sel?5:3.6)+'" fill="'+(sel?colors[k]:'#faf8f3')+'" stroke="#16202d" stroke-width="1.3"><title>'+name+'</title></circle>'
@@ -175,8 +178,8 @@ function map(){
  <button class="hot" data-a="fromHere">${game?'Plan new journey':'Start from here'}</button></div>
  <div>${linebar(gline)}<div class="list">${a.map((v,i)=>`<button data-stop="${gline}:${i}" style="--bg:${colors[gline]}" class="${i==gindex?'active':''}"><b></b>${stationName(v.name)}<small>${(v.s/1000).toFixed(1)} km</small></button>`).join('')}</div>
  <span class="small">Distances from ${a[0].name}</span></div></div>`,true)
- let sel=$('.list button.active')
- $('.list').scrollTop=sel.offsetTop-$('.list').offsetTop-$('.list').clientHeight*.37
+ const list=$('.list'),sel=list.querySelector('button.active')
+ list.scrollTop=sel.offsetTop-list.offsetTop-list.clientHeight*.37
 }
 function stationSources(s){
  const {photos,plans,evidence,coverage}=s.access.survey
@@ -212,7 +215,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=bimbi#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=bimbi#manifesti','49 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=pulizia#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=pulizia#manifesti','49 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -229,9 +232,12 @@ function gallery(large=false){
  $('#browse').onchange=e=>{gindex=+e.target.value;gallery()}
 }
 const gateType={stairs:'Stairs',down:'Stairs down',escalator:'Escalators',mixed:'Stairs and escalator',bank:'Stairs and two escalators',passage:'Passage',lift:'Lift lobby',ramp:'Ramp',interchange:'Connection',twin:'Two stairways'}
+function exitDistance({at:s,walker:w},g){
+ return Math.round(Math.hypot(s.side*s.back-w.x,g.z-w.z-(s.layout==='island'?5:0)))
+}
 function exits(u){
- const s=u.at,w=u.walker
- const items=s.gates.map((g,i)=>({g,i,d:Math.round(Math.hypot(s.side*s.back-w.x,g.z-w.z-(s.layout==='island'?5:0)))}))
+ const s=u.at
+ const items=s.gates.map((g,i)=>({g,i,d:exitDistance(u,g)}))
  const description=g=>g.lanes==='flanked'?'Escalator between stairs':g.cross?(g.towards==null?'Level passage':s.code==='A02'?'Stair landing':'Escalator landing'):gateType[g.type]+(g.down?' · down':'')
  const row=({g,i,d})=>`<button data-a="guide-${i}" aria-pressed="${u.exitTarget===g}"><span><b>${esc(g.label)}</b><small>${description(g)}</small></span><span class="metres">${d} m</span></button>`
  modal('exits','Uscite · '+esc(s.name),`<div class="stack">
@@ -250,8 +256,7 @@ function showDirection(u){
   hint.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V2M4 10l8-8 8 8"/></svg><span></span>'
  }
  hint.firstElementChild.style.transform='rotate('+angle+'rad)'
- const dist=Math.hypot(u.at.side*u.at.back-w.x,g.z-w.z-(u.at.layout==='island'?5:0))
- hint.lastElementChild.textContent=g.label+' · '+Math.max(1,Math.round(dist))+' m'
+ setText(hint.lastElementChild,g.label+' · '+Math.max(1,exitDistance(u,g))+' m')
 }
 function settings(){
  modal('settings','Settings',`<div class="stack">
@@ -268,7 +273,7 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=bimbi','Foto e modelli delle stazioni')}</p>
+ <p>${link('./stazioni.html?v=pulizia','Foto e modelli delle stazioni')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D. Hold Shift to run and press Space to jump on the platform or in a carriage.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>Each journey has a 70% chance of featuring a guitarist. He starts with one of six Roman songs chosen at random, then continues through the playlist. Tap Board train to join him in the third carriage, or walk through any open door. Follow the lyrics on board or listen from the platform.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
@@ -429,35 +434,47 @@ function controls(u,inside){
  $('#controls').innerHTML=c
  $('#speed').innerHTML=foot?'':'<div><strong id="kmh"></strong><small>km/h</small></div><b class="limit"></b>'
 }
-function hud(u,cam){
+// The HUD updates on every tick. Keep the existing text nodes when
+// the displayed values (including rounded speed and distance) are stable.
+function setText(node,value){
+ const text=String(value)
+ if(node.textContent!==text)node.textContent=text
+}
+function hud(u){
  const inside=currentExit(u)
  if(inside||!u.onPlatform||(u.exitTarget&&!u.at.gates.includes(u.exitTarget)))u.exitTarget=null
  controls(u,inside)
  let moving=u.state=='run'||u.state=='missed',foot=u.onPlatform
- $('#eyebrow').textContent=moving?'Next stop':u.ended?'Terminus':u.state=='closing'?'Doors closing':u.state=='opening'?'Doors opening':'Now at'
- $('#station').textContent=moving?u.target.name:u.at.name
- $('#meta').textContent=moving?Math.max(0,Math.round(u.dist))+' m · '+u.r.dest:u.ended?'End of the line':'Towards '+u.r.dest
+ setText($('#eyebrow'),moving?'Next stop':u.ended?'Terminus':u.state=='closing'?'Doors closing':u.state=='opening'?'Doors opening':'Now at')
+ setText($('#station'),moving?u.target.name:u.at.name)
+ setText($('#meta'),moving?Math.max(0,Math.round(u.dist))+' m · '+u.r.dest:u.ended?'End of the line':'Towards '+u.r.dest)
  $('#progress b').style.width=(u.next?100*clamp((u.s-u.at.s)/(u.next.s-u.at.s)):100)+'%'
  if(!foot){
-  $('#kmh').textContent=Math.round(u.v*3.6);$('#kmh').classList.toggle('danger',u.overspeed)
-  $('.limit').textContent=u.limit
+  const speed=$('#kmh')
+  setText(speed,Math.round(u.v*3.6))
+  speed.classList.toggle('danger',u.overspeed)
+  setText($('.limit'),u.limit)
  }
  let title=''
- if($('#notch'))$('#notch').textContent=u.power==0?'Coasting':(u.power<0?'Brake ':'Power ')+Math.round(Math.abs(u.power)*100)+'%'
+ const notch=$('#notch')
+ if(notch)setText(notch,u.power==0?'Coasting':(u.power<0?'Brake ':'Power ')+Math.round(Math.abs(u.power)*100)+'%')
  if(u.state=='closing')title='Stand clear of the doors'
  else if(u.inDoor)title='Step clear of the doorway'
  else if(u.previewing)title='Preview · You’re on the platform'
  else if(u.hintEnd>u.elapsed)title=u.hint
  else if(u.state=='dwell'&&!foot&&!u.ended){
-  title=u.driver&&!u.assist?'Doors open':u.holds?'Waiting at station':'Departure in '+Math.ceil(7-u.timer)+' s'
+  title=u.driver&&!u.assist?'Doors open':u.holds?'Waiting at station':'Departure in '+Math.ceil(u.secondsToDeparture)+' s'
  }else if(moving&&u.driver&&!u.assist&&helpful){
-  title=u.overspeed?'Speed limit exceeded':u.dist<=(u.r.line=='A'?5:10)&&u.stopped?'Open doors · Space':u.stopped?'Increase power · W':u.dist<=u.brakeAt+6?'Brake now':u.dist<u.brakeAt+44?'Prepare to brake':''
+  title=u.overspeed?'Speed limit exceeded':u.dist<=u.stopTolerance&&u.stopped?'Open doors · Space':u.stopped?'Increase power · W':u.dist<=u.brakeAt+6?'Brake now':u.dist<u.brakeAt+44?'Prepare to brake':''
  }
  if(u.exitTarget&&!u.previewing)showDirection(u)
  else {
-  $('#hint').classList.remove('guidance')
-  if(inside)title=inside.label
-  $('#hint').textContent=title
+  const hint=$('#hint')
+  if(hint.classList.contains('guidance')){
+   hint.classList.remove('guidance')
+   hint.replaceChildren()
+  }
+  setText(hint,inside?inside.label:title)
  }
 }
 // Capture one pointer per control. The stick stays mounted across door crossings.
@@ -518,12 +535,10 @@ function loop(t){
  if(t-lastRender>(u.onPlatform?38:75)&&(u.onFoot||Math.abs(u.s-u.at.s)<120))dirty=true
  if(u.concert){
   u.songTime=audio.songTime(dt)
-  const nearby=u.soundView==='car'?u.walker.car===2:u.soundView==='platform'&&Math.abs(u.walker.z-1.94)<9
+  const nearby=u.soundView==='car'?u.walker.car===concertCar:u.soundView==='platform'&&Math.abs(u.walker.z-speakerOffset)<9
   if(nearby&&t-lastRender>30)dirty=true
  }
  let cam=u.camera()
- if(u.onFoot&&u.onPlatform&&t-lastRender>40&&u.at.gates.some(g=>Math.abs(g.z-u.walker.z)<17&&
-   (g.towards!=null||['bank','escalator','mixed'].includes(g.type))))dirty=true
  if((Math.abs(u.opposite-u.s)<260&&(opposite!==u.opposite||farDoor!==u.farDoor))||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
  if(dirty||t-lastRender>500){
   engine.begin(cam,u.r.open(cam.s)?'#a6d7ef':'#11141d',!!(u.v>.01||drag||keys.size||stickId!==null))
@@ -533,7 +548,7 @@ function loop(t){
   engine.end()
   lastRender=t;dirty=false
  }
- hud(u,cam)
+ hud(u)
 }
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||dialog.open)return
@@ -550,7 +565,7 @@ window.addEventListener('keydown',e=>{
  if(key=='KeyG'||key=='KeyM'){setG();key=='KeyG'?gallery():map()}
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
-window.addEventListener('resize',()=>{resetInput();dirty=true})
+window.addEventListener('resize',resetInput)
 window.addEventListener('blur',resetInput)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!dialog.open)pause()})
 let canvas=$('#world')

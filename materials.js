@@ -1,5 +1,5 @@
-import {lineStrip,nameplate} from './segnaletica.js?v=cartelli'
-import {texture,rand,clamp} from './engine.js?v=cartelli'
+import {lineStrip,nameplate} from './segnaletica.js?v=pulizia'
+import {texture,rand,clamp} from './engine.js?v=pulizia'
 const paint=(c,k,x,y,w,h)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
 const circle=(c,k,x,y,r)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
 function gradient(c,w,h,...cols){
@@ -88,7 +88,7 @@ function mosaic(seed){
  })
 }
 function pine(seed){
- return texture(256,256,(c,w,h)=>{
+ return texture(256,256,c=>{
   c.strokeStyle='#49382c';c.lineWidth=7;c.beginPath();c.moveTo(130,256);c.lineTo(117,129);c.lineTo(121,66);c.stroke()
   for(let i=0;i<13;i++){
    c.lineWidth=3;c.beginPath();c.moveTo(118,138);c.lineTo(37+i*14,71);c.stroke()
@@ -101,10 +101,10 @@ function pine(seed){
 }
 export function common(diagram){
  let a={
-  rail:stone('#a6a4a0',1,1,16,true),steel:stone('#999a95',12,1,18,true),
+  steel:stone('#999a95',12,1,18,true),
   sleeper:stone('#686361',2,1,29),bed:stone('#4b4746',2,2,70),lining:stone('#6e675e',5,2,30),
-  orange:sign('USCITA   ↗','#101216','#ffe196',64),tunnel:stone('#514946',4,2,29),
-  stone:stone('#c8b194',5,4,36),black:stone('#29282c',5,1,29),light:sign('','#fcffec'),sos:sign('SOS','#c92720'),
+  tunnel:stone('#514946',4,2,29),
+  stone:stone('#c8b194',5,4,36),black:stone('#29282c',5,1,29),sos:sign('SOS','#c92720'),
   tree:[pine(3),pine(12)],
   stop:sign('S','#0e1016','#f5eede',98),
   block:[],mosaic:[mosaic(0),mosaic(3),mosaic(6)],
@@ -136,24 +136,27 @@ export function finishes(s,{dest,line,first:origin,diagram}){
  const fg=pale?(s.code==='A14'?s.band:'#17233a'):'#ffffff'
  const lightWall=['A05','A14','B11','B22'].includes(s.code)
  if(s.code=='A15')station='S. GIOVANNI'
+ const lineBand=line==='A'?'#cd491d':'#164b90'
+ // Some stations have no columns or no return platform. Paint their
+ // optional surfaces only when a mesh actually asks for one.
+ let column,display,returnBoard
  return {
-  exit:sign(({A12:'USCITA   ·   B',B11:'USCITA   ·   A',A15:'USCITA   ·   C',B13:'USCITA   ·   C',B08:'B   /   B1',A04:'USCITA   ·   FL3',B07:'USCITA   ·   FS',B15:'ROMA–LIDO',B19:'ROMA–LIDO'})[s.code]||'USCITA   ↗','#101216','#ffe196',64),
-  returnDir:nameplate(origin.toUpperCase()+'    ›',line=='A'?'#cd491d':'#164b90','#ffffff'),
-  returnBoard:sign(origin.toUpperCase()+'   3 min','#101311','#ffbf44',52,true),
+  returnDir:nameplate(origin.toUpperCase()+'    ›',lineBand,'#ffffff'),
+  get returnBoard(){return returnBoard??=sign(origin.toUpperCase()+'   3 min','#101311','#ffbf44',52,true)},
   white,board:lineStrip(diagram,s.code),
   name:nameplate(s.code==='A10'?'BARBERINI  ·  FONTANA DI TREVI':station,bg,fg),
   plaque:nameplate(station,s.code==='A14'?'#f3efe2':s.band,lightWall?'#17233a':'#ffffff'),
-  direction:nameplate(dest.toUpperCase()+'    ›',line=='A'?'#cd491d':'#164b90','#ffffff'),
-  display:sign(dest.toUpperCase()+'   1 min','#101311','#ffbf44',52,true),
+  direction:nameplate(dest.toUpperCase()+'    ›',lineBand,'#ffffff'),
+  get display(){return display??=sign(dest.toUpperCase()+'   1 min','#101311','#ffbf44',52,true)},
   ceil:stone(s.ceiling,s.roof=='coffer'?4:12,s.roof=='coffer'?4:2,13),
-  column:stone(s.column,2,tile?8:3,15,true),
+  get column(){return column??=stone(s.column,2,tile?8:3,15,true)},
   wall:stone(s.wall,tile?14:/ribbed/.test(f)?19:s.code=='B101'?3:6,tile?10:s.code=='B101'?2:4,s.code=='B101'?5:15,s.code!='B101'),
   ground:paving(s,f),
-  trim:sign('',s.band),narrow:small
+  narrow:small
  }
 }
 export function fleet(line,dest,number){
- let b=line!='A',silver='#e0dfd8',stripe='#a61928'
+ let b=line!='A',stripe='#a61928'
  let end=sign(dest.toUpperCase(),'#170e0b','#ffb33a',78,true)
  let face=texture(512,512,(c,w,h)=>{
   paint(c,gradient(c,w,0,'#908a81','#e8e4dc','#c2beb6','#eeece3','#939288'),0,0,w,h)
@@ -192,5 +195,5 @@ export function fleet(line,dest,number){
   for(let x of [18,490])for(let i=0;i<11;i++)circle(c,'#5555',x,35+i*42,1.3)
   grain(c,w,h,7)
  })
- return {face,door,window,led:end,silver,stripe}
+ return {face,door,window,led:end,stripe}
 }

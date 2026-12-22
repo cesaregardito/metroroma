@@ -1,4 +1,4 @@
-import {rand,texture} from './engine.js'
+import {rand,texture} from './engine.js?v=pulizia'
 
 // Each print has its own inks and artwork. Keep the line breaks for the
 // typesetter and a plain string for the passenger catalogue.
