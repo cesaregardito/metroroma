@@ -205,6 +205,7 @@ export class Renderer{
   const la=loc?Math.cos(loc.yaw):1,lb=loc?Math.sin(loc.yaw):0
   let ax=ca*la+sa*lb,az=ca*lb-sa*la,o=ca*ox-sa*oz,p=sa*ox+ca*oz
   for(const [tex,data] of mesh.batches){
+   const tile=tex?.tile
    let buf
    if(this.gl){buf=this.queue.get(tex);if(!buf)this.queue.set(tex,buf=[])}
    for(let j=0;j<data.length;j+=17){
@@ -213,7 +214,14 @@ export class Renderer{
      let k=j+i*3,X=data[k],Y=data[k+1]+oy,Z=data[k+2],x=ax*X+az*Z+o,l=-az*X+ax*Z+p
      let y=cb*Y-sb*l,z=cb*l+sb*Y
      out&=(z<near?1:0)|(x< -rx*z?2:0)|(x>rx*z?4:0)|(y< -ry*z?8:0)|(y>ry*z?16:0)|(z>far?32:0)
-     let a=q[i];a[0]=x;a[1]=y;a[2]=z;a[3]=i===1||i===2?data[j+12]:0;a[4]=i>=2?data[j+13]:0
+     let a=q[i];a[0]=x;a[1]=y;a[2]=z
+     // On a texture atlas U,V address the tile. Other materials repeat.
+     if(tile){
+      a[3]=(data[j+12]+(i===1||i===2?1:0))*tile[0]
+      a[4]=(data[j+13]+(i>=2?1:0))*tile[1]
+     }else{
+      a[3]=i===1||i===2?data[j+12]:0;a[4]=i>=2?data[j+13]:0
+     }
     }
     if(out)continue
     let r=data[j+14]*lit,g=data[j+15]*lit,b=data[j+16]*lit

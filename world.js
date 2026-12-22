@@ -1,11 +1,11 @@
-import {poster} from './manifesti.js?v=roma47'
-import {platformLayout} from './walking.js?v=passeggio1'
+import {poster} from './manifesti.js?v=dieci'
+import {platformLayout} from './walking.js?v=dieci'
 import {moveWalkers} from './banchina.js?v=passeggio1'
 import {platformWidth} from './access.js?v=passeggio1'
-import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=passeggio1'
-import {overpass,marconiPortal,sharedPlatform} from './south.js?v=roma47'
+import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=dieci'
+import {overpass,marconiPortal,sharedPlatform} from './south.js?v=dieci'
 import {Mesh,rand,clamp,mix} from './engine.js'
-import {drawPassenger} from './passengers.js?v=passeggio1'
+import {drawPassenger} from './passengers.js?v=dieci'
 import {common,finishes,sign} from './materials.js?v=roma50'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]
@@ -532,10 +532,11 @@ export class World{
    if(!m){m=this.build(k);this.cache.set(k,m)}
    renderer.draw(m)
    for(const flight of m.flights)drawEscalator(renderer,flight,seconds)
-   if(delta<76)for(const {x,z,k:seed,yaw,seated} of m.people){
+   if(delta<76)for(const person of m.people){
+    const {x,z,k:seed,yaw,seated}=person
     let loc=this.r.pos(k.s+z,x,1.083)
     loc.yaw+=yaw
-    drawPassenger(renderer,loc,seed,seated,.98)
+    drawPassenger(renderer,loc,seed,seated,.98,person)
    }
   }
   // A pedestrian can cross multiple ten-metre mesh sections. Draw them

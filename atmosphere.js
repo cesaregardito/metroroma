@@ -1,3 +1,6 @@
+// Draw only when a new trip starts, independently of the busker.
+export const guestDraw=(random=Math.random)=>random()<.01
+
 // One busker per pair of journeys, in random order. Keep the second draw
 // across reloads, or in memory if the browser blocks local storage.
 export function concertDraw(store,random=Math.random){

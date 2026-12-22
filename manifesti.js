@@ -49,7 +49,9 @@ export const campaign=[
  ['Erasmus Tor Vergata','SEI MESI|A ROMA.','Magari un giorno riesci pure a vederla.','graduate',66],
  ['Galateo Prati','IMPARA A|DARE DEL LEI.','Li mortacci Sua.','manners',71],
  ['Clinica Ostetrica Olimpico','«È MASCHIO|O FEMMINA?»','«È della Roma.»','newborn',76],
- ['Parcheggi Cortesia',"CINQUE EURO|DOTTO'",'','tip',77]
+ ['Parcheggi Cortesia',"CINQUE EURO|DOTTO'",'','tip',77],
+ ['Gatti di Roma','ADOTTA UN|GATTINO','a Largo Argentina','kitten',81],
+ ['Er micio der Colosseo','ERA INTERO.','Poi me so’ fatto l’unghie.','colosseum',82]
 ]
 
 // Ink, paper and two spot colours. The same artwork is printed on the
@@ -366,11 +368,151 @@ function art(c,kind,[k,p,a,b],n){
  c.restore()
 }
 
+// Special editions. Draw the lettering and the illustration in the same
+// 800 × 512 space so the joke reads even on a small in-world texture.
+function catPoster(c,[brand,headline,sub,kind]){
+ const cream='#fff2ce',ink='#17343b',night='#111b31',gold='#ffd074',pink='#f67768'
+ const shape=(d,fill,edge,width=4)=>{
+  const p=new Path2D(d)
+  if(fill){c.fillStyle=fill;c.fill(p)}
+  if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke(p)}
+ }
+ const dot=(x,y,r,color)=>{
+  c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
+ }
+ const rect=(x,y,w,h,color,r=0)=>{
+  c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+ }
+ const label=(words,x,y,color,size,width,headline=false)=>{
+  c.font=headline?'italic 900 '+size+'px Title, sans-serif':'700 '+size+'px Barlow, sans-serif'
+  c.fillStyle=color;c.textAlign='center';c.fillText(words,x,y,width)
+ }
+ const star=(x,y,s,color)=>{
+  c.save();c.translate(x,y);c.scale(s,s)
+  shape('M0 -1Q.09 -.08 .8 0Q.09 .11 0 1Q-.09 .11-.8 0Q-.09-.08 0-1Z',color)
+  c.restore()
+ }
+ c.lineJoin=c.lineCap='round'
+ function cat(x,y,size,ginger){
+  const fur=ginger?'#ff8b38':night,shadow=ginger?'#cc4922':'#343752'
+  c.save();c.translate(x,y);c.scale(size,size)
+  // Tail curled round the flank, tucked haunches, white bib.
+  c.save();if(ginger)c.scale(.77,1)
+  shape('M-34 91C-150 116-89 16-127 51',null,night,21)
+  shape('M-34 91C-150 116-89 16-127 51',null,fur,14)
+  c.restore()
+  shape('M-53 34Q-98 77-68 100H65Q87 71 49 34Z',fur,night,4)
+  shape('M-38 96Q-36 64-16 31H24Q39 70 36 96Z',cream)
+  c.save();c.rotate(ginger?-.097:.10)
+  shape('M-78-11L-81-75Q-82-87-72-82L-30-56Q-4-65 30-56L76-82Q84-85 83-74L78-13C112 76-97 81-78-11Z',fur,night,5)
+  for(const s of [-1,1]){
+   c.save();c.scale(s,1)
+   shape('M49-48L73-68L69-30Z',pink)
+   shape('M77-3L54 1L79 6ZM77 12L55 13L73 20Z',shadow)
+   shape('M14-57L26-55L20-34Z',shadow)
+   shape('M67 18L100 10M65 25L97 29M62 31L89 43',null,night,3)
+   c.restore()
+  }
+  shape('M-7-58H7L1-27Z',shadow)
+  shape('M-48 18Q-28 15-15 2Q0-12 16 2Q32 17 51 18Q35 53 0 54Q-38 49-48 18Z',cream)
+  for(const s of [-1,1]){
+   dot(34*s,-7,19,ginger?cream:gold)
+   dot(34*s+(ginger?-4:5),-8,13,night)
+   dot(34*s+(ginger?-8:1),-13,4,'#ffffff')
+   if(ginger)dot(49*s,14,6,pink)
+  }
+  shape('M-8 9Q0 6 8 9Q9 12 0 18Q-9 12-8 9Z',pink,night,2)
+  if(!ginger)shape('M-9 24Q0 49 10 24L0 19Z',pink,night,3)
+  shape('M0 17Q-5 30-15 23M0 17Q5 30 15 23',null,night,3)
+  c.restore();c.restore()
+ }
+ function paws(x,y,size){
+  c.save();c.translate(x,y);c.scale(size,size)
+  for(const s of [-1,1]){
+   c.save();c.translate(36*s,0)
+   shape('M-22 0C-22-24 20-25 22-2Q26 18 2 17Q-22 19-22 0Z',cream,night,4)
+   shape('M-7 14L-7 6M6 14L6 6',null,night,2.7)
+   c.restore()
+  }
+  c.restore()
+ }
+ if(kind==='kitten'){
+  rect(0,0,800,512,cream)
+  dot(614,223,203,gold)
+  // A row of broken travertine columns behind the kitten.
+  for(const [x,y] of [[437,249],[474,181],[692,263],[742,212]]){
+   rect(x,y,28,185,'#de9d63');rect(x+5,y,6,171,'#ffe19f')
+   rect(x-6,y,40,9,'#d78950');rect(x-9,y-9,46,10,'#ffe19f')
+  }
+  cat(598,219,1.81,true)
+  const red='#bd392a'
+  shape('M407 88C363 56 376 20 399 40C428 7 459 40 407 88Z',red)
+  star(746,43,20,red);star(350,51,13,red)
+  for(const x of [51,70,89])dot(x,52,6,red)
+  label(brand.toUpperCase(),224,62,red,33,210)
+  const [first,article,second]=headline.split(/[ |]/)
+  label(first,166,199,ink,133,267,true)
+  label(article,365,199,ink,133,97,true)
+  label(second,215,339,ink,167,365,true)
+  rect(0,385,800,127,ink)
+  paws(598,386,1.81)
+  label(sub,400,476,cream,71,705)
+  rect(0,0,800,7,ink)
+ }else{
+  const sky='#244887',stone='#fbb15e',rust='#c05437'
+  rect(0,0,800,512,sky)
+  dot(179,195,152,gold)
+  for(const [x,y,s] of [[275,32,14],[57,70,21],[727,276,24],[681,301,10],[22,271,17],[437,291,12]])star(x,y,s,cream)
+  cat(192,139,1.31,false)
+  // A speech balloon addressed to the broken end of the amphitheatre.
+  const balloon='M386 29H722Q775 29 775 88V183Q775 245 706 245H404Q340 245 340 187V165L286 154L340 124V79Q340 29 386 29Z'
+  shape(balloon,cream,night,6)
+  const [first,second]=headline.split(' ')
+  label(first,428,132,night,103,113,true)
+  label(second,625,132,night,103,240,true)
+  label(sub,554,200,rust,48,380)
+  // The incomplete outer ring, its three superposed arcades and the
+  // exposed inner wall. Narrow arches toward the ends imply perspective.
+  const wall='M34 495L35 296Q106 246 322 251L357 254L358 279L395 282L397 308L435 313L437 330Q675 305 766 357L775 493Q486 528 34 495Z'
+  shape(wall,stone,night,8)
+  c.save();c.clip(new Path2D(wall))
+  shape('M437 330Q625 296 785 317V497H447Z','#dd7446')
+  const cornice=(x,j)=>297+66*j+(x-298)**2*(.00035-.000102*j)
+  for(let i=0;i<14;i++){
+   const x=44+i*22+i*i*2.15,w=19+i*4.3
+   if(x<350)rect(x+3,cornice(x,0)-29,w*.48,19,night,2)
+   for(let j=0;j<3;j++){
+    const mid=x+.35*w,y=cornice(mid,j)+11,r=w*.71/2
+    const h=cornice(mid,j+1)-y+7
+    rect(x,y,r*2,h,rust,[r,r,0,0])
+    rect(x+4,y+4,r*2-4,h-4,night,[r-2,r-2,0,0])
+    rect(x+w*.79,y+3,w*.12,h-6,cream)
+   }
+  }
+  for(const j of [0,1,2]){
+   const y=cornice(0,j),end=cornice(800,j),control=2*cornice(400,j)-(y+end)/2
+   const d='M0 '+y+'Q400 '+control+' 800 '+end
+   shape(d,null,stone,19);shape(d,null,rust,11);shape(d,null,cream,5)
+  }
+  c.restore()
+  paws(192,263,1.31)
+  for(const x of [0,32,64]){
+   c.save();c.translate(x,0)
+   shape('M556 279Q519 328 474 415Q497 397 504 382Z',night)
+   shape('M554 284L483 406L500 384Z',cream)
+   c.restore()
+  }
+  rect(0,477,800,35,night)
+  label(brand.toUpperCase(),400,503,cream,26,373)
+ }
+}
+
 export function printPoster(c,index,w=800,h=512){
  const [brand,headline,sub,kind,number]=campaign[index]
  const id=number-1
  const palette=swatches[(id*5+Math.floor(id/8))%swatches.length], [k,p,a,b]=palette
  c.save();c.scale(w/800,h/512)
+ if(kind==='kitten'||kind==='colosseum'){catPoster(c,campaign[index]);c.restore();return}
  const block=(color,x,y,W,H)=>{c.fillStyle=color;c.fillRect(x,y,W,H)}
  const text=(line,font,color,x,y,max,align='left')=>{
   c.font=font;c.fillStyle=color;c.textAlign=align;c.fillText(line,x,y,max)
@@ -415,7 +557,11 @@ export function printPoster(c,index,w=800,h=512){
 // A stride coprime to the number of posters avoids cycling through the same few designs.
 export function posterNumber(code,bay,opposite=false,slot=0){
  const station=code[0]==='A'?+code.slice(1)-1:code.length===4?48+(+code.slice(2)):26+(+code.slice(1))
- return (station*17+bay*7+Number(opposite)*19+slot*13+1)%campaign.length
+ const base=station*17+Number(opposite)*19+slot*13+1
+ // Preserve the original placements except where a special edition is
+ // scheduled. Step 8 covers all 49 designs, while step 7 covers 47.
+ const special=(base+bay*8+14)%campaign.length
+ return special>=47?special:(base+bay*7)%47
 }
 const cache=new Map()
 export function poster(s,bay,opposite,slot=0){

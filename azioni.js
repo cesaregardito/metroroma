@@ -24,14 +24,29 @@ export function pairPassengers(row){
  }
 }
 
-const period={beer:8.7,pass:6.2,watch:10.1,chat:3.5,music:1.04,fan:1.36,
+const period={beer:8.7,watch:10.1,chat:3.5,music:1.04,fan:1.36,
  paper:5,book:5,sleep:5.8,couple:5.7,phone:4}
+// One search per person. The first quarter of the pose range is the hand
+// inside the bag. The rest lifts the pass exactly once and ends in a hold.
+export const searchSeconds=20
+const smooth=t=>clamp(t)**2*(3-2*clamp(t))
+export const passLift=k=>clamp((k-.25)/.75)
+export const passReach=k=>k<.25?8*k-1:0
 export function gesture(activity,seed,side,seconds){
  if(activity==='rest')return 0
+ if(activity==='pass'){
+  if(seconds>=searchSeconds){
+   const lift=smooth((seconds-searchSeconds)/.72)
+   return .25+.75*Math.round(lift*24)/24
+  }
+  const phase=rand(seed+218.71)*Math.PI*2
+  const swing=Math.sin(seconds*4.6+phase+.62*Math.sin(seconds*3.1))
+  const feel=.68*swing+.32*Math.sin(seconds*8.46+phase)
+  return (12+Math.round(11*feel*smooth((searchSeconds-seconds)/.47)))/96
+ }
  const t=seconds/period[activity]+rand(seed+218.71)
  let k=.5-.5*Math.cos(t*2*Math.PI)
  if(activity==='beer'||activity==='watch')k=clamp((k-.53)*2.65)
- if(activity==='pass')k=clamp(k*1.13)
  if(activity==='chat'&&side<0)k=1-k
  // Quantise the pose, not time, so that both halves of a gesture share meshes.
  return Math.round(k*14)/14
@@ -174,7 +189,7 @@ function tote(m,base,top,z,grip,style){
 
 // The hands and the props use one set of anchors. Dimensions here are in
 // body coordinates before scaling to the passenger's height and seat.
-export function arms(m,activity,k,side,seated,short,coat,skin,hue){
+export function arms(m,activity,k,side,seated,short,coat,skin,hue,trim){
  const sitting=s=>[s*.108,.965,-.282],hanging=s=>[s*.245,.795,-.105]
  const hands={},elbows={}
  for(const s of [-1,1]){
@@ -239,23 +254,33 @@ export function arms(m,activity,k,side,seated,short,coat,skin,hue){
   hands[1]=plus(at(.113),[.031,0,.001])
   elbows[1]=blend([.24,1.02,-.096],[.25,1.23,-.243],k)
  }else if(activity==='pass'){
-  const base=seated?.75+.174/hue:.766+.014*k,top=base+(seated?.223:.261),z=seated?-.28:-.254
-  const lift=clamp((k-.23)/.77)
-  hands[-1]=[-.117,top+.125,z]
+  const reach=passReach(k),lift=passLift(k)
+  const base=seated?.75+.174/hue:.77+.012*reach-.022*lift
+  const top=base+(seated?.223:.261),z=(seated?-.293:-.267)+.012*reach
+  hands[-1]=[-.117+.011*reach,top+.125,z]
   elbows[-1]=[-.23,1.05,-.115]
   tote(m,base,top,z,hands[-1],bags[parseInt(coat.slice(1),16)%bags.length])
-  // The card follows the hand through the opening, then turns towards the eyes.
-  hands[1]=blend([.037-.021*Math.sin(k*6),top-.088,z],[.125,1.321,-.344],lift)
-  elbows[1]=blend([.247,top+.167,-.235],[.239,1.116,-.169],lift)
-  if(!ticket)ticket=texture(128,64,c=>{
-   c.fillStyle='#fff9e2';c.fillRect(0,0,128,64)
-   c.fillStyle='#e9452d';c.fillRect(0,0,128,18)
-   c.fillStyle='#174576';c.fillRect(8,24,34,32)
-   c.fillRect(48,26,70,6);c.fillRect(48,37,48,4)
-   c.fillStyle='#fff';c.font='bold 28px sans-serif';c.fillText('M',13,50)
-  })
-  const card=(x,y)=>plus(hands[1],[x-.102,y+.014,y*lift*.52])
-  m.quad(card(0,.055),card(.086,.055),card(.086,0),card(0,0),ticket)
+  // Probe both corners and the bottom, clear the rim, then turn the wrist.
+  const inside=[.036+.064*reach,top-.116+.051*reach*reach,z-.018*reach]
+  const turn=smooth((lift-.46)/.54)
+  hands[1]=blend(blend(inside,[.062,top+.064,z],smooth(lift/.56)),[.15,1.306,-.339],turn)
+  elbows[1]=blend([.222+.027*reach,top+.116+.025*Math.abs(reach),-.219-.034*reach],[.253,1.108,-.175],lift)
+  if(lift>0){
+   if(!ticket)ticket=texture(128,64,c=>{
+    c.fillStyle='#fff9e2';c.fillRect(0,0,128,64)
+    c.fillStyle='#e9452d';c.fillRect(0,0,128,18)
+    c.fillStyle='#174576';c.fillRect(8,24,34,32)
+    c.fillRect(48,26,70,6);c.fillRect(48,37,48,4)
+    c.fillStyle='#fff';c.font='bold 28px sans-serif';c.fillText('M',13,50)
+   })
+   const card=(x,y)=>plus(hands[1],[x-.1,y+.012,y*turn*.52])
+   m.quad(card(0,.055),card(.086,.055),card(.086,0),card(0,0),ticket)
+   // Blank reverse and a stripe, so the M never reads backwards.
+   const back=(x,y)=>plus(card(x,y),[0,0,.001])
+   m.quad(back(.086,.055),back(0,.055),back(0,0),back(.086,0),'#fff9e2')
+   const stripe=(x,y)=>plus(back(x,y),[0,0,.001])
+   m.quad(stripe(.086,.046),stripe(0,.046),stripe(0,.035),stripe(.086,.035),ink)
+  }
  }else if(activity==='watch'){
   const a=hands[-1]=blend(hands[-1],[.058,1.217,-.31],k)
   const b=elbows[-1]=blend(elbows[-1],[-.208,1.131,-.167],k)
@@ -285,6 +310,7 @@ export function arms(m,activity,k,side,seated,short,coat,skin,hue){
   const cuff=blend(shoulder,elbow,.67)
   bead(m,shoulder,.076,coat,.067)
   tube(m,shoulder,short?cuff:elbow,.079,coat,short?.075:.061)
+  if(trim)tube(m,blend(shoulder,elbow,.608),cuff,.076,trim,.076)
   if(short)tube(m,cuff,elbow,.055,skin,.049,7,true)
   const sleeve=short?skin:coat
   bead(m,elbow,short?.05:.061,sleeve)

@@ -1,4 +1,4 @@
-import {Walker} from './walking.js?v=passeggio1'
+import {Walker} from './walking.js?v=dieci'
 import {clamp} from './engine.js'
 const opensec=1.15,closesec=2
 // Both ends of the cycle are beyond the far portal, including the trailing car.
@@ -65,10 +65,11 @@ export class Service{
   if(this.onFoot&&this.savedLook){Object.assign(this,this.savedLook);this.savedLook=null}
  }
  carriageView(){
-  this.walker.car=this.concert?2:0
-  this.walker.x=0;this.walker.z=this.concert?-5.85:2
-  this.walker.bearing=Math.PI-(this.concert?.367:0)
-  this.pan=0;this.tilt=this.concert?-.175:-.026;this.zoom=1
+  const guest=this.r.totti,third=this.concert||guest,both=this.concert&&guest
+  this.walker.car=third?2:0
+  this.walker.x=0;this.walker.z=both?-5.22:third?-5.85:2
+  this.walker.bearing=Math.PI+(both?0:guest?.39:this.concert?-.367:0)
+  this.pan=0;this.tilt=third?-.175:-.026;this.zoom=1
  }
  stepOff(){
   if(this.onPlatform||this.state!=='dwell'||this.door!==1||this.driver&&!this.ended)return

@@ -157,3 +157,90 @@ export function printShirt(m,index,hue){
   m.quad(a[1],a[2],b[2],b[1],right,1,.5)
  }
 }
+
+// The 1996–97 shirt has narrow gold pinstripes, a folded burgundy collar
+// and an embroidered crest. Apply the artwork to the same rings as the torso.
+export const romaRed='#a21745'
+const oro='#ffa32d',vino='#721237'
+function romaKit(c,front){
+ const white='#fff9ed'
+ const fill=(d,col)=>{c.fillStyle=col;c.fill(new Path2D(d))}
+ function label(str,x,y,size,weight=900,font='Barlow, Arial',col=white){
+  c.font=weight+' '+size+'px '+font
+  c.textAlign='center';c.fillStyle=col;c.fillText(str,x,y)
+ }
+ c.fillStyle=romaRed;c.fillRect(0,0,512,1024)
+ for(let i=0;i<512;i+=18){
+  c.fillStyle='#53031b18';c.fillRect(i,0,7,1024)
+  c.fillStyle='#ff958b18';c.fillRect(i+6,0,3,1024)
+ }
+ for(const x of [88,256,424]){
+  c.fillStyle=oro;c.fillRect(x-4,0,8,1024)
+  c.fillStyle='#fff0c1';c.fillRect(x-1,0,2,1024)
+ }
+ if(front){
+  // Chest embroidery and sponsor, as in the supplied photograph.
+  c.save();c.translate(71,293);c.transform(1,0,-.17,1,0,0)
+  label('asics',0,0,49,'bold','Arial')
+  c.restore()
+  c.save();c.translate(-14,0);c.lineWidth=6;c.strokeStyle=oro
+  const badge=new Path2D('M394 256L451 245L508 256V306Q503 344 451 366Q399 344 394 306Z')
+  c.fillStyle=vino;c.fill(badge);c.stroke(badge)
+  c.fillStyle=oro;c.fillRect(404,307,94,5)
+  fill('M412 279L425 275L433 263L441 276L459 280L485 275L492 265L489 284L479 289L476 305H466L463 292L439 291L434 305H424L428 287L412 285Z',oro)
+  label('AS ROMA',451,333,19,900,'Arial',oro);c.restore()
+  c.beginPath();c.ellipse(256,437,139,92,0,0,2*Math.PI)
+  c.fillStyle=romaRed;c.fill();c.strokeStyle=white;c.lineWidth=5;c.stroke()
+  c.save();c.translate(256,471);c.transform(1,0,-.18,.83,0,0)
+  label('INA',0,0,120,900,'Georgia, serif');c.restore()
+  label('Assitalia',256,592,72,'bold','Arial')
+ }else{
+  c.fillStyle=romaRed;c.fillRect(50,166,412,120)
+  label('TOTTI',256,266,110,'bold','Arial')
+ }
+ // Block-cut squad number. Keep both digits clear of the vertical fold.
+ c.save()
+ c.translate(256,front?642:304)
+ c.scale(front?.52:1,front?.52:.83)
+ const number=new Path2D('M-191 42L-135 0H-72V282H-39V340H-189V282H-149V84L-191 113Z M57 0H169L213 44V296L169 340H57L14 296V44Z M92 67L81 79V261L92 273H136L146 261V79L136 67Z')
+ c.lineJoin='round';c.lineWidth=23;c.strokeStyle=vino;c.stroke(number)
+ c.lineWidth=10;c.strokeStyle=oro;c.stroke(number)
+ c.fillStyle=white;c.fill(number,'evenodd');c.restore()
+}
+const romaPanels=[]
+export function printRoma(m,hue,skin='#d19674'){
+ const rows=[[1.365,.218,.113,0],[1.272,.218,.14,174],[1.04,hue<1?.159:.194,.129,607],[.817,.204,.137,1024]]
+ for(const side of [1,-1]){
+  const front=side>0,idx=front?0:1
+  // Each panel has its own UV origin. Crop it from one continuous design.
+  if(!romaPanels[idx]){
+   const kit=texture(512,1024,c=>romaKit(c,front))
+   romaPanels[idx]=rows.slice(1).map((row,i)=>[0,256].map(x=>
+    texture(256,i?512:128,(c,w,h)=>c.drawImage(kit.c,x,rows[i][3],256,row[3]-rows[i][3],0,0,w,h))))
+  }
+  const point=([y,w,d],x)=>[side*x*w*Math.sin(Math.PI/5),y*hue,-side*(d*(1-Math.abs(x)*(1-Math.cos(Math.PI/5)))+.003)]
+  rows.slice(1).forEach((row,i)=>{
+   const top=rows[i]
+   for(let j=0;j<2;j++){
+    m.quad(point(top,j-1),point(top,j),point(row,j),point(row,j-1),romaPanels[idx][i][j])
+    // Continue the pinstripes under the sleeves and around the ribs.
+    const rib=([y,w,d],u)=>[(j?1:-1)*w*(.59+.363*u),y*hue,-side*(d*(.81-.5*u)+.003)]
+    m.quad(rib(top,.51),rib(top,.57),rib(row,.57),rib(row,.51),oro,.85)
+    if(i===0)m.quad(rib(top,.01),rib(top,.63),rib([1.355,.218,.116],.59),rib([1.355,.218,.116],.01),oro,.93)
+   }
+  })
+ }
+ // The folded tips stand out slightly from the chest.
+ for(const s of [-1,1]){
+  const at=(x,y,z)=>[x*s,y*hue,z]
+  const a=at(.056,1.423,-.072),b=at(.125,1.384,-.082),d=at(.051,1.35,-.118)
+  m.quad(a,b,at(.124,1.311,-.118),d,vino)
+  m.quad(at(.096,1.4,-.085),at(.104,1.396,-.085),at(.103,1.322,-.121),at(.094,1.327,-.121),oro)
+  m.quad(d,at(.078,1.35,-.116),at(0,1.274,-.145),at(0,1.304,-.14),oro)
+  m.quad(at(.087,1.398,.037),b,a,at(.066,1.425,.067),vino)
+  m.quad(at(.087,1.398,.037),at(.066,1.425,.067),at(.088,1.38,.098),at(.091,1.371,.053),vino)
+  m.quad(a,d,at(0,1.35,-.132),at(0,1.423,-.098),skin,.92)
+  m.quad(d,at(0,1.305,-.138),at(0,1.305,-.138),at(0,1.35,-.132),skin,.92)
+  m.quad(at(0,1.425,.101),at(.066,1.425,.067),at(.088,1.38,.098),at(0,1.38,.116),vino)
+ }
+}

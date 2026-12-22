@@ -1,15 +1,19 @@
 import {Mesh,rand} from './engine.js'
-import {shirts,shirtNumber,printShirt} from './maglie.js?v=passeggio1'
-import {activityFor,pairPassengers,gesture,arms,headphones} from './azioni.js?v=passeggio1'
-import {walker} from './passo.js?v=passeggio1'
+import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=dieci'
+import {portrait} from './dieci.js?v=dieci'
+import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=dieci'
+import {walker} from './passo.js?v=dieci'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
 const models=new Map()
+const searchStart=new WeakMap()
+const numberTen=shirts.length
 // Rings around the vertical axis form rounded clothing, heads and bags.
 function person(seed,seated,far,print,activity,k,side){
- let rnd=i=>rand(i+seed*3.332),small=rnd(30)<.44,hue=small?.94:1.04
- const coat=shirts[print]?.color||pick(seed+1,['#8252a8','#236d63','#455964','#385774','#b9396a','#4d78ab','#7d929b','#c79d4a','#617063','#3b3b40','#202737','#2e4b54','#323947'])
+ const guest=print===numberTen
+ let rnd=i=>rand(i+seed*3.332),small=!guest&&rnd(30)<.44,hue=small?.94:1.04
+ const coat=guest?romaRed:shirts[print]?.color||pick(seed+1,['#8252a8','#236d63','#455964','#385774','#b9396a','#4d78ab','#7d929b','#c79d4a','#617063','#3b3b40','#202737','#2e4b54','#323947'])
  const shade=rand(seed+5)
- const skin=shade<.13?'#794b39':['#e4b497','#b67956','#d49976','#ad7248','#d19674','#dfab88'][Math.floor((shade-.13)*6/.87)]
+ const skin=guest?'#d69873':shade<.13?'#794b39':['#e4b497','#b67956','#d49976','#ad7248','#d19674','#dfab88'][Math.floor((shade-.13)*6/.87)]
  let hair=pick(seed+11,['#17191b','#39231e','#432820','#1e1716','#986034','#291e1a','#533b26','#a0978d'])
  let pants=pick(seed+99,['#283441','#454347','#354157','#23263c','#353334'])
  let shoe=pick(seed+8,['#eee8df','#635042','#221e1d','#222b34']),bag=pick(seed+4,['#222831','#47312e','#302a29','#334049'])
@@ -55,7 +59,8 @@ function person(seed,seated,far,print,activity,k,side){
  m.transform=(x,y,z)=>[x+lean*Math.max(0,(y/hue-.79)/.67),y+rise,z-offsetY]
  const jacket=print<0&&!seated&&rnd(141)>.65,pack=print<0&&!seated&&rnd(35)>.42
  form(0,0,[[walking?.764:jacket?.626:.753,.198,.136],[.817,.204,.137],[1.04,small?.159:.194,.129],[1.272,.218,.14],[1.365,.218,.113],[1.405,.091,.092],[1.416,.032,.066]],coat,10)
- if(print>=0)printShirt(m,print,hue)
+ if(guest)printRoma(m,hue,skin)
+ else if(print>=0)printShirt(m,print,hue)
  if(walking&&far){
   m.box(0,1.389*hue,-.038,.2,.26*hue,.181,skin)
   m.box(0,1.591*hue,-.028,.225,.11*hue,.223,hair)
@@ -68,7 +73,7 @@ function person(seed,seated,far,print,activity,k,side){
  }
  if(pack)for(const s of [-1,1])form(s*.135,0,[[1.03,.026,.13],[1.28,.032,.134],[1.424,.023,.013]],bag,6)
  m.transform=(x,y,z)=>[x,y*hue+rise,z-offsetY]
- if(!walking)arms(m,activity,k,side,seated,print>=0,coat,skin,hue)
+ if(!walking)arms(m,activity,k,side,seated,print>=0,coat,skin,hue,guest?'#ffa32d':null)
  let turn=(rnd(32)-.5)*1.04,nod=.11*rnd(18)-.04,tilt=0
  switch(activity){
   case 'walk':turn*=.28;nod=.05;break
@@ -76,19 +81,24 @@ function person(seed,seated,far,print,activity,k,side){
   case 'paper':case 'book':turn=.18*(k-.5);nod=activity==='book'?.43:.29;break
   case 'sleep':nod=.67+.09*k;turn=.08;tilt=.27;break
   case 'beer':turn=-.23*(1-k);nod=.12-.18*k;break
-  case 'pass':turn=-.22*k;nod=.62-.32*k;break
+  case 'pass':turn=-.22*passLift(k)-.132*passReach(k);nod=.65-.32*passLift(k)-.08*Math.abs(passReach(k));break
   case 'chat':turn=-side*(.81+.35*k);nod=.21-.22*k;break
   case 'couple':turn=-side*.3;tilt=-side*(.38+.065*k);nod=.05;break
   case 'watch':turn*=1-k;nod=.08+.48*k;break
   case 'music':nod=.04+.19*k;tilt=.13-.26*k;break
   case 'fan':nod=.02+.045*k;break
  }
+ if(guest){turn=.07*Math.sin(2*Math.PI*k);nod=.05+.055*k}
  // Rotate the head at the neck. Two neighbours tilt towards each other.
  const a=Math.sin(turn),b=Math.cos(turn),c=Math.sin(nod),d=Math.cos(nod)
  const sin=Math.sin(tilt),cos=Math.cos(tilt),neck=1.46*hue
  m.transform=(x,y,z)=>{
   const l=(z+.023)*d-(y-neck)*c,q=x*b+l*a,v=(y-neck)*d+(z+.023)*c
   return [q*cos-v*sin+lean,neck+q*sin+v*cos+rise,l*b-x*a-offsetY-.023]
+ }
+ if(guest){
+  portrait(m,hue,skin)
+  return m.seal()
  }
  let chin=phone?-.059:-.032
  form(0,chin,[[1.441,.045,.072,0,-.02],[1.498,.092,.102],[1.565,.107,.116],[1.634,.103,.106],[1.676,.052,.086]],skin,10)
@@ -123,9 +133,19 @@ export function drawPassenger(g,p,seed,seated,lit,rider){
  if(z< -1.12||Math.abs(x)>g.rx*z+1.12*Math.hypot(1,g.rx)||Math.abs(y)>g.ry*z+1.12*Math.hypot(1,g.ry))return
  const n=Math.floor(rand(seed)*64),d2=dx*dx+dz*dz,far=d2>144
  const walking=!seated&&rider?.activity==='walk'
- const print=shirtNumber(seed),activity=walking?'walk':far?'rest':rider?.activity||activityFor(seed,seated)
+ const print=rider?.totti?numberTen:shirtNumber(seed),activity=walking?'walk':far?'rest':rider?.activity||activityFor(seed,seated)
  const side=far?0:rider?.side||0
- const k=walking||d2>64?0:gesture(activity,rider?.sync??seed,side,g.peopleTime||0)
+ const now=g.peopleTime||0
+ let k=0
+ if(activity==='pass'&&rider){
+  // Start when this individual first comes into close view, even at a
+  // later station. Their clock outlives mesh eviction and camera changes.
+  if(d2<=64&&!searchStart.has(rider))searchStart.set(rider,now)
+  const age=now-(searchStart.get(rider)??now)
+  k=gesture('pass',seed,0,age)
+ }else if(!walking&&d2<=64){
+  k=rider?.totti?Math.round((.5+.5*Math.sin(now*1.15))*16)/16:gesture(activity,rider?.sync??seed,side,now)
+ }
  const key=[n,+!!seated,+far,print,activity,side,k].join('/')
  let model=models.get(key)
  if(model)models.delete(key)
@@ -161,7 +181,15 @@ export function riders(route,j,opposite=false){
   }
   for(const end of [-1,1]){
    if((j===0&&end>0)||(j===5&&end<0))continue
-   if(j===2&&!opposite&&side===1&&end===-1)continue
+   if(j===2&&!opposite&&end===-1){
+    if(side===1)continue
+    if(route.totti){
+     // Keep the aisle and both doorways open, opposite the musician.
+     people.push({kind:'person',totti:true,k:10,x:-.86,z:-7.77,yaw:-Math.PI+.41,
+      w:.61,depth:.58,activity:'rest'})
+     continue
+    }
+   }
    const k=seed+side*56+end*4
    if(rand(k)<.24)continue
    people.push({kind:'person',x:side*.97,z:end*(7.58+rand(k+5)*.24),w:.6,depth:.6,

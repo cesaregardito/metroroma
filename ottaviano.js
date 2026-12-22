@@ -1,7 +1,7 @@
 // Ottaviano after the 2025 renovation. Local x runs along the platform and
 // positive z points through the back wall. Each 10 m section shares materials.
 import {Mesh,texture,rand} from './engine.js'
-import {poster} from './manifesti.js?v=roma47'
+import {poster} from './manifesti.js?v=dieci'
 
 const burgundy='#672529',white='#fffcf2',yellow='#fdb920',steel='#91918f'
 function rect(c,col,x,y,w,h){c.fillStyle=col;c.fillRect(x,y,w,h)}

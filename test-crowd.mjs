@@ -3,12 +3,47 @@ import fs from 'node:fs'
 import {assemble,Route} from './route.js'
 import {Service} from './service.js'
 import {riders} from './passengers.js'
-import {activityFor,gesture} from './azioni.js'
+import {activityFor,gesture,passLift,searchSeconds} from './azioni.js'
+import {guestDraw} from './atmosphere.js'
 import {shirts,shirtNumber} from './maglie.js'
 import {duration,playing,verseAt} from './rhythm.js'
 
 const load=name=>JSON.parse(fs.readFileSync(name+'.json'))
 const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes')
+
+// The card stays hidden while the passenger searches, then comes out just once.
+assert.equal(searchSeconds,20)
+const lift=t=>passLift(gesture('pass',53,0,t))
+for(let i=0;i<=2000;i++)assert.equal(lift(i/100),0)
+for(let i=1;i<=72;i++)assert(lift(20+i/100)>=lift(20+(i-1)/100))
+assert(lift(20.36)>0&&lift(20.36)<1)
+for(const t of [20.72,21,250,100000])assert.equal(lift(t),1)
+
+assert(guestDraw(()=>.00999))
+assert(!guestDraw(()=>.01))
+let draws=0
+for(let i=0;i<10000;i++)if(guestDraw(()=>i/10000))draws++
+assert.equal(draws,100)
+for(const guest of [false,true]){
+ const route=new Route(network,shapes,'B',false)
+ route.totti=guest
+ const guests=other=>Array.from({length:6},(_,j)=>riders(route,j,other)).flat().filter(p=>p.totti)
+ const train=guests(false)
+ assert.equal(train.length,guest?1:0)
+ assert.equal(guests(true).length,0)
+ if(guest)assert(riders(route,2).includes(train[0])&&!train[0].seated)
+ for(const concert of [false,true]){
+  const u=new Service(route,0,false,{door(){},announce(){}})
+  u.concert=concert
+  u.enter()
+  assert(u.onBoard)
+  assert.equal(u.walker.car,guest||concert?2:0)
+  u.stepOff()
+  u.enter()
+  assert.equal(guests(false)[0],train[0])
+ }
+}
+
 const counts={},prints=Array(10).fill(0)
 let total=0,aboard=0,tees=0
 const passPoses=new Set()
