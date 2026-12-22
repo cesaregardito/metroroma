@@ -8,10 +8,13 @@ const net=assemble(read('track'),read('styles'),access),shapes=read('shapes')
 const stations=[...net.A,...net.B,...net.B1.slice(0,4)]
 assert.equal(stations.length,53)
 assert.deepEqual(new Set(Object.keys(notes)),new Set(stations.map(s=>s.code)))
-assert.equal(campaign.length,50)
-for(const field of [0,1,2])assert.equal(new Set(campaign.map(ad=>ad[field])).size,50)
-for(const [brand,headline,sub,kind] of campaign){
- assert(brand&&headline&&sub&&kind)
+const retired=new Set([3,10,11,12,30,33,37,42,47,50])
+const catalogue=Array.from({length:50},(_,i)=>i+1).filter(n=>!retired.has(n))
+assert.deepEqual(campaign.map(ad=>ad[4]),catalogue)
+for(const field of [0,1])assert.equal(new Set(campaign.map(ad=>ad[field])).size,catalogue.length)
+for(const [brand,headline,sub,kind,number] of campaign){
+ assert(brand&&headline&&kind)
+ assert.equal(sub==='',number===13)
  assert(headline.split('|').length<=2)
 }
 const count={}

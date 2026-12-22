@@ -1,7 +1,7 @@
 import {Renderer} from './engine.js'
-import {World} from './world.js?v=roma50'
+import {World} from './world.js?v=roma40'
 import {Route,assemble,lineColors} from './route.js?v=roma50'
-import {campaign,printPoster} from './manifesti.js'
+import {campaign,printPoster} from './manifesti.js?v=roma40'
 
 const el=id=>document.getElementById(id)
 const canvas=el('model'),dialog=el('lightbox')
@@ -93,7 +93,7 @@ function view(){
  }
  el('gate').hidden=!portal
  const terminal=stop===route.stops.at(-1)
- el('play').href='./?v=roma50&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')
+ el('play').href='./?v=roma40&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')
  el('flip').textContent='Altro lato ⇄'
  el('platform').setAttribute('aria-pressed',!portal)
  el('exit').setAttribute('aria-pressed',portal)
@@ -149,13 +149,13 @@ for(const [id,d] of [['prev',-1],['next',1]])el(id).onclick=()=>location.hash=li
 
 function paint(c,id,w){
  c.width=w;c.height=Math.round(w*.64)
- c.setAttribute('aria-label',campaign[id].slice(0,3).join('. ').replaceAll('|',' '))
+ c.setAttribute('aria-label',(campaign[id][0]+'. '+campaign[id].slice(1,3).filter(Boolean).join(' ')).replaceAll('|',' '))
  printPoster(c.getContext('2d'),id,c.width,c.height)
 }
 function showAd(id){
  current=(id+campaign.length)%campaign.length
  paint(el('large'),current,1280)
- el('counter').textContent=(current+1)+' / '+campaign.length
+ el('counter').textContent='N. '+String(campaign[current][4]).padStart(2,'0')
  if(!dialog.open)dialog.showModal()
 }
 function gallery(){
@@ -166,10 +166,10 @@ function gallery(){
    observer.unobserve(target)
   }
  },{rootMargin:'500px'})
- campaign.forEach(([brand],id)=>{
+ campaign.forEach(([brand,,,,number],id)=>{
   const button=document.createElement('button'),c=document.createElement('canvas'),span=document.createElement('span')
   c.dataset.index=id
-  span.textContent=String(id+1).padStart(2,'0')+' · '+brand
+  span.textContent=String(number).padStart(2,'0')+' · '+brand
   button.append(c,span)
   button.onclick=()=>showAd(id)
   el('grid').append(button)
@@ -196,7 +196,7 @@ async function navigate(){
  el(ads?'tab':'posters').removeAttribute('aria-current')
  window.scrollTo(0,0)
  if(ads){
-  document.title='50 manifesti · Roma in metro'
+  document.title=campaign.length+' manifesti · Roma in metro'
   gallery()
   return
  }

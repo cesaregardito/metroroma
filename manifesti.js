@@ -1,58 +1,48 @@
 import {texture} from './engine.js'
 
-// Original fictional brands. The two headline lines must work at a glance
-// from a moving train. The last line is the payoff when you get closer.
+// Entries keep their printed catalogue number even after a poster is withdrawn.
+// The compact array index is used only for the rotation and texture cache.
 export const campaign=[
- ['Immobiliare Lamiera','VENDESI|POSTO AUTO.','Bilocale incluso.','car'],
- ['Cronometri Doppia Fila','SO’ DU’|MINUTI.','Il timer che si ferma a 1 minuto e 59.','clock'],
- ['Pensione Anulare','DORMI|SUL GRA.','Carreggiata interna ferma. Esterna pure.','gra'],
- ['Eau de Ritardo','STO|SOTTO.','Il profumo di chi si sta ancora vestendo.','bottle'],
- ['Fermata Facile','A QUANTO|STA?','L’app che ti dice da quanto aspetti.','bus'],
- ['Safari Cassia','L’AFRICA|PUÒ ASPETTÀ.','Partenze ogni sera dal cassonetto.','boar'],
- ['Gabbiano Express','TE LO|PORTO VIA.','Consegne a domicilio. Dal tuo al mio.','gull'],
- ['Case al Centro','VISTA|CUPOLONE.','Sporgendosi dal bagno. A gennaio.','dome'],
- ['Acque del Comune','LISCIA O|COL DITO?','Il nasone. Portati solo la sete.','fountain'],
- ['Autoscuola Flaminia','LA FRECCIA?|QUALE?','Corso avanzato per archeologi.','car'],
- ['Panna Difesa','L’AVVOCATO|RISPONDE.','Panna nella carbonara? Non parlare senza di noi.','fork'],
- ['Supplì Telefonia','FILA CHE È|UN PIACERE.','Chiamate illimitate finché regge la mozzarella.','suppli'],
- ['Caffè Curva Sud','AMARO?|DAL DERBY.','Zucchero a parte. Sfottò compreso.','coffee'],
- ['Lido Colombo','OSTIA IN|20 MINUTI.','Dalla Colombo al mare. A piedi, dal parcheggio.','sea'],
- ['Edil Buca','ORA C’È|IL LAGO.','Abbiamo messo una papera. Problema risolto.','hole'],
- ['Forno A Occhio','QUANTA|TE NE DO?','La pizza al taglio si misura col mento.','pizza'],
- ['Pneumatici Appia','SENTI LA|STORIA.','Sanpietrino per sanpietrino.','road'],
- ['Scuola di Romano','AHÒ.','Un corso completo in tre lettere.','talk'],
- ['Meteo Ponentino','OTTOBRATA|ROMANA.','La stagione dei maglioni legati in vita.','sun'],
- ['Archeoscavi Rapidi','VOLEVI|UN GARAGE?','Complimenti, hai trovato le terme.','ruins'],
- ['Sartoria Prati','TAGLIO|SARTORIALE.','Due corsie con una sola svolta.','scooter'],
- ['Agenzia Due Passi','VICINO|ALLA METRO.','Col binocolo si vede la M.','metro'],
- ['Parcheggi Eredi','NON LO|MOLLARE.','Un posto sulle strisce blu. Per sette generazioni.','parking'],
- ['Aeroporto Termini','BINARIO|29.','Per raggiungerlo, prenota un volo interno.','ticket'],
- ['Elettrauto Aurelia','SE QUATTRO|NON BASTANO.','Otto frecce. Ora puoi stare in terza fila.','car'],
- ['Corriere Portuense','GIÀ|PASSATO.','Ti portiamo l’avviso anche se sei in casa.','envelope'],
- ['Palestra Spagna','STEP|ALL’APERTO.','Trinità dei Monti. Si sale gratis, sedersi costa.','steps'],
- ['Tevere Crociere','CENA CON|VISTA.','Il tramonto, i ponti, la sedia di plastica.','river'],
- ['Pasticceria Notturna','A QUEST’ORA|È COLAZIONE.','Cornetti caldi. Alibi tiepidi.','croissant'],
- ['Servizio Pioggia','DUE GOCCE.|TRE ORE.','Il primo ombrello col sedile.','rain'],
- ['Tagliando Trastevere','ZTL|ENTRI OGGI.','La foto ricordo arriva tra tre mesi.','camera'],
- ['Ammortizzatori Ardeatina','LA STRADA|È TUTTA TUA.','Compresi i pezzi che si staccano.','hole'],
- ['Ottica Linea B','B O B1?|DECIDI MO’.','Volevi Rebibbia? Intanto benvenuto a Libia.','metro'],
- ['Osteria Er Conto','CACIO, PEPE|E MUTUO.','Rata fissa. Pecorino variabile.','fork'],
- ['Condominio Pincio','OMBRA|PANORAMICA.','Affittasi sotto un pino. Resina inclusa.','pine'],
- ['Banca di Trevi','BUTTA|UN EURO.','Rendimento garantito. Torni a Roma.','coin'],
- ['Centro Studi Anulare','USCITA|SBAGLIATA?','Corso di recupero. Durata un giro.','gra'],
- ['Gelateria al Centro','CONO|PICCOLO.','Accettiamo carte, contanti e piccoli terreni.','ice'],
- ['Scuola Guida Tiburtina','METTI|LA PRIMA.','Per la seconda ci rivediamo a settembre.','road'],
- ['Piazza Navona Tours','ROMA|SEGRETA.','Visite esclusive in gruppi di 400.','dome'],
- ['Radio Semaforo','SUONA|SUBITO.','Il primo clacson che anticipa il verde.','light'],
- ['Viaggi Ariccia','ANDIAMO|LEGGERI.','Solo un assaggio. Per ognuno dei 14 antipasti.','fork'],
- ['Traslochi San Giovanni','PIANO|NOBILE.','Quarto senza ascensore. Nobili quelli che salgono.','steps'],
- ['Centro Estetico EUR','TUTTO|LISCIO.','Come il travertino dell’EUR quando piove.','rain'],
- ['Consorzio dei Sette Colli','TUTTA|DISCESA.','Al ritorno. Forse.','bike'],
- ['Noleggio Lungotevere','SCORRI|VELOCE.','Sei il fiume.','river'],
- ['Bar Er Solito','IL SOLITO?','Prima volta qui. Già cliente da vent’anni.','coffee'],
- ['Tour Monte Mario','CHE FAI|A CAPODANNO?','Prenota ora. A Ferragosto è già tardi.','sun'],
- ['Servizio Giardini','L’ERBA|È ALTA?','Noleggia un cinghiale. Lavora anche di notte.','boar'],
- ['Ottica San Pietro','TUTTE LE STRADE|PORTANO A ROMA.','Trovane una che ti faccia uscire.','sign']
+ ['Immobiliare Lamiera','VENDESI|POSTO AUTO.','Bilocale incluso.','car',1],
+ ['Doppia Fila Parking','A VOLTE|GRATIS,','a volte 42 €.','double',2],
+ ['Eau de Ritardo','STO|SOTTO.','Il profumo di chi si sta ancora vestendo.','bottle',4],
+ ['Fermata Facile','È PASSATO|IL BUS?','L’app che ti dice di no.','bus',5],
+ ['Safari Cassia','PARTENZE|OGNI SERA','dal cassonetto.','boar',6],
+ ['Gabbiano Express','TE LO|PORTO VIA.','Consegne a domicilio. Dal tuo al mio.','gull',7],
+ ['Case al Centro','VISTA|CUPOLONE.','Sporgendosi dal bagno. A gennaio.','dome',8],
+ ['Acque del Comune','LISCIA O|COL DITO?','Il nasone.','fountain',9],
+ ['Caffè Curva Sud','AMARO?|DAL DERBY.','','coffee',13],
+ ['Lido Colombo','OSTIA IN|20 MINUTI.','Dalla Colombo al mare.','sea',14],
+ ['Edil Buca','ORA C’È|IL LAGO.','Abbiamo messo una papera. Problema risolto.','hole',15],
+ ['Forno A Occhio','QUANTA|TE NE DO?','La pizza al taglio.','pizza',16],
+ ['Pneumatici Appia','SENTI LA|STORIA.','Sanpietrino per sanpietrino.','road',17],
+ ['Scuola di Romano','AHÒ.','Un corso completo in tre lettere.','talk',18],
+ ['Meteo Ponentino','OTTOBRATA|ROMANA.','La stagione dei maglioni legati in vita.','sun',19],
+ ['Archeoscavi Rapidi','DAL 1980','al lavoro sulla metro D.','ruins',20],
+ ['Sartoria Prati','TAGLIO|SARTORIALE.','Due corsie con una sola svolta.','scooter',21],
+ ['Agenzia Due Passi','VICINO|ALLA METRO.','Col binocolo si vede la M.','metro',22],
+ ['Parcheggi Eredi','NON LO|MOLLARE.','Un posto sulle strisce blu. Per sette generazioni.','parking',23],
+ ['Aeroporto Termini','BINARIO|29.','Per raggiungerlo, prenota un volo interno.','ticket',24],
+ ['Elettrauto Aurelia','SE QUATTRO|NON BASTANO.','Otto frecce. Ora puoi stare in terza fila.','car',25],
+ ['Corriere Portuense','GIÀ|PASSATO.','Ti portiamo l’avviso anche se sei in casa.','envelope',26],
+ ['Palestra Spagna','STEP|ALL’APERTO.','Trinità dei Monti.','steps',27],
+ ['Tevere Crociere','CENA CON|VISTA.','Il tramonto, i ponti, la sedia di plastica.','river',28],
+ ['Pasticceria Notturna','A QUEST’ORA|È COLAZIONE.','Cornetti caldi. Alibi tiepidi.','croissant',29],
+ ['Photobooth Trastevere ZTL','FOTO OGGI,','ti arriva tra tre mesi a casa.','camera',31],
+ ['Ammortizzatori Ardeatina','LA STRADA|È TUTTA TUA.','Compresi i pezzi che si staccano.','hole',32],
+ ['Osteria Er Conto','CACIO, PEPE,|CARBONARA.','Paga comodamente in tre rate.','fork',34],
+ ['Condominio Pincio','OMBRA|PANORAMICA.','Affittasi sotto un pino. Resina inclusa.','pine',35],
+ ['Banca di Trevi','BUTTA|UN EURO.','Rendimento garantito (zero).','coin',36],
+ ['Gelateria al Centro','CONO|PICCOLO.','Accettiamo carte, contanti e piccoli terreni.','ice',38],
+ ['Scuola Guida Tiburtina','METTI|LA PRIMA.','Per la seconda ci rivediamo a settembre.','road',39],
+ ['Piazza Navona Tours','ROMA|SEGRETA.','Visite esclusive in gruppi di 400.','dome',40],
+ ['Radio Semaforo','SUONA|SUBITO.','Il primo clacson che anticipa il verde.','light',41],
+ ['Traslochi San Giovanni','PIANO|NOBILE.','Quarto senza ascensore.','steps',43],
+ ['Centro Estetico EUR','TUTTO|LISCIO,','anche il travertino fuori quando piove.','rain',44],
+ ['Consorzio dei Sette Colli','TUTTA|DISCESA.','Al ritorno. Forse.','bike',45],
+ ['Noleggio Lungotevere','SCORRI|VELOCE.','Sei il fiume.','river',46],
+ ['Tour Monte Mario','CHE FAI|A CAPODANNO?','Prenota ora.','sun',48],
+ ['Servizio Giardini','L’ERBA|È ALTA?','Noleggia un cinghiale.','boar',49]
 ]
 
 // Ink, paper and two spot colours. The same artwork is printed on the
@@ -96,18 +86,22 @@ function art(c,kind,[k,p,a,b],n){
   for(const x of [-62,62])wheel(x,bus?49:36,19)
   break
  }
- case 'clock':case 'gra':
-  circ(0,0,85,dark);circ(0,0,59,kind==='clock'?white:b)
-  if(kind==='clock'){
-   for(let j=0;j<12;j++){c.rotate(Math.PI/6);box(-2,-55,4,8,dark)}
-   line(dark,8,[0,-36],[0,0],[34,23]);circ(0,0,8,a)
-   for(const s of [-1,1]){circ(s*57,-70,18,a);line(k,9,[s*50,64],[s*59,78])}
-  }else{
-   for(let j=0;j<24;j++){c.rotate(Math.PI/12);box(-6,-74,12,3,white)}
-   c.save();for(let j=0;j<10;j++){c.rotate(.4);box(-11,-83,22,10,j%3?white:a,2)}
-   c.restore();box(-50,-22,100,44,'#08644d',5);type('G.R.A.',0,13,35,white)
+ case 'double':{
+  box(-97,-62,194,124,dark,14)
+  for(let x=-81;x<88;x+=35)box(x,-2,19,4,white)
+  for(const [x,y,tint] of [[-45,-31,'#83bdce'],[45,-31,white],[0,30,a]]){
+   box(x-41,y-22,82,44,tint,10)
+   box(x-26,y-19,53,38,dark,6)
+   box(x-17,y-14,31,28,tint,5)
+   for(const dx of [-38,38])for(const dy of [-13,13])circ(x+dx,y+dy,4,y>0?'#ffbf2c':dx>0?white:'#ef523a')
+  }
+  for(const side of [-1,1]){
+   line(white,4,[side*48,15],[side*57,10])
+   line(white,4,[side*50,29],[side*65,29])
+   line(a,5,[side*47,49],[side*59,61])
   }
   break
+ }
  case 'boar':
   path('#583327','M-99-27L-85-55L-73-48L-68-61L-60-52Q-27-89 29-59L48-74L51-59L75-78L69-37L94-3L116-4L113 18L68 40L38 44L36 79L21 79L9 42L-46 39L-62 78L-78 78L-73 18Z')
   path(dark,'M-38 2Q25 37 63 18L91 30L42 46L-69 36Z')
@@ -155,7 +149,7 @@ function art(c,kind,[k,p,a,b],n){
   line('#2b8ccf',7,[72,-12],[72,66])
   for(const x of [-24,1,25])box(x,58,81,4,'#2b8ccf',2)
   break
- case 'pizza':case 'suppli':case 'croissant':case 'fork':{
+ case 'pizza':case 'croissant':case 'fork':{
   if(kind==='pizza'){
    c.rotate(.19);box(-96,-67,192,137,'#ffb03d',11);box(-86,-54,172,111,'#ce4025',4)
    for(const [x,y] of [[-43,-29],[40,-18],[0,32],[-2,-21],[10,5],[-58,28],[55,26]])circ(x,y,13,white)
@@ -169,14 +163,6 @@ function art(c,kind,[k,p,a,b],n){
    }
    c.rotate(.49);box(-6,-132,12,116,dark,6);box(-19,-38,38,22,dark,4)
    for(let x=-15;x<=15;x+=10)box(x-2,-21,5,36,dark,2)
-  }else if(kind==='suppli'){
-   c.rotate(-.64)
-   for(let y=-13;y<15;y+=6)line(white,5,[-64,y],[0,y+3],[59,y])
-   for(let s of [-1,1]){
-    c.save();c.scale(s,1);box(28,-37,83,74,'#9b3c23',[9,37,37,9]);box(30,-34,73,53,'#de6a25',[6,30,25,5])
-    for(let i=0;i<14;i++)circ(37+(i*61)%52,-25+(i*11)%41,2+(i%3),'#ffb642')
-    box(21,-26,14,51,'#fce5a4',6);c.restore()
-   }
   }else{
    path('#aa4623','M-104 78Q-122-59-38-56L-36-69H36L43-52Q112-59 106 78L45 18Q0 41-45 18Z')
    for(let j=-2;j<=2;j++){
@@ -221,15 +207,10 @@ function art(c,kind,[k,p,a,b],n){
    box(-88,-28,79,17,dark,7);box(13,-63,46,16,dark,7);circ(57,-55,13,white);line(dark,5,[34,-60],[22,-93],[5,-98])
   }
   break
- case 'metro':case 'parking':case 'sign':
-  if(kind==='sign'){
-   box(-6,-83,12,171,dark)
-   for(let i=0;i<3;i++){c.translate(0,i===0?-79:55);c.save();if(i===1)c.scale(-1,1);path(i%2?a:dark,'M-95 0H82L109 22L82 44H-95Z');c.restore();type('ROMA',-4,33,33,white)}
-  }else{
-   box(-8,0,16,104,dark);box(-86,-88,172,156,white,9)
-   box(-79,-81,158,142,kind==='parking'?'#145592':'#d73322',7)
-   type(kind==='parking'?'P':'M',0,43,145,white)
-  }
+ case 'metro':case 'parking':
+  box(-8,0,16,104,dark);box(-86,-88,172,156,white,9)
+  box(-79,-81,158,142,kind==='parking'?'#145592':'#d73322',7)
+  type(kind==='parking'?'P':'M',0,43,145,white)
   break
  case 'light':
   box(-48,-98,96,196,dark,18)
@@ -283,8 +264,9 @@ function art(c,kind,[k,p,a,b],n){
  c.restore()
 }
 
-export function printPoster(c,id,w=800,h=512){
- const [brand,headline,sub,kind]=campaign[id]
+export function printPoster(c,index,w=800,h=512){
+ const [brand,headline,sub,kind,number]=campaign[index]
+ const id=number-1
  const palette=swatches[(id*5+Math.floor(id/8))%swatches.length], [k,p,a,b]=palette
  c.save();c.scale(w/800,h/512)
  const block=(color,x,y,W,H)=>{c.fillStyle=color;c.fillRect(x,y,W,H)}
@@ -304,6 +286,8 @@ export function printPoster(c,id,w=800,h=512){
  }
  c.restore()
  const start=flip?355:37,lines=headline.split('|')
+ c.save()
+ if(!sub)c.translate(0,51)
  c.save();c.translate(flip?183:615,219);c.scale(1.29,1.29)
  art(c,kind,palette,id);c.restore()
  block(k,start,46,53,10)
@@ -316,14 +300,17 @@ export function printPoster(c,id,w=800,h=512){
    text(l,font,k,start-3,198+j*126,411)
   }
  }
- block(k,0,388,800,124)
- text(sub,'700 42px Barlow, sans-serif',p,400,462,731,'center')
+ c.restore()
+ if(sub){
+  block(k,0,388,800,124)
+  text(sub,'700 42px Barlow, sans-serif',p,400,462,731,'center')
+ }
  c.strokeStyle=k;c.lineWidth=4;c.strokeRect(10,10,780,492)
  c.restore()
 }
 
 // One schedule per physical platform, independent of direction or time of day.
-// A stride coprime to 50 avoids cycling through the same few designs.
+// A stride coprime to the number of posters avoids cycling through the same few designs.
 export function posterNumber(code,bay,opposite=false,slot=0){
  const station=code[0]==='A'?+code.slice(1)-1:code.length===4?48+(+code.slice(2)):26+(+code.slice(1))
  return (station*17+bay*7+Number(opposite)*19+slot*13+1)%campaign.length
