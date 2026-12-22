@@ -1,6 +1,6 @@
 // Procedural railway soundscape. All distances in metres, all times in seconds.
 import {Atmosphere, warning, musicLevel} from './atmosphere.js?v=dieci';
-import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=sette';
+import {songs, duration as songDuration, songAt, verseAt} from './rhythm.js?v=rime';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = (param, value, now, tau = .075) => param.setTargetAtTime(value, now, tau);
 
@@ -79,7 +79,7 @@ export class Sound {
   // same clock even if the browser throttles animation frames between stops.
   async _concert() {
     // Fetch compressed recordings together, then decode one at a time.
-    // A mono 24 kHz concert uses 26 MB instead of 52 MB at 48 kHz.
+    // A mono 24 kHz concert uses half the memory of a 48 kHz buffer.
     const files = songs.map(song => this._fetch(song.file).catch(() => null));
     const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
     let decoder = this.ctx;
