@@ -1,0 +1,51 @@
+# Roma in Metro
+
+A browser-based 3D simulator of Rome’s Metro A, B and B1. Start at any station and drive the train or board as a passenger. The station guide pairs 53 platform environments with photographs, including separate entries for the two lines at Termini.
+
+| Service | Route | Stops |
+| --- | --- | ---: |
+| A | Battistini – Anagnina | 27 |
+| B | Rebibbia – Laurentina | 22 |
+| B1 | Jonio – Laurentina via Bologna | 19 |
+
+## Run locally
+
+Serve the repository root with a static web server. With Python installed, run
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [localhost:8000](http://localhost:8000/). The simulator uses JavaScript modules and fetches route data over HTTP. All game assets are included. No build step or package installation is required.
+
+## Play
+
+Choose a line and tap the departure station to set the starting point and direction. In Passenger mode, board the train to start automatic service. In Driver mode, close the doors and increase power. Bring the train to rest within 5 m of the marker on A or 10 m on B and B1 to open the doors.
+
+| Control | Action |
+| --- | --- |
+| Drag | Look around |
+| W / S | Walk or adjust power and braking |
+| Space | Board or operate the doors |
+| X / H | Coast or sound the horn |
+| C / R | Cycle cameras or reset the view |
+| N | Skip to the next station approach |
+| M / G | Open the map or station guide |
+| Esc | Pause |
+
+On-screen controls support touch devices. Spoken announcements use the device’s speech synthesiser when available.
+
+## Check the routes
+
+Run `node test.mjs` with Node.js 24. The tests cover automatic service in both directions on each route, stop accuracy, speed limits, manual departure, a missed stop, recovery and gallery file coverage.
+
+## Sources and credits
+
+Inspired by [Joel Warren’s London by Rail](https://joelwarren.co.uk/london-tube-sim/). The train, cab, stations and controls are original interpretations. Architecture, scenery, signals, service patterns and timings are approximate. This is an independent simulation.
+
+- Route positions and distances were adapted from [Roma Servizi per la Mobilità GTFS](https://romamobilita.it/sites/default/files/rome_static_gtfs.zip), 21 December 2026, under [CC BY 3.0 Italia](https://creativecommons.org/licenses/by/3.0/it/). Track geometry was simplified for the simulation. See [track.json](track.json) for the track diagrams.
+- The [station gallery](gallery/index.json) credits each Wikimedia Commons photo with its author, source and licence. Images were resized and converted to WebP. [Station references](styles.json) include photographs and videos used for modelling.
+- The menu photographs of [Battistini](https://commons.wikimedia.org/wiki/File:ATAC_CAF_Line_A_305.jpg) and [Cavour](https://commons.wikimedia.org/wiki/File:ATAC_CAF_403_(B).jpg) are by Valerio171006, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They were resized, converted to WebP and shaded in the interface.
+- Barlow and Barlow Condensed are distributed under the [SIL Open Font License](OFL.txt).
+
+See **Guide → About the reconstruction** in the simulator for additional references.
