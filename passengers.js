@@ -1,6 +1,6 @@
 import {Mesh,rand} from './engine.js'
 import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=dieci'
-import {portrait} from './dieci.js?v=dieci'
+import {numberTenHead,romaHair} from './dieci.js?v=capitano'
 import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=dieci'
 import {walker} from './passo.js?v=dieci'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
@@ -13,8 +13,8 @@ function person(seed,seated,far,print,activity,k,side){
  let rnd=i=>rand(i+seed*3.332),small=!guest&&rnd(30)<.44,hue=small?.94:1.04
  const coat=guest?romaRed:shirts[print]?.color||pick(seed+1,['#8252a8','#236d63','#455964','#385774','#b9396a','#4d78ab','#7d929b','#c79d4a','#617063','#3b3b40','#202737','#2e4b54','#323947'])
  const shade=rand(seed+5)
- const skin=guest?'#d69873':shade<.13?'#794b39':['#e4b497','#b67956','#d49976','#ad7248','#d19674','#dfab88'][Math.floor((shade-.13)*6/.87)]
- let hair=pick(seed+11,['#17191b','#39231e','#432820','#1e1716','#986034','#291e1a','#533b26','#a0978d'])
+ const skin=guest?'#e4b497':shade<.13?'#794b39':['#e4b497','#b67956','#d49976','#ad7248','#d19674','#dfab88'][Math.floor((shade-.13)*6/.87)]
+ let hair=guest?romaHair:pick(seed+11,['#17191b','#39231e','#432820','#1e1716','#986034','#291e1a','#533b26','#a0978d'])
  let pants=pick(seed+99,['#283441','#454347','#354157','#23263c','#353334'])
  let shoe=pick(seed+8,['#eee8df','#635042','#221e1d','#222b34']),bag=pick(seed+4,['#222831','#47312e','#302a29','#334049'])
  let m=new Mesh(),tan=rnd(9)*.11-.055,spread=.088+rnd(2)*.027
@@ -32,13 +32,13 @@ function person(seed,seated,far,print,activity,k,side){
   m.box(0,rise+1.592*hue,-.028,.225,.11*hue,.223,hair)
   return m.seal()
  }
- function form(x,z,layers,col,n=7){
+ function form(x,z,layers,col,n=7,underside=.77){
   let rings=layers.map(([y,w,d,dx=0,dz=0])=>Array.from({length:n},(_,i)=>{
    let a=(i+.5)*Math.PI*2/n
    return [x+dx+w*Math.cos(a),y*hue,z+dz+d*Math.sin(a)]
   }))
   for(let j=1;j<rings.length;j++){
-   let l=rings[j-1],r=rings[j],f=layers[j][1]>layers[j-1][1]?.77:1
+   let l=rings[j-1],r=rings[j],f=layers[j][1]>layers[j-1][1]?underside:1
    for(let i=0;i<n;i++){
     let k=(i+1)%n;m.quad(l[i],l[k],r[k],r[i],col,f*(.91+.18*Math.cos(2*Math.PI*k/n)))
    }
@@ -97,7 +97,7 @@ function person(seed,seated,far,print,activity,k,side){
   return [q*cos-v*sin+lean,neck+q*sin+v*cos+rise,l*b-x*a-offsetY-.023]
  }
  if(guest){
-  portrait(m,hue,skin)
+  numberTenHead(m,form,hue,skin)
   return m.seal()
  }
  let chin=phone?-.059:-.032

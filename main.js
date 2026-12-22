@@ -1,11 +1,10 @@
-import {Renderer,clamp} from './engine.js?v=dieci'
+import {Renderer,clamp} from './engine.js?v=capitano'
 import {assemble,Route,lineColors as colors} from './route.js?v=passeggio1'
-import {Service} from './service.js?v=dieci'
-import {Train} from './train.js?v=dieci'
-import {World} from './world.js?v=dieci'
+import {Service} from './service.js?v=capitano'
+import {Train} from './train.js?v=capitano'
+import {World} from './world.js?v=capitano'
 import {Sound} from './sound.js?v=dieci'
 import {concertDraw,guestDraw} from './atmosphere.js?v=dieci'
-import {preparePortrait} from './dieci.js?v=dieci'
 import {drawCab} from './cab.js?v=cabina3d'
 import {icon} from './icons.js'
 import {currentExit,exitVector,isArcade,centralPassage,landingView} from './access.js?v=passeggio1'
@@ -63,8 +62,8 @@ function play(){
  selectHome()
  engine=engine||new Renderer($('#world'))
  let route=new Route(net,shapes,line,reverse)
+ // One roll for this entire journey, shared by every carriage and stop.
  route.totti=guestDraw()
- if(route.totti)preparePortrait()
  audio.enable(sound);audio.update({paused:false})
  game=new Service(route,reverse?route.stops.length-1-start:start,driver,{
   door:open=>audio.door(open),announce:text=>{if(announcements)audio.announce(text)}
@@ -214,7 +213,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=dieci#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=dieci#manifesti','49 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=capitano#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=capitano#manifesti','49 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -270,7 +269,7 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=dieci','Foto e modelli delle stazioni')}</p>
+ <p>${link('./stazioni.html?v=capitano','Foto e modelli delle stazioni')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D. Hold Shift to run and press Space to jump on the platform or in a carriage.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>On half the trains a guitarist sings “Fior de limone” throughout the journey. Tap Board train to join him in the third carriage, or walk through any open door. Listen for his song from the platform and the other carriages.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>

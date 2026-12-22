@@ -1,59 +1,56 @@
-// Portrait mesh of the young no. 10. The texture is unwrapped onto
-// horizontal rings, with its one seam at the back of the hair.
-import {texture} from './engine.js'
-const columns=32,rows=24
-let atlas
-function material(){
- if(!atlas){
-  atlas=texture(256,256,(c,w,h)=>{
-   c.fillStyle='#ca916b';c.fillRect(0,0,w,h)
-   c.fillStyle='#5b402a';c.fillRect(0,0,w,56)
-  })
-  atlas.tile=[1/columns,1/rows]
- }
- return atlas
-}
-export function preparePortrait(){
- const t=material()
- if(t.image)return
- const img=t.image=new Image()
- img.onload=()=>{
-  t.c.getContext('2d').drawImage(img,0,0,t.w,t.h)
-  t.revision=1;t.levels=null
- }
- img.onerror=()=>{t.image=null}
- img.src='./dieci.webp?v=dieci'
-}
-export function portrait(m,hue,skin){
- const tex=material()
- // Radius, depth, centre and nose projection, from crown to chin (mm).
- const profile=[
-  [0,2,2,3,0],[1,49,60,6,0],[2,66,79,8,0],[4,84,98,8,0],
-  [6,91,105,6,0],[9,96,109,6,2],[11,95,111,5,8],[12,92,107,4,12],
-  [14,88,103,0,25],[15,87,102,-2,32],[16,85,101,-3,19],
-  [17,82,99,-6,9],[18,80,97,-7,7],[20,75,89,-10,3],
-  [21,68,80,-13,4],[22,60,69,-22,5],[23,42,46,-46,6],[24,15,20,-68,2]
- ]
- function ring(i){
-  const k=profile.findIndex(p=>p[0]>=i),a=profile[Math.max(0,k-1)],b=profile[k]
-  const [,r,d,z,nose]=b.map((v,j)=>a[j]+(v-a[j])*(i-a[0])/(b[0]-a[0]||1))
-  return Array.from({length:columns},(_,j)=>{
-   const angle=(j/columns-.5)*2*Math.PI,s=Math.sin(angle),f=Math.cos(angle)
-   const tip=f>0?nose*Math.exp(-s*s*19):0
-   return [s*r*.001,(1.714-i*.0114)*hue,(z-f*d-tip)*.001-.024]
-  })
- }
- let a=ring(0)
- for(let row=0;row<rows;row++){
-  const b=ring(row+1)
-  for(let col=0;col<columns;col++){
-   const j=(col+1)%columns
-   m.quad(a[col],a[j],b[j],b[col],tex,1,col,row)
-  }
-  a=b
+// The same faceted rings, boxes and flat colours as the other riders.
+// The parting, swept strands and smile follow the supplied 1996–97 reference.
+export const romaHair='#775032'
+export function numberTenHead(m,form,hue,skin){
+ const brown='#543622',honey='#bc8c55',gold='#d8ac73'
+ const chin=-.032
+ form(0,chin,[
+  [1.441,.045,.072,0,-.021],[1.458,.066,.088,0,-.015],
+  [1.499,.092,.102],[1.559,.105,.115],[1.631,.103,.109],[1.678,.052,.086]
+ ],skin,10,.94)
+ // Short hair at the nape, two swept halves with a notch at the crown.
+ form(0,.039,[[1.506,.079,.053],[1.59,.111,.063],[1.651,.091,.057]],brown,8)
+ form(0,-.024,[[1.622,.102,.122],[1.652,.105,.124],[1.687,.069,.087],[1.699,.004,.004]],brown,10)
+ const pt=([x,y,z])=>[x*.001,(1.44+y*.001)*hue,z*.001]
+ const band=(s,a,b,c,d,col,shade=1)=>{
+  const p=([x,y,z])=>pt([s*x,y,z])
+  m.quad(p(a),p(b),p(c),p(d),col,shade)
  }
  for(const s of [-1,1]){
-  m.box(s*.092,1.52*hue,-.015,.021,.054*hue,.034,skin,.94)
-  m.box(s*.096,1.538*hue,-.033,.013,.028*hue,.009,'#b87154')
+  const h=s>0?0:-.005
+  form(.05*s,-.027,[
+   [1.554,.012,.042,.044*s,-.003],[1.607,.034,.09,.028*s,-.001],
+   [1.638,.059,.115,.008*s,-.003],[1.676+h,.054,.107,-.004*s],
+   [1.702+h,.032,.069,-.011*s,.002],[1.706+h,.002,.003,-.012*s,.004]
+  ],romaHair,8)
+  const tip=s>0?146:130
+  band(s,[0,183,-147],[0,211,-149],[24,230,-135],[25,193,-148],brown,.84)
+  // Each lock bends round the temple, with a single lighter facet.
+  band(s,[0,183,-147],[17,221,-141],[67,214,-143],[48,187,-145],brown)
+  band(s,[48,187,-145],[67,214,-143],[94,180,-110],[79,163,-120],brown)
+  band(s,[79,163,-120],[94,180,-110],[92,tip+6,-93],[84,tip,-107],brown)
+  band(s,[8,194,-152],[19,222,-146],[50,231,-144],[42,205,-153],honey)
+  band(s,[42,205,-153],[50,231,-144],[85,209,-133],[69,195,-146],honey)
+  band(s,[69,195,-146],[85,209,-133],[92,177,-114],[79,167,-122],honey)
+  band(s,[79,167,-122],[92,177,-114],[86,tip+1,-107],[84,tip,-107],honey)
+  band(s,[22,210,-155],[34,222,-151],[58,218,-150],[46,215,-154],gold)
+  band(s,[46,215,-154],[58,218,-150],[71,200,-148],[69,202,-149],gold)
+  band(s,[71,215,-141],[79,219,-138],[106,187,-98],[99,181,-109],honey,.78)
+  band(s,[99,181,-109],[106,187,-98],[108,148,-72],[104,154,-84],honey,.78)
+  band(s,[79,167,-122],[92,177,-114],[95,166,-80],[70,159,-75],brown)
+  band(s,[92,177,-114],[106,187,-98],[108,148,-72],[85,tip,-105],brown)
+  band(s,[106,187,-98],[105,177,-55],[99,149,-54],[108,148,-72],brown)
+  band(s,[84,tip,-107],[92,177,-114],[90,tip+2,-70],[75,tip,-75],brown)
+  m.box(s*.101,1.53*hue,chin,.018,.048*hue,.038,skin)
+  m.box(s*.043,1.554*hue,chin-.102,.019,.009,.012,'#28201d')
+  band(s,[18,137,-145],[55,143,-133],[56,136,-133],[19,130,-145],brown)
+  band(s,[55,143,-133],[71,134,-115],[70,130,-116],[56,136,-133],brown)
+ }
+ m.box(0,1.52*hue,chin-.11,.023,.031*hue,.022,skin,.84)
+ const mouth='#884940'
+ m.box(0,1.482*hue,chin-.104,.043,.005*hue,.009,mouth)
+ for(const s of [-1,1]){
+  const y=s===1?52:55
+  band(s,[20,47,-139],[39,y,-127],[38,y-5,-127],[20,42,-139],mouth)
  }
 }

@@ -1,7 +1,7 @@
-import {Renderer} from './engine.js?v=dieci'
-import {Train} from './train.js?v=dieci'
+import {Renderer} from './engine.js?v=capitano'
+import {Train} from './train.js?v=capitano'
 import {centralPassage,landingView} from './access.js?v=passeggio1'
-import {World} from './world.js?v=dieci'
+import {World} from './world.js?v=capitano'
 import {Route,assemble,lineColors} from './route.js?v=passeggio1'
 import {campaign,printPoster} from './manifesti.js?v=dieci'
 
@@ -104,7 +104,7 @@ function view(){
  el('stairs').hidden=stop.layout!=='split'
  el('stairs').setAttribute('aria-pressed',landing)
  const terminal=stop===route.stops.at(-1)
- el('play').href='./?v=dieci&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
+ el('play').href='./?v=capitano&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
  el('exit').textContent=stop.layout==='split'?'Passaggi':'Accesso'
  el('flip').textContent='Altro lato ⇄'
  el('platform').setAttribute('aria-pressed',!portal)
