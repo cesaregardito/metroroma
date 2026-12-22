@@ -92,20 +92,22 @@ for(const name of ['rest','phone','paper','book','beer','sleep','chat','couple',
  assert(new Set(samples).size>=12,name)
 }
 for(let t=0;t<duration;t+=.25)assert.deepEqual(playing(t),playing(t+duration))
-assert.equal(duration,300)
-assert.deepEqual(songs.map(s=>s.id),['limone','giubileo','gita','destra','urtima','stamattina','osterie'])
-const store={getItem(){return this.value},setItem(_,v){this.value=v}}
+assert.equal(duration,268)
+assert.deepEqual(songs.map(s=>s.id),['limone','giubileo','destra','urtima','stamattina','osterie'])
+const values=new Map([['roma-metro-opener-v4','3']])
+const store={getItem:key=>values.get(key),setItem:(key,v)=>values.set(key,v)}
 const opener=concertOpener(store)
-assert.equal(opener(),236)
+assert.equal(opener(),204)
 assert.equal(opener('limone'),0)
-assert.equal(opener('gita'),68)
+assert.equal(opener('unknown'),0)
 assert.equal(opener('giubileo'),32)
 for(const song of songs)assert.equal(opener(song.id),song.start)
 assert.equal(concertOpener(store)(),0)
-assert.deepEqual(Array.from({length:6},()=>opener()),[32,68,100,132,172,236])
-assert.equal(concertOpener(null)(),236)
-assert.equal(verseAt(132),'T’ho accompagnata a piedi a la fermata')
-assert.equal(verseAt(171.99),'«E mo’ chi m’accompagna a casa mia?»')
+assert.deepEqual(Array.from({length:5},()=>opener()),[32,68,100,140,204])
+assert.equal(concertOpener(null)(),204)
+assert.equal(concertOpener({getItem:()=> '6'})(),204)
+assert.equal(verseAt(100),'T’ho accompagnata a piedi a la fermata')
+assert.equal(verseAt(139.99),'«E mo’ chi m’accompagna a casa mia?»')
 for(const song of songs){
  assert.equal(songAt(song.start).id,song.id)
  assert.equal(songAt(song.start+song.length-.001).id,song.id)
@@ -126,9 +128,9 @@ for(const song of songs){
  for(const [i,t] of song.entrances.entries())assert.equal(verseAt(song.start+t+.001),song.lyrics[i])
  assert(song.voice.length>0&&song.voice.every(([t,d,v])=>t>=0&&t<beats&&d>0&&v>=0&&v<=1))
 }
-const lastLines=['sto a camminà da lunedì.','e te trovi ’na compagna.','c’è ’n cartello «BUS DEVIATO».','«Quattrocento. C’ho l’affitto!»']
+const lastLines=['cammino da lunedì.','e te trovi ’na compagna.','c’è ’n cartello «BUS DEVIATO».','«Quattrocento. C’ho l’affitto!»']
 for(const [i,last] of lastLines.entries()){
- const start=236+16*i
+ const start=204+16*i
  for(const t of [2.15,6.15])assert.equal(verseAt(start+t),'Paraponzi ponzi po’!')
  assert.equal(verseAt(start+10),last)
  assert.equal(verseAt(start+15.99),last)
@@ -139,5 +141,5 @@ for(const [i,last] of lastLines.entries()){
   assert.equal(playing(change).chord,n%2?'F':'C7')
  }
 }
-assert.equal(playing(299.5).phase,127)
+assert.equal(playing(duration-.5).phase,127)
 assert.equal(verseAt(0),verseAt(duration))

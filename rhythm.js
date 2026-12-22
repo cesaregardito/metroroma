@@ -1,6 +1,6 @@
-import {giubileo,gita} from './timing.js?v=tris'
+import {giubileo} from './timing.js?v=cammino'
 import {destra,urtima,stamattina} from './tempi.js?v=osterie'
-import {osterie} from './osterie.js?v=osterie'
+import {osterie} from './osterie.js?v=cammino'
 
 // Fior de limone. The other recordings supply their own vocal timings.
 const chords=["G","D7","G","G","C","G","D7","G","C","G","D","D7","Em","C","D7","G"]
@@ -44,18 +44,6 @@ export const songs=[
    '«E tu che c’entri, fijo mio?»',
    '«Santità, so’ partito prima io!»'
   ]},
- {id:'gita',title:'’Na gita co’ la metro',file:'gita.mp3?v=tris',length:32,...gita,
-  chords:['C','G7','G7','C','F','C','D7','G7','C','E7','Am','G7','F','C','G7','C'],
-  lyrics:[
-   'Te porto a vede Roma, amore mio,',
-   'co’ un biglietto te faccio da guida io,',
-   'te porto a Spagna, a piazza Barberini,',
-   'te faccio vede Roma a’ du’ quattrini!',
-   'Guarda San Pietro, guarda er Cupolone,',
-   'guarda che bello Castel Sant’Angelo!',
-   '«Amo’ vedo solo ’na galleria!»',
-   '«E ce credo stamo sott’a via!»'
-  ]},
  {id:'destra',title:'Destra e sinistra',file:'destra.mp3?v=sette',length:32,...destra,
   chords:['D','A7','A7','D','G','D','E7','A7','G','D','A7','D','G','D','A7','D'],
   lyrics:[
@@ -92,14 +80,14 @@ export const songs=[
    'possibile che in mezzo a tutti quanti',
    'nun ce n’è uno pe’ chi va a lavorà?'
   ]},
- {id:'osterie',title:'Le osterie',file:'osterie.mp3?v=osterie',length:64,...osterie,
+ {id:'osterie',title:'Le osterie',file:'osterie.mp3?v=cammino',length:64,...osterie,
   // Chord changes in a 32-beat stanza, including the instrumental response.
   beats:128,changes:[0,3,7,11,15,18,25,27,31],chords:['F','C7','F','C7','F','C7','F','C7','F'],
   lyrics:[
    'Osteria numero otto,',response,
    'stavo a Tèrmini de sotto,',response,
    'pe’ passà dall’A alla B',
-   'sto a camminà da lunedì.',
+   'cammino da lunedì.',
    'Osteria quella a quaranta',response,
    'sulla A semo in ottanta.',response,
    'Basta ’na frenata a Spagna',
@@ -126,16 +114,17 @@ export function verseAt(t){
 
 // Only regular concerts use up a turn. A tour link can start on any song.
 export function concertOpener(store){
- const key='roma-metro-opener-v4',firstSong=songs.findIndex(s=>s.id==='osterie')
+ // Save the next song by name. Older versions used positions in a different setlist.
+ const key='roma-metro-opener-v5',firstSong='osterie'
  let next=firstSong
  return preview=>{
   if(preview!=null)return (songs.find(s=>s.id===preview)||songs[0]).start
-  try{next=Number(store?.getItem(key)??next)}catch{store=null}
-  if(!songs[next])next=firstSong
-  const first=songs[next].start
-  next=(next+1)%songs.length
-  try{store?.setItem(key,String(next))}catch{store=null}
-  return first
+  try{next=store?.getItem(key)??next}catch{store=null}
+  let index=songs.findIndex(s=>s.id===next)
+  if(index<0)index=songs.findIndex(s=>s.id===firstSong)
+  next=songs[(index+1)%songs.length].id
+  try{store?.setItem(key,next)}catch{store=null}
+  return songs[index].start
  }
 }
 
