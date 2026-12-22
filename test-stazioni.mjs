@@ -37,7 +37,24 @@ for(const reverse of [false,true]){
  const ids=new Set()
  for(const line of Object.keys(net)){
   const r=new Route(net,shapes,line,reverse)
+  // The wall map remains the same in both directions. Count the joint
+  // section once even in a train that runs only to one of the two termini.
+  const {main,branch,fork}=r.diagram
+  const printed=[...main,...branch].map(s=>s.code)
+  assert.equal(printed.length,line==='A'?27:26)
+  assert.equal(new Set(printed).size,printed.length)
+  if(line==='A'){
+   assert.deepEqual(main,net.A)
+   assert.equal(fork,-1)
+   assert.equal(branch.length,0)
+  }else{
+   assert.deepEqual(main,net.B.slice().reverse())
+   assert.equal(main[fork].name,'Bologna')
+   assert.deepEqual(branch.map(s=>s.code),['B104','B103','B102','B101'])
+   assert.deepEqual([...main.slice(0,fork+1),...branch].map(s=>s.code),net.B1.map(s=>s.code).reverse())
+  }
   for(const s of r.stops){
+   assert(printed.includes(s.code))
    assert(s.gates.length&&s.gates.every(g=>Number.isFinite(g.z)),s.code)
    for(let bay=0;bay<r.half/5;bay++){
     const id=posterNumber(s.code,bay,reverse)

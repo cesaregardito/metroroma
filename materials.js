@@ -1,4 +1,5 @@
-import {texture,rand,clamp} from './engine.js'
+import {lineStrip,nameplate} from './segnaletica.js?v=cartelli'
+import {texture,rand,clamp} from './engine.js?v=cartelli'
 const paint=(c,k,x,y,w,h)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
 const circle=(c,k,x,y,r)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
 function gradient(c,w,h,...cols){
@@ -98,7 +99,7 @@ function pine(seed){
   }
  })
 }
-export function common(){
+export function common(diagram){
  let a={
   rail:stone('#a6a4a0',1,1,16,true),steel:stone('#999a95',12,1,18,true),
   sleeper:stone('#686361',2,1,29),bed:stone('#4b4746',2,2,70),lining:stone('#6e675e',5,2,30),
@@ -111,11 +112,7 @@ export function common(){
    paint(c,'#e1ac30',0,0,w,h);for(let y=8;y<h;y+=16)for(let x=8;x<w;x+=16){circle(c,'#76511a',x,y,5);circle(c,'#edc459',x-1,y-1,4)}
    grain(c,w,h,18)
   }),
-  board:texture(512,128,(c,w,h)=>{
-   paint(c,'#e5e3d6',0,0,w,h);paint(c,'#d33e16',26,58,453,9)
-   for(let i=0;i<18;i++){circle(c,'#201e1c',29+i*26,63,7);circle(c,'#f8f6df',29+i*26,63,4)
-    paint(c,'#1b2233',26+i*26,i%2?40:81,20,4)}
-  })
+  board:lineStrip(diagram)
  }
  for(let k of ['#df9f78','#e5c7a6','#d79062','#cfb393','#e7c591']){
   a.block.push(texture(256,256,(c,w,h)=>{
@@ -130,17 +127,23 @@ export function common(){
  }
  return a
 }
-export function finishes(s,dest,line,origin){
+export function finishes(s,{dest,line,first:origin,diagram}){
  let f=s.features.join(' '),station=s.name.replace(' - ',' ').toUpperCase()
  let small=/thin-band|small-signs/.test(f),tile=/tiles|ceramic/.test(f)
- let bg=s.band
+ const white=/white-sign|white-fascia/.test(f)||s.code==='B101'
+ const pale=white||s.code==='A14'||s.code==='B22'
+ const bg=white?'#e1dfd4':s.code==='A14'?'#f0ebdc':s.band
+ const fg=pale?(s.code==='A14'?s.band:'#17233a'):'#ffffff'
+ const lightWall=['A05','A14','B11','B22'].includes(s.code)
  if(s.code=='A15')station='S. GIOVANNI'
  return {
   exit:sign(({A12:'USCITA   ·   B',B11:'USCITA   ·   A',A15:'USCITA   ·   C',B13:'USCITA   ·   C',B08:'B   /   B1',A04:'USCITA   ·   FL3',B07:'USCITA   ·   FS',B15:'ROMA–LIDO',B19:'ROMA–LIDO'})[s.code]||'USCITA   ↗','#101216','#ffe196',64),
-  returnDir:sign(origin.toUpperCase()+'    ›',line=='A'?'#cd491d':'#164b90','#ffffff',62),
+  returnDir:nameplate(origin.toUpperCase()+'    ›',line=='A'?'#cd491d':'#164b90','#ffffff'),
   returnBoard:sign(origin.toUpperCase()+'   3 min','#101311','#ffbf44',52,true),
-  name:sign(s.code=='A10'?'BARBERINI  ·  FONTANA DI TREVI':station,s.code=='A14'?'#f0ebdc':bg,s.code=='A14'?bg:'#ffffff',small?77:85),plaque:sign(station,s.name=='Manzoni'?'#f3efe2':bg,s.name=='Manzoni'?bg:'#ffffff',72),
-  direction:sign(dest.toUpperCase()+'    ›',line=='A'?'#cd491d':'#164b90','#ffffff',62),
+  white,board:lineStrip(diagram,s.code),
+  name:nameplate(s.code==='A10'?'BARBERINI  ·  FONTANA DI TREVI':station,bg,fg),
+  plaque:nameplate(station,s.code==='A14'?'#f3efe2':s.band,lightWall?'#17233a':'#ffffff'),
+  direction:nameplate(dest.toUpperCase()+'    ›',line=='A'?'#cd491d':'#164b90','#ffffff'),
   display:sign(dest.toUpperCase()+'   1 min','#101311','#ffbf44',52,true),
   ceil:stone(s.ceiling,s.roof=='coffer'?4:12,s.roof=='coffer'?4:2,13),
   column:stone(s.column,2,tile?8:3,15,true),

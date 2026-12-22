@@ -1,3 +1,4 @@
+import {nameplate,stripRatio} from './segnaletica.js?v=cartelli'
 import {texture,rand} from './engine.js'
 
 // All coordinates here are in a ten-metre platform bay. Negative depth
@@ -229,12 +230,9 @@ export function east(m,r,s,a,t,h,end,d,i,other,gate){
   if(stair){
    h.front(wall-.015,1.09,-4.4,4.4,2.12,slabs(t,s),1.08,1.8)
    h.box(0,3.218,wall-.056,8.8,.53,.106,s.band)
-   h.front(wall-.119,3.232,-3,3,.5,(t.parco??=texture(1024,128,(c,w,n)=>{
-    c.fillStyle=s.band;c.fillRect(0,0,w,n);c.fillStyle='#fff7e2'
-    c.font='bold 86px Arial';c.fillText('COLLI ALBANI',29,94,590)
-    c.font='42px Arial';c.fillText('Parco Appia Antica',645,89,352)
-   })))
-   h.front(wall-.032,1.63,-1.23,1.23,1.12,a.board)
+   h.front(wall-.119,3.232,-3,3,.5,t.parco??=nameplate('COLLI ALBANI   ·   Parco Appia Antica',s.band,'#fff7e2'))
+   h.box(0,2.31,wall-.056,4.24,4.16/stripRatio+.08,.106,'#393c40')
+   h.front(wall-.115,2.35,-2.08,2.08,4.16/stripRatio,t.board)
   }
   h.box(0,4.18,2.79,10,.107,.119,'#a33425')
   h.box(0,4.34,2.97,10,.067,.088,'#692c23')

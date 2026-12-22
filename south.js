@@ -1,6 +1,6 @@
 import {poster} from './manifesti.js?v=dieci'
-import {sign} from './materials.js?v=roma50'
-import {texture,rand} from './engine.js'
+import {sign} from './materials.js?v=cartelli'
+import {texture,rand} from './engine.js?v=cartelli'
 
 const warm='#fff4c9',dark='#29292a',tube='#254a68',iron='#636566'
 

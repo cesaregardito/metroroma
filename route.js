@@ -1,3 +1,4 @@
+import {diagram} from './segnaletica.js?v=cartelli'
 import {planStation} from './access.js?v=passeggio1'
 import {clamp,mix} from './engine.js'
 const intervals={A:[[5420,5570]],B:[[390,1320],[10872,11103],[11385,12680],[12905,14162],[14256,16105],[18235,18450]]}
@@ -16,6 +17,7 @@ export function assemble(data,styles,access={}){
 }
 export class Route{
  constructor(network,shapes,line,reverse){
+  this.diagram=diagram(network,line)
   this.line=line;this.reverse=reverse;this.len=network[line].at(-1).s
   this.stops=network[line].map(t=>({...t,s:reverse?this.len-t.s:t.s,side:reverse&&t.layout=='stacked'?-t.side:t.side}))
   if(reverse)this.stops.reverse()

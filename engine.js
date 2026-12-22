@@ -31,6 +31,10 @@ function downsample(t){
 export class Mesh {
  constructor(transform){this.batches=new Map();this.transform=transform}
  quad(a,b,c,d,mat=white,l=1,u=1,v=1){
+  if(mat?.fit){
+   const length=p=>Math.hypot(p[0]-a[0],p[1]-a[1],p[2]-a[2])
+   mat=mat.fit(length(b),length(d))
+  }
   const tx=typeof mat=='string'?null:mat, col=rgb(tx?white:mat)
   let buf=this.batches.get(tx);if(!buf)this.batches.set(tx,buf=[])
   for(const [x,y,z] of [a,b,c,d]){
@@ -58,15 +62,18 @@ export class Mesh {
  seal(){for(let [k,v] of this.batches)this.batches.set(k,new Float32Array(v));return this}
 }
 const vert=`attribute vec3 p;attribute vec2 uv;attribute vec3 tint;
-varying mediump vec3 col;varying mediump vec2 st;uniform vec2 scale;
+varying mediump vec3 col;varying ST_PRECISION vec2 st;uniform vec2 scale;
 void main(){gl_Position=vec4(p.xy*scale,p.z*1.000588-.144042,p.z);col=tint;st=uv;}`
 const frag=`precision mediump float;
-varying mediump vec3 col;varying mediump vec2 st;uniform sampler2D tex;uniform vec3 fog;
+varying mediump vec3 col;varying ST_PRECISION vec2 st;uniform sampler2D tex;uniform vec3 fog;
 void main(){vec4 c=texture2D(tex,st);if(c.a<.42) discard;float k=smoothstep(56.,242.,1./gl_FragCoord.w);gl_FragColor=vec4(mix(c.rgb*col,fog,k),1.);}`
 function gpu(gl){
+ const precision=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision?'highp':'mediump'
+ const anisotropic=gl.getExtension('EXT_texture_filter_anisotropic')
+ const samples=anisotropic?Math.min(8,gl.getParameter(anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1
  const p=gl.createProgram()
  function attach(type,src){
-  let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s)
+  let s=gl.createShader(type);gl.shaderSource(s,src.replace('ST_PRECISION',precision));gl.compileShader(s)
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
   gl.attachShader(p,s)
  }
@@ -87,6 +94,8 @@ function gpu(gl){
    let tx=gl.createTexture();store.set(t,{tx,revision:t.revision});gl.bindTexture(gl.TEXTURE_2D,tx)
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,t.c)
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+   // Keep the letters sharp when looking down the platform at a shallow angle.
+   if(t.print&&samples>1)gl.texParameterf(gl.TEXTURE_2D,anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,samples)
    gl.generateMipmap(gl.TEXTURE_2D)
   }else{
    const cached=store.get(t)
@@ -117,7 +126,20 @@ function raster(ctx){
   fl=l;cx=w*.5;cy=h*.5;fr=col[0]*255;fg=col[1]*255;fb=col[2]*255
   depth.fill(0);pixels.fill(0xff000000|(fb<<16)|(fg<<8)|fr)
  }
- function tri(a,b,c,levels,r,g,bl){
+ // Bilinear sampling for opaque printed panels. Keep nearest-neighbour
+ // sampling for the much larger areas of tiling, tunnel and track.
+ function blend(a,b,t){
+  const rb=(((a&0xff00ff)*(256-t)+(b&0xff00ff)*t)>>>8)&0xff00ff
+  const g=(((a&0xff00)*(256-t)+(b&0xff00)*t)>>>8)&0xff00
+  return 0xff000000|rb|g
+ }
+ function samplePanel(data,w,h,u,v){
+  const x=clamp(u*w-.5,0,w-1),y=clamp(v*h-.5,0,h-1)
+  const i=x|0,j=y|0,a=j*w+i,b=i<w-1?a+1:a,d=j<h-1?w:0
+  const t=(x-i)*256|0
+  return blend(blend(data[a],data[b],t),blend(data[a+d],data[b+d],t),(y-j)*256|0)
+ }
+ function tri(a,b,c,levels,r,g,bl,print){
   if(a[1]>b[1]){let t=a;a=b;b=t}
   if(b[1]>c[1]){let t=c;c=b;b=t}
   if(a[1]>b[1]){let t=a;a=b;b=t}
@@ -130,7 +152,7 @@ function raster(ctx){
   let data,tw,th
   if(levels){
    let area=Math.abs(((b[3]/b[2]-u/z)*(c[4]/c[2]-v/z)-(b[4]/b[2]-v/z)*(c[3]/c[2]-u/z))/det)
-   let level=clamp(Math.round(.5*Math.log2(area*levels[0].w*levels[0].h)-.45),0,levels.length-1)
+   let level=clamp(Math.round(.5*Math.log2(area*levels[0].w*levels[0].h)-(print?.16:.45)),0,levels.length-1)
    let mip=levels[level]||levels[0];tw=mip.w;th=mip.h;data=mip.data
   }
   let fog=clamp(((1/z+1/b[2]+1/c[2])/3-56)/186);fog*=fog*(3-2*fog)
@@ -151,7 +173,7 @@ function raster(ctx){
     else for(let i=row+from;i<row+to;i++,iz+=dz,iu+=du,iv+=dv){
      if(iz<=depth[i])continue
      let m=1/iz
-     let texel=data[(((iv*m*th)|0)&(th-1))*tw+(((iu*m*tw)|0)&(tw-1))]
+     let texel=print?samplePanel(data,tw,th,iu*m,iv*m):data[(((iv*m*th)|0)&(th-1))*tw+(((iu*m*tw)|0)&(tw-1))]
      if(!(texel&0x80000000))continue
      depth[i]=iz
      pixels[i]=0xff000000|Math.min(255,(texel&255)*r+ar)|(Math.min(255,((texel>>8)&255)*g+ag)<<8)|(Math.min(255,((texel>>16)&255)*bl+ab)<<16)
@@ -176,7 +198,7 @@ function raster(ctx){
    let z=1/a[2];a[0]=cx+fl*a[0]*z;a[1]=cy-fl*a[1]*z;a[2]=z;a[3]*=z;a[4]*=z
   }
   let m=t&&(t.levels||downsample(t))
-  for(let j=2;j<vs.length;j++)tri(vs[0],vs[j-1],vs[j],m,r,g,b)
+  for(let j=2;j<vs.length;j++)tri(vs[0],vs[j-1],vs[j],m,r,g,b,t?.print)
  }
  return {start,polygon,finish(){ctx.putImageData(frame,0,0)}}
 }

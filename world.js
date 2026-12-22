@@ -1,12 +1,13 @@
+import {stripRatio} from './segnaletica.js?v=cartelli'
 import {poster} from './manifesti.js?v=dieci'
 import {platformLayout} from './walking.js?v=capitano'
 import {moveWalkers} from './banchina.js?v=passeggio1'
 import {platformWidth} from './access.js?v=passeggio1'
-import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=dieci'
-import {overpass,marconiPortal,sharedPlatform} from './south.js?v=dieci'
-import {Mesh,rand,clamp,mix} from './engine.js'
+import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=cartelli'
+import {overpass,marconiPortal,sharedPlatform} from './south.js?v=cartelli'
+import {Mesh,rand,clamp,mix} from './engine.js?v=cartelli'
 import {drawPassenger} from './passengers.js?v=capitano'
-import {common,finishes,sign} from './materials.js?v=roma50'
+import {common,finishes,sign} from './materials.js?v=cartelli'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]
 function tube(m,x,y,r,w,d,mat,light=.8,f=0,t=Math.PI,n=12){
@@ -106,7 +107,10 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
    let top=/^B(1[5-9]|22)$/.test(s.code)?3.06:jonio?3.11:arcade?3.88:3.22
    if(low&&s.code!=='B02')for(let u of [.25,.75])m.box(x(width-.122),2.79,d*u,.082,2.14,.087,'#777c7d')
    m.box(x(width-.122),top,d/2,.23,height,d,t.white?'#e1dfd4':s.band)
-   wall(x(width-.25),top+.01,d/2,jonio?1.42:Math.min(5.3,2.75+s.name.length*.128),height-.02,t.name,1.08)
+   const seatBack=f.includes('sculpted')&&index%2===0
+   const nameWidth=seatBack?3.72:jonio?1.42:s.code==='A10'?7.1:Math.min(6.6,2.1+s.name.length*.2)
+   // Keep the entire name between the raised seat back and the next pillar.
+   if(!(s.code==='B17'&&far&&index%3===0))wall(x(width-.25),top+.01,seatBack?5.5:d/2,nameWidth,height-.02,t.name)
    if(/double-band/.test(f))m.side(x(width-.15),4.03,0,d,.36,s.band)
    if(/white-stripe/.test(f))m.side(x(width-.142),3.03,0,d,.073,'#f8f6dd')
   }
@@ -116,8 +120,39 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
     const adZ=d/2
     m.box(x(width-.153),1.47,adZ,.27,1.57,2.38,/gold/.test(f)?'#d1a353':'#373941')
     wall(x(width-.294),1.52,adZ,2.27,1.47,poster(s,bay,far),1)
-    if(index%2==0||f.includes('steel-doors'))wall(x(width-.13),1.91,far?8:2,1.65,.85,a.board)
-    else {m.box(x(width-.09),1.53,far?8:2,.29,1.19,.56,red);wall(x(width-.245),2.21,far?8:2,.46,.17,a.sos)}
+    if(index%2===1&&!/steel-doors|sculpted/.test(f)){
+     m.box(x(width-.09),1.53,far?8:2,.29,1.19,.56,red)
+     wall(x(width-.245),2.21,far?8:2,.46,.17,a.sos)
+    }
+  }
+  // Seats are at the same local z on both platforms. Keep the end of the
+  // strip clear of the central advertising case and the top below the fascia.
+  const strip=(center,w=3.36,top=3.105)=>{
+   const h=w/stripRatio,y=top-h
+   m.box(x(width-.19),y-.033,center,.125,h+.066,w+.066,'#393c40')
+   wall(x(width-.257),y,center,w,h,t.board,1.01)
+   if(!other)m.strip={x:x(width-.257),y:y+h/2,z:center,w}
+  }
+  const steel=f.includes('steel-doors'),sculpt=f.includes('sculpted')
+  // B1's sculpted seat backs reach the ceiling. Use the adjacent clear bay.
+  if((index%2===(sculpt?1:0)||steel)&&!faoMosaic){
+   if(s.code==='A06'||s.code==='A07'){
+    const mural=s.code==='A06'&&bay===(far?4:8)
+    if(!mural&&(side<0||index%3!==0))strip(1.95,3.27,3.2)
+   }else if(jonio)strip(1.95,3.18,3.03)
+   else if(s.code==='B22'){
+    if(bay%3!==2)strip(2.07,3.1,2.99)
+   }else if(s.code==='B16')strip(2.46,2.3,2.99)
+   else if(s.code==='B18'){
+    if(!(far&&bay<4||!far&&bay>9))strip(2.1,3.05,2.99)
+   }else if(s.code==='B19'){
+    if(!far&&bay%3!==2)strip(2.1,3.05,2.99)
+   }else if(s.code==='B17'){
+    if(!far)strip(2.1,3.05,2.99)
+   }else if(low){
+    // On open platforms the name band's posts also support the map.
+    strip(2.43,2.42,s.code==='B15'?2.99:3.105)
+   }else strip(steel&&index%3===2?d-1.95:1.95)
   }
  }
  if(shaft){
@@ -457,7 +492,7 @@ function portal(m,z,full){
 }
 export class World{
  constructor(route){
-  this.r=route;this.a=common();this.cache=new Map();this.trim=new Map();this.sections=[]
+  this.r=route;this.a=common(route.diagram);this.cache=new Map();this.trim=new Map();this.sections=[]
   let b=route.boundaries
   for(let k=1;k<b.length;k++){
    let begin=b[k-1],len=b[k]-begin
@@ -483,10 +518,7 @@ export class World{
   if(st){
    let t=this.trim.get(st.code)
    if(!t){
-    t=finishes(st,r.dest,r.line,r.first)
-    if(/white-sign|white-fascia/.test(st.features.join(' '))||st.code=='B101'){
-     t.white=true;t.name=sign(st.name.toUpperCase(),'#e8e4da',st.code=='A06'?'#942c30':'#21283a',st.code=='B101'?58:72)
-    }
+    t=finishes(st,r)
     this.trim.set(st.code,t)
    }
    station(m,r,st,a,t,d,i,seed)
@@ -517,6 +549,25 @@ export class World{
   }
   if(!st&&Math.abs(mid-r.closest(mid).s)<r.half+10)signal(m,-1.73,d*.7,mid>r.len)
   return m.seal()
+ }
+ // A link to a diagram places the passenger in front of an actual panel.
+ // Skip occupied spots, and retain the normal start if none is clear.
+ faceStrip(game){
+  const {at,walker}=game
+  const bays=this.sections.filter(k=>k.stop===at).sort((a,b)=>Math.abs(a.mid-at.s)-Math.abs(b.mid-at.s))
+  for(const k of bays){
+   const mesh=this.build(k)
+   this.cache.set(k,mesh)
+   if(!mesh.strip)continue
+   const panel=mesh.strip,z=k.s-at.s+panel.z,distance=2.07
+   const x=panel.x-at.side*distance
+   if(walker.blocks.some(b=>Math.abs(b.x-x)<b.w/2+.38&&Math.abs(b.z-z)<b.depth/2+.48))continue
+   if(mesh.people.some(p=>!p.seated&&Math.abs(p.z-panel.z)<1.12))continue
+   walker.x=x;walker.z=z;walker.bearing=at.side*Math.PI/2
+   game.tilt=.074+Math.atan2(panel.y-2.58,distance)
+   game.zoom=clamp(.87*distance/panel.w/Math.min(.864,.82*innerHeight/innerWidth),.64,1.28)
+   return
+  }
  }
  render(renderer,s,seconds=0,player=null){
   let used=new Map()

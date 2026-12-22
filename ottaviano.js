@@ -1,6 +1,7 @@
+import {printPanel} from './segnaletica.js?v=cartelli'
 // Ottaviano after the 2025 renovation. Local x runs along the platform and
 // positive z points through the back wall. Each 10 m section shares materials.
-import {Mesh,texture,rand} from './engine.js'
+import {Mesh,texture,rand} from './engine.js?v=cartelli'
 import {poster} from './manifesti.js?v=dieci'
 
 const burgundy='#672529',white='#fffcf2',yellow='#fdb920',steel='#91918f'
@@ -50,14 +51,17 @@ function runningMan(c,x,y,side=1){
  c.lineTo(3,-14);c.lineTo(16,-1);c.lineTo(28,-5);c.stroke();c.restore()
 }
 function plate(kind,lepanto=false){
+ if(kind==='name')return printPanel(2048,256,4.27/.47,(c,w,h)=>{
+   rect(c,white,0,0,w,h)
+   c.scale(2,2)
+   rect(c,'#e24f10',21,43,38,38);write(c,'A',white,28,64,25,32)
+   write(c,lepanto?'Lepanto':'Ottaviano',burgundy,69,65,282,61)
+   if(!lepanto)write(c,'S.Pietro - Musei Vaticani',burgundy,383,65,750,54,false)
+   for(let x of [361,1109])rect(c,'#0002',x,0,2,128)
+ })
  return texture(1024,128,(c,w,h)=>{
   rect(c,white,0,0,w,h)
-  if(kind==='name'){
-   rect(c,'#e24f10',21,43,38,38);write(c,'A',white,28,64,25,32)
-   write(c,lepanto?'Lepanto':'Ottaviano',burgundy,69,65,215,55)
-   if(!lepanto)write(c,'S.Pietro - Musei Vaticani',burgundy,344,65,630,53,false)
-   for(let x of [304,777])rect(c,'#0002',x,0,2,h)
-  }else if(kind==='stairs'){
+  if(kind==='stairs'){
    rect(c,burgundy,10,5,1004,7)
    for(let x of [32,532])write(c,'uscita /exit ↑',burgundy,x,69,445,77)
   }else{

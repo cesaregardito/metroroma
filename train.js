@@ -1,5 +1,5 @@
-import {Mesh,clamp} from './engine.js'
-import {fleet} from './materials.js?v=roma50'
+import {Mesh,clamp} from './engine.js?v=cartelli'
+import {fleet} from './materials.js?v=cartelli'
 import {drawRiders} from './passengers.js?v=capitano'
 import {amplifier} from './amplifier.js'
 import {drawMusician} from './musician.js?v=casuale'
@@ -95,7 +95,7 @@ function shell(t,front,board,line){
    }
    m.flat(1.086,x-side*.078,x+side*.116,z-.735,z+.735,edge)
    m.flat(3.184,x-side*.207,x+side*.015,z-.79,z+.79,'#fffde4')
-   m.side(x-side*.16,3.185,z-side*.77,z+side*.77,.195,board)
+   m.side(x-side*.21,3.185,z+side*.77,z-side*.77,.195,board)
   }
   for(let z of [-4,0,4])wall(m,t,side,z,line)
   for(let b of sides){

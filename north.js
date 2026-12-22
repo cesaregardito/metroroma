@@ -1,6 +1,7 @@
+import {nameplate} from './segnaletica.js?v=cartelli'
 import {poster} from './manifesti.js?v=dieci'
-import {texture} from './engine.js'
-import {sign} from './materials.js?v=roma50'
+import {texture} from './engine.js?v=cartelli'
+import {sign} from './materials.js?v=cartelli'
 
 const graphite='#292b2e', metal='#93989b', white='#fffde9'
 const across=[-1,1]
@@ -469,7 +470,7 @@ export function north(m,r,s,a,t,h,end,d,i,other,gate){
   h.box(0,4.24,1.145,d,.116,.42,graphite)
   h.flat(4.415,-5,5,3,end,'#b5b4b1')
   lights(h,t,3.54,4.399)
-  h.front(-2.256,2.38,1.06,-1.06,.228,t.annibaliano??=sign(s.name,'#36415a','#f7f6ea',69))
+  h.front(-2.256,2.38,1.06,-1.06,.228,t.annibaliano??=nameplate(s.name,'#36415a','#f7f6ea'))
   break
  }
 }

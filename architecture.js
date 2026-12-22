@@ -1,13 +1,14 @@
+import {nameplate,stripRatio} from './segnaletica.js?v=cartelli'
 import {poster} from './manifesti.js?v=dieci'
-import {Mesh,texture,rand} from './engine.js'
-import {sign} from './materials.js?v=roma50'
+import {Mesh,texture,rand} from './engine.js?v=cartelli'
+import {sign} from './materials.js?v=cartelli'
 import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=passeggio1'
-import {west} from './west.js?v=giubileo2'
-import {renovated} from './ciprospagna.js?v=giubileo2'
-import {ottaviano} from './ottaviano.js?v=dieci'
-import {east} from './east.js?v=giubileo2'
-import {north} from './north.js?v=dieci'
-import {south} from './south.js?v=dieci'
+import {west} from './west.js?v=cartelli'
+import {renovated} from './ciprospagna.js?v=cartelli'
+import {ottaviano} from './ottaviano.js?v=cartelli'
+import {east} from './east.js?v=cartelli'
+import {north} from './north.js?v=cartelli'
+import {south} from './south.js?v=cartelli'
 
 const white='#fffde9',black='#14171c',steel='#888e92',blue='#102449'
 // Use platform coordinates for the station and local right / forward axes for
@@ -270,7 +271,7 @@ function passage(m,s,a,t,e,wall,side,r,far){
  const outdoor=(s.code==='B20'||s.code==='B21'||s.code==='A05'||/surface|viaduct/.test(s.features.join(' ')))&&e.type!=='interchange'&&e.rise>=0
  if(outdoor){
   daylight(m,w,z,top,s,a,t,s.code==='B20'||s.code==='B21')
-  m.front(z-.03,top+2.41,-w,w,.68,label(t,'outside',s.name+'    '+s.line,s.line==='A'?'#d65d13':'#0879bb',white,70))
+  m.front(z-.03,top+2.41,-w,w,.68,t.outside??=nameplate(s.name+'    '+s.line,s.line==='A'?'#d65d13':'#0879bb',white))
  }else{
   // A short view into the next level. The walkable section ends at the
   // landing, before the next flight or the onward rail connection.
@@ -278,7 +279,7 @@ function passage(m,s,a,t,e,wall,side,r,far){
   ceiling(m,w,top+3.05,top+3.05,z,z+3.26,t)
   for(const b of [-1,1])m.side(b*w,top,z,z+3.26,3.06,wall)
   m.front(z+3.26,top,-w,w,3.08,wall)
-  m.front(z+3.21,top+.49,-w+.38,-.17,1.35,a.board)
+  m.front(z+3.21,top+1.47,-w+.38,-.17,(w-.55)/stripRatio,t.board)
   const height=Math.min(1.35,(w-.55)*.64)
   const hasMosaic=s.code==='A23'||(s.code==='A20'&&e.label.includes('Travertino'))
   if(!hasMosaic)m.front(z+3.21,top+1.17-height/2,.17,.17+height*1.5625,height,poster(s,bay,far,2))
@@ -319,7 +320,7 @@ export function eurHall(m,r,s,a,t,side,origin,d,i,other,gate){
    h.box(0,1.075,3.3,d,.49,.06,a.stone)
    h.box(0,1.54,3.29,d,.033,.08,'#d7c299')
    h.front(3.237,2.70,-5,5,.31,'#ebe1cb')
-   h.front(3.232,2.70,-1.69,1.69,.31,label(t,'eur-name',s.name,'#eee8d7','#1b2032',72))
+   h.front(3.232,2.70,-1.69,1.69,.31,t.eurName??=nameplate(s.name,'#eee8d7','#1b2032'))
    return
   }
   for(const mid of [-2.5,2.5]){
@@ -348,6 +349,11 @@ export function eurHall(m,r,s,a,t,side,origin,d,i,other,gate){
  if(!gate){
   f.front(0,floor,-5,5,3.48,t.wall,1.11,2,1)
   f.front(-.07,3.4,-5,5,.25,blue)
+  if(!arcade&&i%2===0){
+   const center=side*2.88,width=2.92,height=width/stripRatio
+   f.box(center,2.52,-.088,width+.07,height+.07,.11,black)
+   f.front(-.15,2.555,center-width/2,center+width/2,height,t.board)
+  }
   const mosaic=s.code==='B21'&&other!==r.reverse&&i%4===1
   const frames=i%2===0?[arcade?-2.5:0]:[-2.5,2.5]
   if(!mosaic)for(const x of frames){
@@ -355,7 +361,7 @@ export function eurHall(m,r,s,a,t,side,origin,d,i,other,gate){
    f.front(-.165,1.46,x-1.23,x+1.23,1.57,poster(s,r.reverse?14-i:i,other!==r.reverse,x>0?1:0),1.01)
   }
  }
- const title=label(t,'eur-name',s.name,'#eee8d7','#1b2032',72)
+ const title=t.eurName??=nameplate(s.name,'#eee8d7','#1b2032')
  if(i%3===0&&!gate){
   const z=arcade?3.26:4.39
   h.front(z,3.18,-1.36,1.36,.355,title,1.04)
@@ -508,16 +514,18 @@ function landing(m,s,a,t,g,wall){
    if(striped)for(let j=0;j<4;j++)h.side(x-b*.014,1.26+.475*j,dir*half,z,.47,j%2?'#38393c':'#e2b83d')
    if(join&&b<0&&edge-half>1.82){
     const mid=dir*(edge+half)/2
-    h.box(x+.041,1.46,mid,.088,1.58,1.78,black)
-    h.side(x+.091,1.51,mid+.84,mid-.84,1.48,a.board)
+    const width=Math.min(3.36,edge-half-.17),height=width/stripRatio
+    h.box(x+.041,2.38,mid,.088,height+.08,width+.08,black)
+    h.side(x+.091,2.42,mid-width/2,mid+width/2,height,t.board)
    }
   }
   if(join)continue
   if(flight)stairBank(h,s,a,t,g,end,w,wall)
   else{
    h.front(z,1.055,-w,w,3.21,wall)
-   h.box(0,1.49,z-dir*.064,2.26,1.54,.12,black)
-   h.front(z-dir*.13,1.54,-dir*1.08,dir*1.08,1.45,a.board)
+   const width=Math.min(3.36,w*2-1.42),height=width/stripRatio
+   h.box(0,2.38,z-dir*.064,width+.08,height+.08,.12,black)
+   h.front(z-dir*.13,2.42,-dir*width/2,dir*width/2,height,t.board)
    for(const b of [-1,1])h.box(b*(w-.52),1.075,z-dir*.065,.18,2.53,.145,accent)
   }
  }
@@ -581,7 +589,7 @@ function trimPortal(m,s,t,a,gate,wall,side){
  }else m.box(0,3.84,.11,gate.span,.78,.28,wall)
  m.box(0,4.08,-.125,10,.36,.25,accent)
  if(s.code==='A22'){
-  m.front(-.26,3.94,-2.93,2.93,.49,label(t,'numidio','NUMIDIO QUADRATO','#ab3028',white,72))
+  m.front(-.26,3.94,-2.93,2.93,.49,t.numidio??=nameplate('NUMIDIO QUADRATO','#ab3028',white))
  }
  const size=Math.min(gate.span-.19,curved?2.89:3.69)
  m.box(0,3.275,-.245,size+.092,.59,.115,black)

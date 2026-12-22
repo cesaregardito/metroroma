@@ -1,3 +1,4 @@
+import {nameplate} from './segnaletica.js?v=cartelli'
 import {texture,rand} from './engine.js'
 
 // The extension west of Ottaviano uses narrow glazed vertical tiles. The
@@ -77,10 +78,12 @@ function lining(h,s,t,colour,ribs,band,bg,fg){
    c.fillStyle=g;c.fillRect(j,0,128,n)
   }
   c.fillStyle=bg;c.fillRect(0,92-band/2,w,band)
-  c.font='600 '+Math.min(band*.68,12)+'px Arial';c.fillStyle=fg
-  c.textAlign='center';c.textBaseline='middle'
-  c.fillText(s.code==='A14'?'M  Manzoni':s.name.toUpperCase(),256,92.6,188)
  })
+ // The bore texture covers a full ten-metre bay. Keep the letters on a
+ // separate plate so that they are still legible from across the tracks.
+ const hBand=Math.max(.24,band*4.76/256)
+ const title=t.westTitle??=nameplate(s.code==='A14'?'M  Manzoni':s.name.toUpperCase(),bg,fg)
+ h.front(-2.16,2.71-hBand/2,2,-2,hBand,title,.89)
  for(let j=0;j<12;){
   const rows=j===3?6:1, u=j/12,v=(j+rows)/12
   const p=(b,x)=>[x,b*4.76-.34,Math.max(-2.18,-2.42+2.85*(b-.5)**2)]

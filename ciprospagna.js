@@ -1,3 +1,4 @@
+import {printPanel} from './segnaletica.js?v=cartelli'
 import {texture,rand} from './engine.js'
 
 // A bay spans ten metres along the track. +Z points away from the train,
@@ -56,7 +57,8 @@ function floor(h,t,a,end,cipro){
  h.flat(1.079,-5,5,z-.23,z+.23,path,1,16,1)
 }
 function signage(t,s){
- return t.renName??=texture(512,128,(c,w,h)=>{
+ return t.renName??=printPanel(1024,256,4,(c,w,h)=>{
+  c.scale(2,2);w/=2;h/=2
   rect(c,cream,0,0,w,h)
   c.font='italic 500 68px Barlow, sans-serif';c.textBaseline='middle'
   const start=(w-c.measureText(s.name).width-75)/2
@@ -228,10 +230,11 @@ function spagnaWall(h,s,t,end,gate,i,mapSide){
  }
  if(!gate){
   face(-5,5)
-  const x=i%2?.33:.86
   rail(-1.195*mapSide,-5*mapSide)
-  rail(1.195*mapSide,(3-x)*mapSide)
-  rail((3+x)*mapSide,5*mapSide)
+  if(i%2){
+   rail(1.195*mapSide,2.67*mapSide)
+   rail(3.33*mapSide,5*mapSide)
+  }else rail(1.195*mapSide,5*mapSide)
   h.front(end-.265,3.182,-.642,.642,.321,signage(t,s),1.03)
  }else for(const b of [-1,1]){
   face(b*w,5*b)
