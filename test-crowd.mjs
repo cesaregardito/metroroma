@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {assemble,Route} from './route.js'
 import {Service} from './service.js'
-import {riders} from './passengers.js'
+import {riders,drawPassenger} from './passengers.js'
+import {appearance} from './profili.js?v=volti'
+import {rand} from './engine.js'
 import {activityFor,gesture,passLift,searchSeconds} from './azioni.js'
 import {guestDraw} from './atmosphere.js'
 import {shirts,shirtNumber} from './maglie.js'
@@ -10,6 +12,37 @@ import {songs,songAt,duration,playing,verseAt,concertOpener} from './rhythm.js'
 
 const load=name=>JSON.parse(fs.readFileSync(name+'.json'))
 const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes')
+
+// Exercise the real models without the browser's T-shirt canvas. Check
+// crown height and the original budget of 427 quads plus accessories.
+const profiles=new Map()
+for(let seed=0;seed<30000&&profiles.size<1024;seed++){
+ const p=appearance(seed)
+ if(profiles.has(p.id)||shirtNumber(seed)>=0)continue
+ profiles.set(p.id,p)
+ assert.equal(appearance(seed),p)
+ assert.equal(p.palette,Math.floor(rand(seed)*64))
+ assert.equal(p.glasses,rand(22+p.palette*3.332)<.24)
+ const pack=rand(35+p.palette*3.332)>.42
+ let crown=0,quads=0
+ const g={cam:{x:0,y:1,z:0},ca:1,sa:0,cb:1,sb:0,rx:1,ry:1,draw(mesh){
+  const buf=mesh.batches.get(null)
+  quads+=buf.length/17
+  for(let i=1;i<buf.length;i+=17)crown=Math.max(crown,buf[i],buf[i+3],buf[i+6],buf[i+9])
+ }}
+ drawPassenger(g,{x:0,y:0,z:2},seed,false,1,{activity:'rest'})
+ assert.equal(quads,427+54*p.glasses+58*pack)
+ assert(Math.abs(crown-p.height)<.001)
+}
+assert.equal(profiles.size,1024)
+const faces=[...profiles.values()]
+for(const [key,n] of Object.entries({height:10,build:6,face:6,nose:5,eyes:4,hair:4})){
+ const values=new Set(faces.map(p=>p[key]))
+ assert.equal(values.size,n)
+ if(key==='height'||key==='build')for(const v of values){
+  assert.equal(new Set(faces.filter(p=>p[key]===v).map(p=>p.hair)).size,4)
+ }
+}
 
 // The card stays hidden while the passenger searches, then comes out just once.
 assert.equal(searchSeconds,20)

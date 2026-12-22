@@ -1,5 +1,5 @@
 import {Mesh,clamp} from './engine.js'
-import {arms} from './azioni.js?v=dieci'
+import {arms} from './azioni.js?v=volti'
 
 const {sin,cos,sqrt,PI}=Math
 const smooth=x=>x*x*(3-2*x)
@@ -33,8 +33,8 @@ function ring(m,sides,color,rows){
  }
 }
 
-function leg(h,side,far,pants,shoe){
- const m=new Mesh(),parts=[]
+function leg(h,side,far,pants,shoe,scale){
+ const m=new Mesh((x,y,z)=>[x*scale,y,z*scale]),parts=[]
  function part(build){
   const start=m.batches.get(null)?.length||0
   build()
@@ -50,6 +50,7 @@ function leg(h,side,far,pants,shoe){
   if(far)m.box(0,-.025,0,.148,length+.058,.138,pants)
   else ring(m,8,pants,[[-.056,.048,.057],[0,.082,.084],[length*.58,.094,.096],[length*.85,.084,.085],[length+.039,.074,.076]])
  })
+ m.transform=null
  part(()=>{
   m.box(0,-ankle,-.048,.136,far?.087:.023,.286,far?shoe:'#252934')
   if(!far)ring(m,8,shoe,[[.022-ankle,.084,.149,-.048],[.068-ankle,.082,.139,-.04],
@@ -64,7 +65,7 @@ function leg(h,side,far,pants,shoe){
  })
  m.seal()
  const [shin,thigh,foot,shadow]=parts.map(([a,b])=>joint(m.batches.get(null).subarray(a,b)))
- const x=side*.088
+ const x=side*.088*scale
  let y,z
  return {
   // At normal pace the planted heel or toe cancels exactly the travel
@@ -93,12 +94,12 @@ function leg(h,side,far,pants,shoe){
 }
 
 // The neutral arm already has a bent elbow and a short sleeve for tees.
-function walkingArms(h,far,print,coat,skin){
+function walkingArms(h,far,print,coat,skin,shape){
  const m=new Mesh((x,y,z)=>[x,(y-1.312)*h,z])
  if(far)for(const side of [-1,1]){
-  m.box(side*.225,1.04,-.01,.117,.325,.133,coat)
-  m.box(side*.234,.788,-.055,.10,.262,.102,print>=0?skin:coat)
- }else arms(m,'rest',0,0,false,print>=0,coat,skin,h)
+  m.box(side*(shape.shoulder+.007),1.04,-.01,.117,.325,.133,coat)
+  m.box(side*(shape.hip+.03),.788,-.055,.10,.262,.102,print>=0?skin:coat)
+ }else arms(m,'rest',0,0,false,print>=0,coat,skin,h,null,shape)
  m.seal()
  const dst=m.batches.get(null),src=dst.slice()
  return (g,p,lit,angle)=>{
@@ -112,9 +113,9 @@ function walkingArms(h,far,print,coat,skin){
  }
 }
 
-export function walker(body,h,far,print,coat,skin,pants,shoe){
- const left=leg(h,-1,far,pants,shoe),right=leg(h,1,far,pants,shoe)
- const swing=walkingArms(h,far,print,coat,skin)
+export function walker(body,h,far,print,coat,skin,pants,shoe,shape){
+ const left=leg(h,-1,far,pants,shoe,shape.leg),right=leg(h,1,far,pants,shoe,shape.leg)
+ const swing=walkingArms(h,far,print,coat,skin,shape)
  const top={}
  return (g,p,lit,stride=0,pace=1)=>{
   stride-=Math.floor(stride);pace=clamp(pace)

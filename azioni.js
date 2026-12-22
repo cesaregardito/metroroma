@@ -189,8 +189,8 @@ function tote(m,base,top,z,grip,style){
 
 // The hands and the props use one set of anchors. Dimensions here are in
 // body coordinates before scaling to the passenger's height and seat.
-export function arms(m,activity,k,side,seated,short,coat,skin,hue,trim){
- const sitting=s=>[s*.108,.965,-.282],hanging=s=>[s*.245,.795,-.105]
+export function arms(m,activity,k,side,seated,short,coat,skin,hue,trim,body){
+ const sitting=s=>[s*.108,.965,-.282],hanging=s=>[s*(body?body.hip+.041:.245),.795,-.105]
  const hands={},elbows={}
  for(const s of [-1,1]){
   hands[s]=seated?sitting(s):hanging(s)
@@ -306,7 +306,13 @@ export function arms(m,activity,k,side,seated,short,coat,skin,hue,trim){
   tube(m,pivot,rib(12,.22),.003,gold,.002,4)
  }
  for(const s of [-1,1]){
-  const shoulder=[s*.201+(activity==='couple'?side*.069:0),1.312,0],elbow=elbows[s],hand=hands[s]
+  const reach=body?body.shoulder-.218:0
+  const shoulder=[s*(.201+reach)+(activity==='couple'?side*.069:0),1.312,0],elbow=elbows[s],hand=hands[s]
+  // Move elbows around the waist, leaving pairs' hands and props attached.
+  if(body){
+   const room=(body.waist-.194)*.75
+   elbow[0]+=s*room
+  }
   const cuff=blend(shoulder,elbow,.67)
   bead(m,shoulder,.076,coat,.067)
   tube(m,shoulder,short?cuff:elbow,.079,coat,short?.075:.061)

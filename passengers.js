@@ -1,70 +1,102 @@
+import {appearance,builds,head,headWidth,hairEnds} from './profili.js?v=volti'
 import {Mesh,rand} from './engine.js'
-import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=dieci'
+import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=volti'
 import {numberTenHead,romaHair} from './dieci.js?v=capitano'
-import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=dieci'
-import {walker} from './passo.js?v=dieci'
+import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=volti'
+import {walker} from './passo.js?v=volti'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
 const models=new Map()
 const searchStart=new WeakMap()
 const numberTen=shirts.length
+// All poses reuse these cross-sections. Only the radii and centres vary.
+const circles=[]
+function circle(n){
+ return circles[n]??=Array.from({length:n},(_,i)=>{
+  const a=(i+.5)*Math.PI*2/n
+  return {x:Math.cos(a),z:Math.sin(a),light:.91+.18*Math.cos(2*Math.PI*i/n)}
+ })
+}
 // Rings around the vertical axis form rounded clothing, heads and bags.
-function person(seed,seated,far,print,activity,k,side){
- const guest=print===numberTen
- let rnd=i=>rand(i+seed*3.332),small=!guest&&rnd(30)<.44,hue=small?.94:1.04
+function person(profile,seated,far,print,activity,k,side){
+ const guest=print===numberTen,seed=profile.palette
+ const body=builds[guest?2:profile.build]
+ // Stature is measured at the crown. Leave 24.4 cm above the neck so
+ // changing the length of the legs and torso doesn't stretch the face.
+ const rnd=i=>rand(i+seed*3.332),hue=guest?1.04:(profile.height-.244)/1.46
  const coat=guest?romaRed:shirts[print]?.color||pick(seed+1,['#8252a8','#236d63','#455964','#385774','#b9396a','#4d78ab','#7d929b','#c79d4a','#617063','#3b3b40','#202737','#2e4b54','#323947'])
  const shade=rand(seed+5)
  const skin=guest?'#e4b497':shade<.13?'#794b39':['#e4b497','#b67956','#d49976','#ad7248','#d19674','#dfab88'][Math.floor((shade-.13)*6/.87)]
  let hair=guest?romaHair:pick(seed+11,['#17191b','#39231e','#432820','#1e1716','#986034','#291e1a','#533b26','#a0978d'])
  let pants=pick(seed+99,['#283441','#454347','#354157','#23263c','#353334'])
  let shoe=pick(seed+8,['#eee8df','#635042','#221e1d','#222b34']),bag=pick(seed+4,['#222831','#47312e','#302a29','#334049'])
- let m=new Mesh(),tan=rnd(9)*.11-.055,spread=.088+rnd(2)*.027
+ let m=new Mesh(),tan=rnd(9)*.11-.055,spread=(.088+rnd(2)*.027)*body.leg
  // At a distance keep each silhouette, clothing palette and pose, but don't
  // send every strap, hair layer and shoe seam through the rasterizer.
  const rise=seated?.48-.75*hue:0,walking=activity==='walk'
+ function distantHead(){
+  const y=1.46*hue
+  const w=2*headWidth(profile)
+  m.box(0,y-.06,-.042,w,.26,.181,skin)
+  const previous=m.transform
+  if(profile.hair)m.transform=(x,v,z)=>{
+   const lower=z>0&&v<y+.15
+   const pt=[x,lower?y+hairEnds[profile.hair]-1.46:v,lower?.145:z]
+   return previous?previous(...pt):pt
+  }
+  m.box(0,y+.133,-.028,w+.018,.111,.223,hair)
+  m.transform=previous
+ }
  if(far&&!walking){
   for(let b of [-1,1]){
-   m.box(b*spread,.035,seated?-.36:tan*b,.16,seated?.53:.82*hue,.16,pants)
-   if(seated)m.box(b*spread,.475,-.17,.18,.15,.46,pants)
-   m.box(b*.216,rise+.82*hue,-.043,.099,.52*hue,.13,coat,.87)
+   m.box(b*spread,.035,seated?-.36:tan*b,.16*body.leg,seated?.53:.82*hue,.16,pants)
+   if(seated)m.box(b*spread,.475,-.17,.18*body.leg,.15,.46,pants)
+   m.box(b*(guest?.216:body.shoulder),rise+.82*hue,-.043,.099,.52*hue,.13,coat,.87)
   }
-  m.box(0,rise+.74*hue,0,.402,.65*hue,.263,coat)
-  m.box(0,rise+1.4*hue,-.042,.2,.26*hue,.181,skin)
-  m.box(0,rise+1.592*hue,-.028,.225,.11*hue,.223,hair)
+  m.box(0,rise+.74*hue,0,guest?.402:body.chest+body.waist,.65*hue,guest?.263:body.depth+body.belly,coat)
+  if(guest){
+   m.box(0,rise+1.4*hue,-.042,.2,.26*hue,.181,skin)
+   m.box(0,rise+1.592*hue,-.028,.225,.11*hue,.223,hair)
+  }else{
+   m.transform=(x,y,z)=>[x,y+rise,z]
+   distantHead()
+  }
   return m.seal()
  }
- function form(x,z,layers,col,n=7,underside=.77){
-  let rings=layers.map(([y,w,d,dx=0,dz=0])=>Array.from({length:n},(_,i)=>{
-   let a=(i+.5)*Math.PI*2/n
-   return [x+dx+w*Math.cos(a),y*hue,z+dz+d*Math.sin(a)]
-  }))
+ function form(x,z,layers,col,n=7,underside=.77,scale=1){
+  const rim=circle(n)
+  const rings=layers.map(([y,w,d,dx=0,dz=0])=>rim.map(t=>
+   [x+dx+w*scale*t.x,y*hue,z+dz+d*scale*t.z]))
   for(let j=1;j<rings.length;j++){
    let l=rings[j-1],r=rings[j],f=layers[j][1]>layers[j-1][1]?underside:1
    for(let i=0;i<n;i++){
-    let k=(i+1)%n;m.quad(l[i],l[k],r[k],r[i],col,f*(.91+.18*Math.cos(2*Math.PI*k/n)))
+    let k=(i+1)%n;m.quad(l[i],l[k],r[k],r[i],col,f*rim[k].light)
    }
   }
  }
+ const trouser=(x,z,layers)=>form(x,z,layers,pants,7,.77,body.leg)
  if(!walking)for(let side of [-1,1]){
   let x=side*spread,z=tan*side-(seated?.37:0)
   form(x,z-.041,[[0,.079,.153],[.024,.083,.15],[.079,.077,.131,0,.01],[.112,.065,.09,0,.04]],shoe,6)
   if(seated){
-   form(x,z,[[.076,.071,.085],[.15,.087,.085],[.37,.074,.074,0,-.009],[.49/hue,.084,.085],[.592/hue,.075,.064]],pants)
+   trouser(x,z,[[.076,.071,.085],[.15,.087,.085],[.37,.074,.074,0,-.009],[.49/hue,.084,.085],[.592/hue,.075,.064]])
    // Horizontal thigh from knee to hip. The bottom rests on the seat pan.
-   form(x,0,[[.48/hue,.081,.212,0,z*.43],[.536/hue,.098,.25,0,z*.44],[.61/hue,.088,.238,0,z*.43],[.65/hue,.063,.17,0,z*.36],[.66/hue,.002,.146,0,z*.3]],pants)
-  }else form(x,z,[[.076,.071,.085],[.143,.087,.085],[.38,.074,.074,0,-.009],[.494,.084,.085,0,-.022],[.842,.1,.11,-side*.013,-z]],pants)
+   trouser(x,0,[[.48/hue,.081,.212,0,z*.43],[.536/hue,.098,.25,0,z*.44],[.61/hue,.088,.238,0,z*.43],[.65/hue,.063,.17,0,z*.36],[.66/hue,.002,.146,0,z*.3]])
+  }else trouser(x,z,[[.076,.071,.085],[.143,.087,.085],[.38,.074,.074,0,-.009],[.494,.084,.085,0,-.022],[.842,.1,.11,-side*.013,-z]])
  }
- const phone=activity==='phone',sleep=activity==='sleep',pair=activity==='couple',talk=activity==='chat'
+ const pair=activity==='couple'
  const lean=pair?side*.097:0
  const offsetY=seated?.025:0
  m.transform=(x,y,z)=>[x+lean*Math.max(0,(y/hue-.79)/.67),y+rise,z-offsetY]
+ const torso=m.transform
  const jacket=print<0&&!seated&&rnd(141)>.65,pack=print<0&&!seated&&rnd(35)>.42
- form(0,0,[[walking?.764:jacket?.626:.753,.198,.136],[.817,.204,.137],[1.04,small?.159:.194,.129],[1.272,.218,.14],[1.365,.218,.113],[1.405,.091,.092],[1.416,.032,.066]],coat,10)
+ form(0,0,[[walking?.764:jacket?.626:.753,body.hip-.006,.136],[.817,body.hip,.137],
+  [1.04,body.waist,body.belly],[1.272,body.chest,body.depth],[1.365,body.shoulder,.113],
+  [1.405,.091,.092],[1.416,.032,.066]],coat,10)
  if(guest)printRoma(m,hue,skin)
- else if(print>=0)printShirt(m,print,hue)
+ else if(print>=0)printShirt(m,print,hue,body)
  if(walking&&far){
-  m.box(0,1.389*hue,-.038,.2,.26*hue,.181,skin)
-  m.box(0,1.591*hue,-.028,.225,.11*hue,.223,hair)
-  return walker(m.seal(),hue,far,print,coat,skin,pants,shoe)
+  distantHead()
+  return walker(m.seal(),hue,far,print,coat,skin,pants,shoe,body)
  }
  form(0,-.017,[[1.366,.069,.062],[1.505,.058,.061]],skin)
  if(pack){
@@ -73,7 +105,7 @@ function person(seed,seated,far,print,activity,k,side){
  }
  if(pack)for(const s of [-1,1])form(s*.135,0,[[1.03,.026,.13],[1.28,.032,.134],[1.424,.023,.013]],bag,6)
  m.transform=(x,y,z)=>[x,y*hue+rise,z-offsetY]
- if(!walking)arms(m,activity,k,side,seated,print>=0,coat,skin,hue,guest?'#ffa32d':null)
+ if(!walking)arms(m,activity,k,side,seated,print>=0,coat,skin,hue,guest?'#ffa32d':null,guest?null:body)
  let turn=(rnd(32)-.5)*1.04,nod=.11*rnd(18)-.04,tilt=0
  switch(activity){
   case 'walk':turn*=.28;nod=.05;break
@@ -93,45 +125,27 @@ function person(seed,seated,far,print,activity,k,side){
  const a=Math.sin(turn),b=Math.cos(turn),c=Math.sin(nod),d=Math.cos(nod)
  const sin=Math.sin(tilt),cos=Math.cos(tilt),neck=1.46*hue
  m.transform=(x,y,z)=>{
-  const l=(z+.023)*d-(y-neck)*c,q=x*b+l*a,v=(y-neck)*d+(z+.023)*c
+  const dy=guest?y-neck:(y-neck)/hue
+  const l=(z+.023)*d-dy*c,q=x*b+l*a,v=dy*d+(z+.023)*c
   return [q*cos-v*sin+lean,neck+q*sin+v*cos+rise,l*b-x*a-offsetY-.023]
  }
  if(guest){
   numberTenHead(m,form,hue,skin)
   return m.seal()
  }
- let chin=phone?-.059:-.032
- form(0,chin,[[1.441,.045,.072,0,-.02],[1.498,.092,.102],[1.565,.107,.116],[1.634,.103,.106],[1.676,.052,.086]],skin,10)
- form(0,chin+.012,[[1.586,.105,.115],[1.624,.117,.127],[1.68,.084,.103,.002,.006],[1.7,.024,.044,0,0],[1.704,.002,.001]],hair,10)
- form(0,chin+.067,[[small?1.31:1.499,.082,.054,0,.014],[1.59,.111,.065],[1.65,.094,.069]],hair,8)
- for(let b of [-1,1]){
-  m.box(b*.043,1.558*hue,chin-.102,sleep?.032:.018,sleep?.003:.009,.012,'#24191a')
-  m.box(b*.101,1.532*hue,chin,.013,.046,.039,skin)
- }
- m.box(0,1.522*hue,chin-.11,.023,.027,.02,skin,.84)
- m.box(0,1.485*hue,chin-.103,.035,talk?.005+.018*k:.005,.009,talk?'#643938':'#8e564a')
- if(rnd(22)<.24){
-  const frame='#302d31'
-  m.box(0,1.572*hue,chin-.118,.178,.009,.009,frame)
-  for(const s of [-1,1]){
-   m.box(.048*s,1.535*hue,chin-.118,.071,.006,.007,frame)
-   m.box(.084*s,1.537*hue,chin-.115,.008,.038,.02,frame)
-   m.box(.012*s,1.537*hue,chin-.117,.006,.038,.006,frame)
-   m.box(.091*s,1.57*hue,chin-.035,.008,.008,.155,frame)
-  }
- }
+ head(m,form,profile,hue,skin,hair,activity,k,torso)
  if(activity==='music'){
-  const face=m.transform
-  m.transform=(x,y,z)=>face(x,y*hue,z)
+  const face=m.transform,fit=headWidth(profile)/.107
+  m.transform=(x,y,z)=>face(x*fit,y*hue,z)
   headphones(m)
  }
- return walking?walker(m.seal(),hue,far,print,coat,skin,pants,shoe):m.seal()
+ return walking?walker(m.seal(),hue,far,print,coat,skin,pants,shoe,body):m.seal()
 }
 export function drawPassenger(g,p,seed,seated,lit,rider){
  const dx=p.x-g.cam.x,dz=p.z-g.cam.z,dy=p.y+(seated?.76:.91)-g.cam.y
  const x=dx*g.ca-dz*g.sa,l=dx*g.sa+dz*g.ca,y=dy*g.cb-l*g.sb,z=l*g.cb+dy*g.sb
  if(z< -1.12||Math.abs(x)>g.rx*z+1.12*Math.hypot(1,g.rx)||Math.abs(y)>g.ry*z+1.12*Math.hypot(1,g.ry))return
- const n=Math.floor(rand(seed)*64),d2=dx*dx+dz*dz,far=d2>144
+ const profile=appearance(seed),d2=dx*dx+dz*dz,far=d2>144
  const walking=!seated&&rider?.activity==='walk'
  const print=rider?.totti?numberTen:shirtNumber(seed),activity=walking?'walk':far?'rest':rider?.activity||activityFor(seed,seated)
  const side=far?0:rider?.side||0
@@ -146,11 +160,11 @@ export function drawPassenger(g,p,seed,seated,lit,rider){
  }else if(!walking&&d2<=64){
   k=rider?.totti?Math.round((.5+.5*Math.sin(now*1.15))*16)/16:gesture(activity,rider?.sync??seed,side,now)
  }
- const key=[n,+!!seated,+far,print,activity,side,k].join('/')
+ const key=[profile.id,+!!seated,+far,print,activity,side,k].join('/')
  let model=models.get(key)
  if(model)models.delete(key)
  else{
-  model=person(n,seated,far,print,activity,k,side)
+  model=person(profile,seated,far,print,activity,k,side)
   if(models.size>=420)models.delete(models.keys().next().value)
  }
  models.set(key,model)

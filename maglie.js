@@ -136,7 +136,7 @@ function design(c,index){
 }
 
 const cache=[]
-export function printShirt(m,index,hue){
+export function printShirt(m,index,hue,body){
  if(!cache[index]){
   // Both faces start at U=0. Shift the second texture by half a turn so
   // filtering and mipmaps sample matching colours at the centre seam.
@@ -152,7 +152,7 @@ export function printShirt(m,index,hue){
   const row=(y,w,d)=>[-1,0,1].map(i=>[
    side*i*w*Math.sin(Math.PI/5),y*hue,-side*(d*(i?Math.cos(Math.PI/5):1)+.003)
   ])
-  const a=row(1.272,.218,.14),b=row(1.04,hue<1?.159:.194,.129)
+  const a=row(1.272,body.chest,body.depth),b=row(1.04,body.waist,body.belly)
   m.quad(a[0],a[1],b[1],b[0],left,1,.5)
   m.quad(a[1],a[2],b[2],b[1],right,1,.5)
  }
