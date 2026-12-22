@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import {assemble,Route} from './route.js?v=pulizia'
+import {assemble,Route} from './route.js?v=binari'
 import {campaign,posterNumber} from './manifesti.js?v=pulizia'
 const read=file=>JSON.parse(fs.readFileSync(file+'.json','utf8'))
 const access=read('access'),notes=read('riscontri'),photos=read('gallery/index')

@@ -22,7 +22,7 @@
 <meta name="description" content="Explore Rome’s Metro A, B and B1 in an interactive 3D rail simulator. Drive from the cab, ride as a passenger, or visit the stations in photographs.">
 <meta name="theme-color" content="#101215">
 <link rel="icon" href="mark.svg"><link rel="preload" href="display.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="design.css?v=pulizia">
+<link rel="stylesheet" href="design.css?v=roma">
 </head><body>
 <div id="home">
   <img id="scene" src="anteprima-cabina.jpg" alt="">
@@ -48,8 +48,9 @@
    </div>
   </main>
   <footer>
-    <button data-a="map"><i data-i="map"></i>Network map</button>
+    <button data-a="map"><i data-i="map"></i><span><span class="network-label">Network </span>Map</span></button>
     <button data-a="gallery"><i data-i="image"></i>Stations</button>
+    <button data-a="achievements"><i data-i="cup"></i>Achievements</button>
     <button data-a="help"><i data-i="circle"></i>Guide</button>
   </footer>
   <div class="lines" aria-label="Select line"><button data-a="A">A</button><button data-a="B">B</button><button data-a="B1">B1</button></div>
@@ -64,6 +65,7 @@
  </div>
  <div id="controls"></div><div id="speed"></div>
  <div id="end" hidden></div>
+ <div id="unlocked" role="status" aria-live="polite" hidden></div>
 </div>
 <nav>
  <button data-a="sound" title="Sound" aria-label="Sound"></button>
@@ -73,5 +75,5 @@
 </nav>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div id="modal"></div></dialog>
 <div id="error" hidden></div>
-<script type="module" src="main.js?v=binari"></script>
+<script type="module" src="main.js?v=roma"></script>
 </body></html>

@@ -1,5 +1,5 @@
-import {assemble,Route} from './route.js?v=pulizia'
-import {Service} from './service.js?v=pulizia'
+import {assemble,Route} from './route.js?v=binari'
+import {Service} from './service.js?v=roma'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const load=f=>JSON.parse(fs.readFileSync('./'+f+'.json'))

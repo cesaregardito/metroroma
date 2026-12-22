@@ -1,12 +1,13 @@
 import {carCount,lastCar,seatRows,seatPosition,concertCar} from './carriage.js?v=pulizia'
-import {trainFamilies} from './famiglie.js?v=pulizia'
-import {drawChild} from './bimbi.js?v=pulizia'
+import {trainFamilies} from './famiglie.js?v=roma'
+import {drawChild} from './bimbi.js?v=roma'
 import {appearance,skinTone,bodyFor,builds,head,headWidth,hairEnds} from './profili.js?v=pulizia'
 import {Mesh,rand,recentCache} from './engine.js?v=pulizia'
 import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=pulizia'
 import {numberTenHead,romaHair} from './dieci.js?v=pulizia'
-import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=pulizia'
-import {walker} from './passo.js?v=pulizia'
+import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=roma'
+import {walker} from './passo.js?v=roma'
+import {giveRoses,distantRoses} from './rose.js?v=roma'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
 const getModel=recentCache(420)
 const searchStart=new WeakMap()
@@ -88,6 +89,10 @@ function person(profile,seated,far,print,activity,k,side){
    m.transform=(x,y,z)=>[x,y+rise,z]
    distantHead()
   }
+  if(activity==='roses'){
+   m.transform=(x,y,z)=>[x,y*hue,z]
+   distantRoses(m,coat,skin)
+  }
   return m.seal()
  }
  function form(x,z,layers,col,n=7,underside=.77,scale=1){
@@ -157,6 +162,7 @@ function person(profile,seated,far,print,activity,k,side){
  if(!walking)arms(m,activity,k,side,seated,print>=0,coat,skin,hue,guest?'#ffa32d':null,guest?null:body)
  let turn=(rnd(32)-.5)*1.04,nod=.11*rnd(18)-.04,tilt=0
  switch(activity){
+  case 'roses':turn=.09-.19*k;nod=.10-.07*k;break
   case 'walk':turn*=.28;nod=.05;break
   case 'phone':turn=0;nod=.36-.06*k;break
   case 'paper':case 'book':turn=.18*(k-.5);nod=activity==='book'?.43:.29;break
@@ -198,7 +204,8 @@ export function drawPassenger(g,p,seed,seated,lit,rider){
  if(rider?.kind==='child')return drawChild(g,p,lit,rider,d2>100)
  const profile=appearance(seed),far=d2>144
  const walking=!seated&&rider?.activity==='walk'
- const print=rider?.totti?numberTen:shirtNumber(seed),activity=walking?'walk':far?'rest':rider?.activity||activityFor(seed,seated)
+ const print=rider?.totti?numberTen:shirtNumber(seed)
+ const activity=walking?'walk':far&&rider?.activity!=='roses'?'rest':rider?.activity||activityFor(seed,seated)
  const side=far?0:rider?.side||0
  const now=g.peopleTime||0
  let k=0
@@ -227,6 +234,7 @@ export function riders(route,j,opposite=false){
  if(!trains[id]){
   const cars=Array.from({length:carCount},(_,i)=>adults(route,i,opposite))
   trainFamilies(cars,opposite)
+  if(!opposite)giveRoses(cars,route.roses)
   trains[id]=cars
  }
  return trains[id][j]
@@ -265,12 +273,26 @@ function adults(route,j,opposite){
  }
  return people
 }
+// Require the bouquet or the shirt to be in view from inside this car.
+// The end walls otherwise allow a false sighting from an adjacent car.
+function inSight(g,car,sin,cos,place,r){
+ const dx=g.cam.x-car.x,dz=g.cam.z-car.z
+ if(Math.abs(dx*cos-dz*sin)>1.3||Math.abs(dx*sin+dz*cos)>8.55)return false
+ const a=Math.sin(place.yaw),b=Math.cos(place.yaw)
+ const x=place.x-g.cam.x-(r.totti?0:.32*a+.15*b)
+ const z=place.z-g.cam.z-(r.totti?0:.32*b-.15*a)
+ if(x*x+z*z>3.5**2)return false
+ const y=place.y+(r.totti?1.32:1.32*(appearance(r.k).height-.244)/1.46)-g.cam.y
+ const along=x*g.sa+z*g.ca,depth=along*g.cb+y*g.sb
+ return depth>0&&Math.abs(x*g.ca-z*g.sa)<.93*g.rx*depth&&Math.abs(y*g.cb-along*g.sb)<.93*g.ry*depth
+}
 export function drawRiders(g,route,j,p,lit,opposite=false){
  const yaw=p.yaw+(j===lastCar?Math.PI:0),a=Math.sin(yaw),b=Math.cos(yaw)
  for(const adult of riders(route,j,opposite))for(let r=adult;r;r=r.child){
   const x=p.x+b*r.x+a*r.z,z=p.z+b*r.z-a*r.x
   if((x-g.cam.x)**2+(z-g.cam.z)**2>1600)continue
   const place={x,y:1.079,z,yaw:yaw+r.yaw}
+  if((r.totti||r.activity==='roses')&&inSight(g,p,a,b,place,r))g[r.totti?'sawTen':'sawRoses']=true
   if(!r.seated)g.draw(shadow,place,lit)
   drawPassenger(g,place,r.k,r.seated,lit,r)
  }

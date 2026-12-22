@@ -57,7 +57,11 @@ Choose a song below for a preview at EUR Palasport. Tap **Start journey** and **
 
 At [Ottaviano](https://cesaregardito.github.io/metroroma/?v=pulizia&station=A06&view=scale) and Lepanto, turn at the recessed landing to face the staircase running along the tracks. Walking stops at the first step. The stairs and finishes were reconstructed from photographs, so dimensions and placement are approximate. Cipro and Spagna also have distinct platform fittings and ceiling designs.
 
-About one in five people on each platform paces along it, turning at the ends of a short walk and yielding to you. Passengers aboard the train stay in their places. The newspaper has four distinct pages, with *Er Binario* and *Sport* outside, *Cronaca* and *Meteo* inside.
+About one in five people on each platform paces along it, turning at the ends of a short walk and yielding to you. Passengers aboard the train stay in their places. The four pages of *Er Binario* include three illustrated articles drawn from eight stories and a permanent weather forecast. The date and selection change at midnight in Rome.
+
+Look for cats on the outdoor platforms at Ponte Mammolo, Piramide, Garbatella, Basilica San Paolo, Marconi and EUR Magliana. A rose seller rides in one carriage on roughly one journey in three.
+
+Open **Achievements** from the home screen or pause menu to see all 15 goals, filter by completion and expand station and song checklists. Sightings count when you look at a cat up close on your platform, or at the rose seller or a rare passenger in your carriage. Listen to at least five seconds of each song in the guitarist’s carriage with audio enabled. For driving records, make stops manually without Skip or Assist. Progress stays in this browser’s local storage and is lost if you clear site data. Where storage is blocked, the current page keeps progress until it closes or reloads.
 
 Around one in five adult passengers travels with a child. They wait or sit together and walk side by side, with the child taking shorter steps. Both stop when you stand in their way. On board, they sit in adjacent seats or stand together by the end windows.
 
@@ -108,6 +112,12 @@ Run `node test-access.mjs` to check guidance, approaches to the first step of ea
 Run `node test-atmosphere.mjs` for the 70% appearance probability, music and announcement timing, passenger placement, and clear aisles in both directions.
 
 Run `node test-passeggio.mjs` for platform walks, turns, clearance, stopping for the player, and fixed positions on board.
+
+Run `node test-traguardi.mjs` to check all 15 achievements, saved progress, shared stations, driving streaks and audio conditions.
+
+Run `node test-gatti.mjs` and `node test-rose.mjs` to check outdoor-only locations, clear paths, the single seller per selected trip, visibility and mesh budgets.
+
+Run `node test-giornale.mjs` to check the eight covers, daylight-saving offsets in Rome and reuse of the four page textures.
 
 Run `node test-bimbi.mjs` to check family counts, walking in both directions, seat assignments and clearance from the doors.
 

@@ -1,4 +1,6 @@
+import {newspaper} from './giornale.js?v=roma'
 import {clamp,mix,rand,texture} from './engine.js?v=pulizia'
+import {rosePose} from './rose.js?v=roma'
 
 // A passenger's activity belongs to the passenger, not to the current camera.
 const solo=['paper','book','beer','music','pass','watch','fan'],bench=[...solo,'sleep']
@@ -24,7 +26,7 @@ export function pairPassengers(row){
  }
 }
 
-const period={beer:8.7,watch:10.1,chat:3.5,music:1.04,fan:1.36,
+const period={beer:8.7,watch:10.1,chat:3.5,music:1.04,fan:1.36,roses:5.5,
  paper:5,book:5,sleep:5.8,couple:5.7,phone:4}
 // One search per person. The first quarter of the pose range is the hand
 // inside the bag. The rest lifts the pass exactly once and ends in a hold.
@@ -52,70 +54,6 @@ export function gesture(activity,seed,side,seconds){
  return Math.round(k*14)/14
 }
 
-const news=[]
-function newspaper(page){
- if(!news[page])news[page]=texture(256,512,(c,w,h)=>{
-  c.scale(1,4/3)
-  const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
-  const type=(s,y,size,color)=>{
-   c.font='900 '+size+'px Georgia, serif';c.textAlign='center'
-   c.fillStyle=color;c.fillText(s,w/2,y,w-18)
-  }
-  rect(0,0,w,h,'#eee9d9')
-  if(page===1||page===2){
-   const meteo=page===2
-   rect(8,9,240,46,meteo?'#276677':'#962d29')
-   type(meteo?'METEO':'CRONACA',44,34,'#fff7e2')
-   type(meteo?'Piove soltanto':'Trovato un posto!',93,32,'#171c27')
-   type(meteo?'se stendi i panni':'Era un passo carrabile',123,24,'#171c27')
-   const disk=(x,y,r,col)=>{
-    c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()
-   }
-   if(meteo){
-    rect(10,135,236,99,'#83adc7')
-    disk(92,173,29,'#fad16a')
-    for(const [x,y,r] of [[108,187,16],[138,173,30],[166,184,19]])disk(x,y,r,'#f5f4ed')
-    rect(108,186,58,17,'#f5f4ed')
-    for(let i=0;i<5;i++)rect(99+19*i,209+5*(i%2),5,12,'#275884')
-   }else{
-    rect(10,135,236,99,'#ba854d')
-    for(let j=0;j<20;j++)rect(15+j*12,135,2,99,'#966332')
-    rect(87,140,82,89,'#f5f4ed')
-    disk(128,178,34,'#bb382e');disk(128,178,26,'#1c527c')
-    c.save();c.translate(128,178);c.rotate(Math.PI/4)
-    rect(-32,-4,64,8,'#bb382e');c.restore()
-    type('PASSO CARRABILE',224,10,'#171c27')
-   }
-   for(let i=0;i<3;i++)for(let j=0;j<18;j++)
-    rect(10+80*i,245+7*j,74-(j%6===4?15:0),3,'#696973')
-   return
-  }
-  if(page===3){
-   rect(8,9,240,46,'#194e6a')
-   type('SPORT',44,34,'#fff7e2')
-   type('Derby rinviato',93,32,'#171c27')
-   type('L’arbitro cerca posto',123,24,'#171c27')
-   rect(10,135,236,99,'#428763')
-   c.strokeStyle='#e7e8d1';c.lineWidth=3;c.strokeRect(17,142,222,84)
-   c.beginPath();c.arc(128,184,30,0,Math.PI*2);c.stroke()
-   rect(127,142,3,84,'#e7e8d1')
-   for(let i=0;i<2;i++)for(let j=0;j<18;j++)
-    rect(10+120*i,245+7*j,113-(j%5===3?18:0),3,'#696973')
-   return
-  }
-  rect(8,9,240,46,'#962d29');type('ER BINARIO',44,34,'#fff7e2')
-  type('Arriva il bus,',93,35,'#171c27');type('era un miraggio',125,32,'#171c27')
-  rect(10,136,157,92,'#8ebbbf');rect(10,206,157,22,'#686771')
-  rect(25,159,124,47,'#bd3631');rect(28,163,118,22,'#303a47')
-  for(let i=0;i<5;i++)rect(29+i*23,163,2,22,'#dedfd8')
-  for(const x of [44,128]){
-   c.fillStyle='#242432';c.beginPath();c.arc(x,206,10,0,Math.PI*2);c.fill()
-  }
-  for(let i=0;i<3;i++)for(let j=i===2?0:14;j<34;j++)
-   rect(10+80*i,137+7*j,74-(j%6===4?15:0),3,'#696973')
- })
- return news[page]
-}
 const blend=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k))
 const plus=(a,b,r=1)=>a.map((v,i)=>v+r*b[i])
 const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a]
@@ -202,7 +140,9 @@ export function arms(m,activity,k,side,seated,short,coat,skin,hue,trim,body){
    hands[s]=[s*w,y,z];elbows[s]=[s*.234,1.081,-.135]
   }
  }
- if(activity==='phone'){
+ if(activity==='roses'){
+  rosePose(m,k,hands,elbows,tube)
+ }else if(activity==='phone'){
   both(.055,1.227+.018*k,-.295)
   m.box(0,1.19+.018*k,-.32,.09,.147,.019,ink)
   m.box(-.023,1.3+.018*k,-.332,.023,.024,.01,'#68797f')

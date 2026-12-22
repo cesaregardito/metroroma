@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {assemble,Route} from './route.js?v=binari'
-import {World} from './world.js?v=binari'
-import {Train} from './train.js?v=binari'
+import {World} from './world.js?v=roma'
+import {Train} from './train.js?v=roma'
 
 // Exercise the actual mesh builder and visibility checks without WebGL.
 const ctx=new Proxy({getImageData:()=>({data:[]}),measureText:()=>({width:50})},{get:(t,k)=>t[k]??(()=>ctx)})

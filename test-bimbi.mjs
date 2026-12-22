@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {assemble,Route} from './route.js?v=pulizia'
-import {platformLayout} from './walking.js?v=pulizia'
-import {riders} from './passengers.js?v=pulizia'
+import {assemble,Route} from './route.js?v=binari'
+import {platformLayout} from './walking.js?v=roma'
+import {riders} from './passengers.js?v=roma'
 import {moveWalkers} from './banchina.js?v=pulizia'
 
 const load=name=>JSON.parse(readFileSync(new URL(name+'.json',import.meta.url)))

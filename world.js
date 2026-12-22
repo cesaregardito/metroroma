@@ -1,13 +1,14 @@
 import {returnBoreLength} from './route.js?v=binari'
 import {stripRatio} from './segnaletica.js?v=pulizia'
 import {poster} from './manifesti.js?v=pulizia'
-import {platformLayout} from './walking.js?v=pulizia'
+import {platformLayout} from './walking.js?v=roma'
 import {moveWalkers} from './banchina.js?v=pulizia'
+import {drawCat} from './gatti.js?v=roma'
 import {platformWidth} from './access.js?v=pulizia'
 import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=pulizia'
 import {overpass,marconiPortal,sharedPlatform} from './south.js?v=pulizia'
 import {Mesh,rand,clamp,mix} from './engine.js?v=pulizia'
-import {drawPassenger} from './passengers.js?v=pulizia'
+import {drawPassenger} from './passengers.js?v=roma'
 import {common,finishes,sign} from './materials.js?v=pulizia'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]
@@ -239,7 +240,7 @@ function platform(m,s,a,t,side,origin,d,index,other,route){
     for(const k of [-.57,.57])m.box(px,1.07,z+k,.13,.32,.1,'#606269')
    }else bench(m,px,z,side,f.includes('sculpted'))
   }
-  else if(kind==='person'){
+  else if(kind==='person'||kind==='cat'){
    m.people.push(item)
    if(item.child)m.people.push(item.child)
   }
@@ -628,6 +629,7 @@ export class World{
   }
  }
  render(renderer,s,seconds=0,player=null){
+  renderer.sawCat=false
   let used=new Map()
   for(let k of this.sections){
    let delta=Math.abs(k.mid-s)
@@ -644,9 +646,13 @@ export class World{
    for(const flight of m.flights)drawEscalator(renderer,flight,seconds)
    if(delta<76)for(const person of m.people){
     const {x,z,k:seed,yaw,seated}=person
-    let loc=this.r.pos(k.s+z,x,1.083)
+    let loc=this.r.pos(k.s+z,x,person.y??1.083)
     loc.yaw+=yaw
-    drawPassenger(renderer,loc,seed,seated,.98,person)
+    if(person.kind==='cat'){
+     loc.s=k.s+z
+     const near=player?.onPlatform&&player.stop===k.stop&&x*k.stop.side>0
+     drawCat(renderer,loc,person,near?player:null)
+    }else drawPassenger(renderer,loc,seed,seated,.98,person)
    }
   }
   // A pedestrian can cross multiple ten-metre mesh sections. Draw them

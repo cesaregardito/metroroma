@@ -2,7 +2,7 @@ import {lastCar,doorDistance,rowCenter,seatIndex,seatPosition,concertCar} from '
 import {appearance,skinTone} from './profili.js?v=pulizia'
 import {platformWidth,isArcade,bayLength} from './access.js?v=pulizia'
 import {rand} from './engine.js?v=pulizia'
-import {activityFor} from './azioni.js?v=pulizia'
+import {activityFor} from './azioni.js?v=roma'
 
 // Use the original saloon coordinates, including the reversed rear car.
 // Each window has just three usable seats (the first is by a handrail),

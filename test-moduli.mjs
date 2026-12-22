@@ -24,6 +24,12 @@ for(const page of ['index.html','stazioni.html']){
 const scripts=readdirSync(new URL('.',import.meta.url)).filter(name=>name.endsWith('.js'))
 assert.deepEqual([...modules.keys()].sort(),scripts.sort())
 
+// One shared layout cache ensures a test sees the same walkers as the game.
+for(const name of readdirSync(new URL('.',import.meta.url)).filter(s=>s.endsWith('.mjs'))){
+ const source=readFileSync(new URL(name,import.meta.url),'utf8')
+ for(const [,dependency] of source.matchAll(/^import .*?from\s*['"](\.\/.+?)['"]/gm))visit(dependency)
+}
+
 // Reading an entry protects it from the next eviction.
 const get=recentCache(2)
 const first=get('A',()=>({}))

@@ -1,9 +1,10 @@
 import {lastCar,carCenter,nearestCar,nearestDoor,doorDistance,seatRows,concertCar,speaker} from './carriage.js?v=pulizia'
-import {platformFamilies} from './famiglie.js?v=pulizia'
+import {platformFamilies} from './famiglie.js?v=roma'
 import {platformWidth,gateObstacles,stationArea,isArcade,bayLength} from './access.js?v=pulizia'
 import {clamp,rand} from './engine.js?v=pulizia'
-import {riders} from './passengers.js?v=pulizia'
+import {riders} from './passengers.js?v=roma'
 import {makeWalkers} from './banchina.js?v=pulizia'
+import {platformCats} from './gatti.js?v=roma'
 
 // Metres in track coordinates. Each island is made from two back-to-back halves.
 // The renderer and the collision model share the same furniture placements.
@@ -67,6 +68,7 @@ export function platformLayout(route,stop,other=false){
   const walkers=makeWalkers(route,stop,bays,other)
   sides[id]={bays:bays.map(b=>b.filter(item=>!item.moving)),walkers}
   platformFamilies(route,stop,sides[id],other)
+  platformCats(route,stop,sides[id],other)
  }
  return sides[id]
 }
@@ -90,7 +92,7 @@ function obstacles(route,stop){
 function separate(p,b){
  const dx=p.x-b.x,dz=p.z-b.z
  if(Math.abs(dx)>=b.w/2+radius||Math.abs(dz)>=b.depth/2+radius)return
- const round=b.kind==='person'||b.kind==='child',r=radius+(round?b.w/2:0)
+ const round=b.kind==='person'||b.kind==='child'||b.kind==='cat',r=radius+(round?b.w/2:0)
  const ax=round?dx:dx-clamp(dx,-b.w/2,b.w/2)
  const az=round?dz:dz-clamp(dz,-b.depth/2,b.depth/2)
  const len=Math.hypot(ax,az)

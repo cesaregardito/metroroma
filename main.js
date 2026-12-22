@@ -1,14 +1,17 @@
 import {concertCar,speakerOffset} from './carriage.js?v=pulizia'
 import {Renderer,clamp} from './engine.js?v=pulizia'
 import {assemble,Route,lineColors as colors} from './route.js?v=binari'
-import {Service} from './service.js?v=binari'
-import {Train} from './train.js?v=binari'
-import {World} from './world.js?v=binari'
+import {Service} from './service.js?v=roma'
+import {Train} from './train.js?v=roma'
+import {World} from './world.js?v=roma'
 import {Sound} from './sound.js?v=pulizia'
 import {concertOpener,songAt} from './rhythm.js?v=pulizia'
 import {concertDraw,guestDraw} from './atmosphere.js?v=pulizia'
 import {drawCab} from './cab.js?v=pulizia'
-import {icon} from './icons.js?v=pulizia'
+import {icon} from './icons.js?v=roma'
+import {Achievements,awardList} from './traguardi.js?v=roma'
+import {roseDraw} from './rose.js?v=roma'
+import {refreshPaper} from './giornale.js?v=roma'
 import {currentExit,exitVector,isArcade,previewGate,landingView} from './access.js?v=pulizia'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const show=(q,v)=>$(q).hidden=!v
@@ -18,8 +21,8 @@ const badge=l=>'<span class="badge tinybadge" style="--line:'+colors[l]+'">'+l+'
 const keys=new Set(),audio=new Sound(),dialog=$('#dialog')
 let preview=new URLSearchParams(location.search).get('concerto')==='1'
 let line='A',start=0,reverse=false,driver=false,sound=true,announcements=true,clock=1,helpful=true
-let editLine,editStart,editDir,gline,gindex,net,track,shapes,photos,game,world,engine,train,drag,dirty=true,lastRender=0
-let lastTime=0,controlKey='',currentModal='',timer=null
+let book,editLine,editStart,editDir,gline,gindex,net,track,shapes,photos,game,world,engine,train,drag,dirty=true,lastRender=0
+let paperCheck=0,lastTime=0,controlKey='',currentModal='',timer=null
 const lines=['A','B','B1'],views={platform:'Platform',car:'Carriage',cab:'Cab',front:'Track',outside:'Exterior'}
 function report(e){$('#error').textContent='The simulator could not continue. '+(e.message||e);show('#error',true);console.error(e)}
 window.addEventListener('error',e=>report(e.error||e.message))
@@ -44,6 +47,7 @@ async function init(){
  ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json'+(n==='styles'||n==='access'?'?v=giubileo2':'')).then(r=>r.json())))
  await Promise.allSettled([document.fonts.load('italic 900 48px Title'),document.fonts.load('700 28px Barlow')])
  net=assemble(track,styles,access)
+ book=new Achievements(net)
  const query=new URLSearchParams(location.search),code=query.get('station')
  if(query.get('mode')==='driver')driver=true
  if(code){
@@ -63,10 +67,12 @@ function play(){
  let route=new Route(net,shapes,line,reverse)
  // One roll for this entire journey, shared by every carriage and stop.
  route.totti=guestDraw()
+ route.roses=roseDraw()
  audio.enable(sound);audio.update({paused:false})
  game=new Service(route,reverse?route.stops.length-1-start:start,driver,{
   door:open=>audio.door(open),announce:text=>{if(announcements)audio.announce(text)}
  })
+ book.start(game);awardUntil=0;show('#unlocked',false)
  game.rate=clock
  const query=new URLSearchParams(location.search)
  const previewStation=!driver&&game.at.code===query.get('station')
@@ -97,6 +103,7 @@ function play(){
  window.cancelAnimationFrame(timer);timer=requestAnimationFrame(loop)
 }
 function home(){
+ book.save()
  resetInput();close();window.cancelAnimationFrame(timer)
  if(game){start=net[line].findIndex(x=>x.code===game.at.code)}
  game=world=train=null;audio.update({paused:true})
@@ -105,7 +112,7 @@ function home(){
 }
 function modal(name,title,content,wide=false){
  currentModal=name
- if(game){audio.update({paused:true});resetInput()}
+ if(game){book.save();audio.update({paused:true});resetInput()}
  dialog.classList.toggle('wide',wide)
  $('#modal').innerHTML='<header><h2 id="dialogTitle">'+title+'</h2><button class="iconbtn" data-a="close" aria-label="Close">'+icon('close')+'</button></header><div class="content">'+content+'</div>'
  if(!dialog.open)dialog.showModal()
@@ -215,7 +222,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=binari#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=binari#manifesti','49 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=roma#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=roma#manifesti','49 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -273,9 +280,10 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=binari','Foto e modelli delle stazioni')}</p>
+ <p>${link('./stazioni.html?v=roma','Foto e modelli delle stazioni')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D. Hold Shift to run and press Space to jump on the platform or in a carriage.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>Each journey has a 70% chance of featuring a guitarist. He starts with one of six Roman songs chosen at random, then continues through the playlist. Tap Board train to join him in the third carriage, or walk through any open door. Follow the lyrics on board or listen from the platform.</p>
+ <h3>Achievements</h3><p>Open Achievements on the home screen or in the pause menu. Expand the station and song lists to see what’s missing. To spot a cat, look down on an outdoor platform. The rose seller can be in any carriage. Progress stays in this browser.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
  <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
  <p>Use assisted driving to let the train drive itself. Skip is available on board once you are clear of the doorway. From the platform, the train cameras are previews. Return to Platform to continue walking.</p>
@@ -295,12 +303,41 @@ function credits(){
  <p>Barlow and Barlow Condensed by the Barlow Project Authors · ${link('OFL.txt','OFL 1.1')}</p>
  <button class="hot" data-a="gallery">Station guide</button></div>`)
 }
+function trophies(){
+ book.sync()
+ const count=book.completed,total=book.total
+ modal('achievements','Achievements',`<div class="trophy-head">
+  <span class="prize">${icon('cup')}</span>
+  <div><strong>${count} / ${total} unlocked</strong>
+  <progress max="${total}" value="${count}" aria-label="Achievements unlocked"></progress>
+  <p>${book.store?'Progress saved in this browser.':'Storage unavailable. Progress lasts until you reload.'}</p></div></div>
+  <div id="trophy-filters" class="segment" role="group" aria-label="Filter achievements">
+  <button data-filter="all" aria-pressed="true">All</button>
+  <button data-filter="todo" aria-pressed="false">Locked</button>
+  <button data-filter="earned" aria-pressed="false">Unlocked</button></div>
+  <div id="awards">${awardList(book)}</div>`,true)
+ for(const b of $$('#trophy-filters button'))b.onclick=()=>{
+  for(const item of $$('#trophy-filters button'))item.setAttribute('aria-pressed',item===b)
+  $('#awards').innerHTML=awardList(book,b.dataset.filter)
+ }
+}
+let awardUntil=0
+function notifyAward(u){
+ if(!book.pending.length&&awardUntil===0)return
+ if(u.crowdTime<awardUntil)return
+ const banner=$('#unlocked'),item=book.pending.shift()
+ banner.hidden=!item
+ awardUntil=item?u.crowdTime+3.1:0
+ if(item)banner.innerHTML=icon('cup')+'<div><small>Achievement unlocked</small><strong lang="it">'+item.title+'</strong></div>'
+}
 function pause(){
  if(!game)return
+ book.sync()
  modal('pause','Journey paused',`<div class="stack">
  <div class="row">${badge(line)}<h3 style="flex:1">${game.at.name} · ${game.r.dest}</h3></div>
  <p>${game.index-game.start} stops completed · ${Math.round(game.elapsed/60)} min simulated</p>
  <button class="hot" data-a="close">${icon('play')} Resume</button>
+ <button class="secondary" data-a="achievements">${icon('cup')} Achievements · ${book.completed}/${book.total}</button>
  <button class="secondary" data-a="choose">Change journey</button>
  <button class="secondary" data-a="gallery">Station guide</button>
  <button class="secondary" data-a="help">Controls and credits</button>
@@ -340,6 +377,7 @@ function click(e){
  if(a=='swap'){let end=net[editLine].length-1;if(editStart===0||editStart===end)editStart=editDir?0:end;editDir=!editDir;choose();return}
  if(a=='rev'||a=='fwd'){editDir=a=='rev';choose();return}
  if(a=='confirm'){line=editLine;start=editStart;reverse=editDir;close();if(game)play();else selectHome();return}
+ if(a=='achievements'){trophies();return}
  if(a=='settings'){settings();return}
  if(a=='help'){help();return}
  if(a=='credits'){credits();return}
@@ -514,13 +552,18 @@ function loop(t){
  timer=requestAnimationFrame(loop)
  let dt=clamp((t-lastTime)/1000,0,.26);lastTime=t
  if(dialog.open||document.hidden)return
+ if(t>=paperCheck){refreshPaper();paperCheck=t+60000}
  if(keys.has('ArrowLeft')||(!u.onFoot&&keys.has('KeyA'))){u.pan-=dt*1.6;dirty=true}
  if(keys.has('ArrowRight')||(!u.onFoot&&keys.has('KeyD'))){u.pan+=dt*1.6;dirty=true}
  if(u.onFoot){
   const right=stickX+Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
   const forward=stickY+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
   const running=keys.has('ShiftLeft')||keys.has('ShiftRight')
-  if(u.walker.move(u,right,forward,Math.min(dt,.13),running)){dirty=true;u.hintEnd=0}
+  const before=u.walker.travel
+  if(u.walker.move(u,right,forward,Math.min(dt,.13),running)){
+   book.walk(u.walker.travel-before)
+   dirty=true;u.hintEnd=0
+  }
  }
  let state=u.state,s=u.s,opposite=u.opposite,farDoor=u.farDoor
  if(u.walker.airborne)dirty=true
@@ -538,16 +581,20 @@ function loop(t){
   const nearby=u.soundView==='car'?u.walker.car===concertCar:u.soundView==='platform'&&Math.abs(u.walker.z-speakerOffset)<9
   if(nearby&&t-lastRender>30)dirty=true
  }
+ book.update(u,audio,dt)
  let cam=u.camera()
  if((Math.abs(u.opposite-cam.s)<300&&(opposite!==u.opposite||farDoor!==u.farDoor))||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
  if(dirty||t-lastRender>500){
   engine.begin(cam,u.r.open(cam.s)?'#a6d7ef':'#11141d',!!(u.v>.01||drag||keys.size||stickId!==null))
+  engine.sawTen=engine.sawRoses=false
   engine.peopleTime=u.crowdTime
   world.render(engine,cam.s,u.elapsed,u.walker);train.draw(engine,u)
   if(u.view==='cab')drawCab(engine,u)
   engine.end()
+  book.look(u,engine)
   lastRender=t;dirty=false
  }
+ notifyAward(u)
  hud(u)
 }
 window.addEventListener('keydown',e=>{
@@ -567,6 +614,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys.delete(e.code))
 window.addEventListener('resize',resetInput)
 window.addEventListener('blur',resetInput)
+window.addEventListener('pagehide',()=>book?.save())
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!dialog.open)pause()})
 let canvas=$('#world')
 canvas.onpointerdown=e=>{

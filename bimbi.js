@@ -1,6 +1,6 @@
 import {Mesh,rand,recentCache} from './engine.js?v=pulizia'
 import {head} from './profili.js?v=pulizia'
-import {armSwing,gait} from './passo.js?v=pulizia'
+import {armSwing,gait} from './passo.js?v=roma'
 
 // Sizes are relative to a 1.20 m child. The head grows much less than
 // the limbs. Seated models scale around the bench, leaving feet dangling.

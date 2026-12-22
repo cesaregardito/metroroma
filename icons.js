@@ -1,4 +1,13 @@
 const icons={
+ cup:'<path d="M7 3h10v5c0 5-2.7 7-5 7s-5-2-5-7V3zm0 2H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 3v5m-4 1h8"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+ cat:'<path d="M4 10V3l5 4q3-1 6 0l5-4v7c4 8-2 11-8 11S0 18 4 10zM8 13v.7m8-.7v.7M11 16h2l-1 1z"/>',
+ rose:'<path d="M12 12a7 7 0 0 1-7-7l6 3a7 7 0 0 1 8-4q0 8-7 8v10m-1-2q-6 0-7-5 6 0 7 5zm2-3q1-4 7-4-1 4-7 4zM7 5q2-5 8-2"/>',
+ music:'<path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/>',
+ shirt:'<path d="M9 3a3 3 0 0 0 6 0l4 1 3 5-4 2v10H6V11L2 9l3-5z"/><path d="M9 11v5m4-5h2v5h-2z" stroke-width="1.25"/>',
+ sun:'<circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+ foot:'<circle cx="14" cy="4" r="2"/><path d="M5 12l2-4 5-1 4 5 4 1m-8-6-2 7 5 3 1 5M3 20l5-2 2-4"/>',
+ target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/>',
  people:'<circle cx="9" cy="7" r="3.3"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 4a3.3 3.3 0 0 1 0 6.5M18 14q4 1 4 6"/>',
  wheel:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2"/><path d="M3 9q9-2 18 0M3 12q6-1 7 9m11-9q-6-1-7 9"/>',
  map:'<path d="M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17M16 5v17"/>',
