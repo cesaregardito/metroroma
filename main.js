@@ -1,11 +1,11 @@
-import {Renderer,clamp} from './engine.js'
+import {Renderer,clamp} from './engine.js?v=cabina3d'
 import {assemble,Route,lineColors as colors} from './route.js?v=passeggio1'
-import {Service} from './service.js?v=passeggio1'
+import {Service} from './service.js?v=cabina3d'
 import {Train} from './train.js?v=fior3'
 import {World} from './world.js?v=passeggio1'
 import {Sound} from './sound.js?v=fior3'
 import {concertDraw} from './atmosphere.js?v=giubileo2'
-import {cab} from './cab.js'
+import {drawCab} from './cab.js?v=cabina3d'
 import {icon} from './icons.js'
 import {currentExit,exitVector,isArcade,centralPassage,landingView} from './access.js?v=passeggio1'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
@@ -46,6 +46,7 @@ async function init(){
  await Promise.allSettled([document.fonts.load('italic 900 48px Title'),document.fonts.load('700 28px Barlow')])
  net=assemble(track,styles,access)
  const query=new URLSearchParams(location.search),code=query.get('station')
+ if(query.get('mode')==='driver')driver=true
  if(code){
   const l=lines.find(k=>net[k].some(s=>s.code===code))
   if(l){line=l;start=net[l].findIndex(s=>s.code===code);reverse=query.get('dir')==='reverse'}
@@ -278,6 +279,7 @@ function help(){
 }
 function credits(){
  modal('credits','About Roma in Metro',`<div class="stack">
+ <p class="byline">by ${link('https://cesaregardito.eu/','Cesare G. Ardito')}</p>
  <p>An independent simulation of Rome’s A, B and B1 passenger services, inspired by ${link('https://joelwarren.co.uk/london-tube-sim/','Joel Warren’s London by Rail')}. The train, station models and driving controls are original interpretations.</p>
  <p>Stop positions, distances and smoothed paths were adapted from ${link(track.sources[0],'Roma Servizi per la Mobilità, GTFS, 21 December 2026')} under ${link(track.sources[1],'CC BY 3.0 Italia')}. Portals and platform lengths follow the ${link(track.sources[3],'A')} and ${link(track.sources[4],'B')} track diagrams. Portal positions, the map’s river, train performance, speed limits, signals, traffic and timings are approximate.</p>
  <p>Station models draw on platform photos and video from different years. Details such as artwork, advertisements, lighting, platform furniture and streetscapes are illustrative. Explore each stop’s sources in the station guide.</p>
@@ -392,6 +394,7 @@ function controls(u,inside){
  let key=[u.view,u.state,foot,u.inDoor,u.holds,u.assist,u.index,u.rate,ready&&u.stopped,u.next?.name,!!inside].join('|')
  if(controlKey===key)return
  controlKey=key
+ $('#hint').classList.toggle('incab',u.view==='cab')
  show('#joystick',u.onFoot)
  if(!u.onFoot)releaseStick()
  $('#toolbar').innerHTML=btn('camera','camera',views[u.view],'ctrl','Camera')+btn('gallery','image','','ctrl','Station guide')+
@@ -455,8 +458,6 @@ function hud(u,cam){
   if(inside)title=inside.label
   $('#hint').textContent=title
  }
- show('#cab',u.view=='cab')
- if(u.view=='cab')cab($('#cab'),{speed:u.v*3.6,limit:u.limit,power:u.power,distance:u.dist,doors:u.door>.01,tunnel:u.tunnel,line,destination:u.r.dest,station:u.target.name})
 }
 // Capture one pointer per control. The stick stays mounted across door crossings.
 const stick=$('#joystick'),thumb=$('#thumb')
@@ -523,7 +524,9 @@ function loop(t){
  if(dirty||t-lastRender>500){
   engine.begin(cam,u.r.open(cam.s)?'#a6d7ef':'#11141d',!!(u.v>.01||drag||keys.size||stickId!==null))
   engine.peopleTime=u.crowdTime
-  world.render(engine,cam.s,u.elapsed,u.walker);train.draw(engine,u);engine.end()
+  world.render(engine,cam.s,u.elapsed,u.walker);train.draw(engine,u)
+  if(u.view==='cab')drawCab(engine,u)
+  engine.end()
   lastRender=t;dirty=false
  }
  hud(u,cam)

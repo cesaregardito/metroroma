@@ -38,6 +38,8 @@ Choose a line and tap the departure station to set the starting point and direct
 | M / G | Open the map or station guide |
 | Esc | Pause |
 
+In the [driver’s cab at Colosseo](https://cesaregardito.github.io/metroroma/?v=cabina3d&station=B13&mode=driver), drag to look out either side window, inspect the instruments or turn towards the cab door. The instrument panel, windscreen and wiper stay with the train. Double-tap the scene, select **Camera → Reset view** or press **R** to face forward again.
+
 On a phone, drag the stick at bottom left with one thumb and use the other to look around. Push the stick farther to walk faster. Release it to stop. Station names use the device’s speech synthesiser when available. The occasional “Attenzione ai borseggiatori” message includes its own Italian audio and a short caption. Turn off Italian announcements in Settings to silence both types of announcement.
 
 A guitarist performs on one of every two new journeys, in random order. The browser remembers the second draw between visits when local storage is available. You can [try the performance at EUR Palasport](https://cesaregardito.github.io/metroroma/?v=fior3&station=B20&concerto=1) outside the normal rotation. Tap **Start journey** and **Board train** to enter carriage three on a musical journey. Boarding on foot always puts you in the carriage you choose. The song loops throughout the trip. Follow the verses in the station panel in carriage three. The music fades as you move to another carriage or step onto the platform. Announcements briefly lower the volume.
@@ -69,6 +71,8 @@ The [poster gallery](https://cesaregardito.github.io/metroroma/stazioni.html?v=p
 Run `node test.mjs` with Node.js 24. The tests cover automatic service in both directions on each route, stop accuracy, speed limits, manual departure, a missed stop, recovery, gallery file coverage and walking through open doors in both directions.
 
 Run `node test-boarding.mjs` to check camera previews, departure interlocks, walking off just before closing and exterior camera clearance at station portals.
+
+Run `node test-cab.mjs` to check the cab pose and instrument updates while looking around on all three routes.
 
 Run `node test-movement.mjs` to check jumping near doors, running and speed changes.
 

@@ -84,11 +84,19 @@ function gpu(gl){
   if(!b.length)return
   t=t||blank
   if(!store.has(t)){
-   let tx=gl.createTexture();store.set(t,{tx});gl.bindTexture(gl.TEXTURE_2D,tx)
+   let tx=gl.createTexture();store.set(t,{tx,revision:t.revision});gl.bindTexture(gl.TEXTURE_2D,tx)
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,t.c)
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
    gl.generateMipmap(gl.TEXTURE_2D)
-  }else gl.bindTexture(gl.TEXTURE_2D,store.get(t).tx)
+  }else{
+   const cached=store.get(t)
+   gl.bindTexture(gl.TEXTURE_2D,cached.tx)
+   if(cached.revision!==t.revision){
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,t.c)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    cached.revision=t.revision
+   }
+  }
   store.get(t).seq=seq
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b),gl.STREAM_DRAW)
   gl.drawArrays(gl.TRIANGLES,0,b.length/8)
@@ -186,7 +194,7 @@ export class Renderer{
   let scale=Math.min(devicePixelRatio,Math.sqrt((this.gl?2600000:moving?510000:1170000)/(w*h)))
   w=Math.max(2,Math.round(w*scale));h=Math.max(2,Math.round(h*scale))
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  let l=Math.min(h*cam.focal,w*.864)*cam.zoom
+  let l=Math.min(h*cam.focal,w*(cam.widthFocal??.864))*cam.zoom
   this.rx=w*.5/l;this.ry=h*.5/l
   this.sa=Math.sin(cam.yaw);this.ca=Math.cos(cam.yaw);this.sb=Math.sin(cam.pitch);this.cb=Math.cos(cam.pitch)
   ;(this.gl||this.cpu).start(w,h,l,rgb(sky));this.queue.clear()

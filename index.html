@@ -22,14 +22,19 @@
 <meta name="description" content="Explore Rome’s Metro A, B and B1 in an interactive 3D rail simulator. Drive from the cab, ride as a passenger, or visit the stations in photographs.">
 <meta name="theme-color" content="#101215">
 <link rel="icon" href="mark.svg"><link rel="preload" href="display.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="design.css?v=giubileo2">
+<link rel="stylesheet" href="design.css?v=cabina3d">
 </head><body>
 <div id="home">
   <img id="scene" src="anteprima-cabina.jpg" alt="">
   <div class="shade"></div>
   <div class="mark"><img src="mark.svg" alt="M"><strong>Metropolitana di Roma</strong></div>
   <main>
-   <div id="brand"><h1>ROMA</h1><div id="sub"><span></span>METRO SIMULATOR</div></div>
+   <div id="brand">
+    <h1>ROMA</h1>
+    <div><div id="sub"><span></span>METRO SIMULATOR</div>
+     <p class="byline">by <a href="https://cesaregardito.eu/" target="_blank" rel="noopener noreferrer">Cesare G. Ardito</a></p>
+    </div>
+   </div>
    <div class="setup">
     <div class="segment" id="mode" role="group" aria-label="Play as">
      <button data-a="passenger" aria-pressed="true"><i data-i="people"></i>Passenger</button>
@@ -51,7 +56,6 @@
 </div>
 <div id="sim" hidden>
  <canvas id="world" aria-label="Interactive railway. Drag to look around."></canvas><div id="shade"></div>
- <canvas id="cab" hidden></canvas>
  <button id="hud" data-a="map"><span class="badge"></span><span class="stop"><span id="eyebrow"></span><strong id="station"></strong><small id="meta"></small><span id="soundtrack" lang="it" aria-live="polite"></span></span><i data-i="map"></i><span id="progress"><b></b></span></button>
  <div id="hint"></div><div id="toolbar"></div>
  <div id="joystick" hidden role="group" aria-label="Walk in any direction. Drag the stick, or use W A S D." title="Drag to walk">
@@ -69,5 +73,5 @@
 </nav>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div id="modal"></div></dialog>
 <div id="error" hidden></div>
-<script type="module" src="main.js?v=fior3"></script>
+<script type="module" src="main.js?v=cabina3d"></script>
 </body></html>

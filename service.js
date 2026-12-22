@@ -185,11 +185,15 @@ export class Service{
    // and tunnel portals must never change the lateral offset in motion.
    lateral=-1.12;z=s+58.42
    y=2.54;angle=Math.PI-.235;pitch=-.033;focal=.89
-  }else if(view=='cab'){focal=.83;pitch=-.078}
+  }else if(view=='cab'){
+   // The driver's eyes are a metre behind the front glass.
+   z=s+52.77;focal=.83;pitch=-.078
+  }
   if(this.v>0&&!p){
    y+=.008*Math.sin(s*1.21)*this.v/18;lateral+=.013*Math.sin(s*.42)
   }
   p=p||r.pos(z,lateral,y);p.yaw+=angle+this.pan;p.pitch=clamp(pitch+this.tilt,-1.23,1.23);p.focal=focal;p.zoom=this.zoom;p.s=z
+  if(view==='cab')p.widthFocal=1.27
   return p
  }
 }

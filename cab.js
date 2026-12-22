@@ -1,3 +1,4 @@
+import {Mesh,texture} from './engine.js?v=cabina3d'
 // Original CAF-inspired cab drawing. The controls are arranged after the
 // MA300 RA 389 and RA 392, with simplified indications for the simulator.
 const caches = new WeakMap();
@@ -303,35 +304,140 @@ function live(c, state) {
   path([-63,29,60,29,-5,71,-63,91],vert(29,65,'#d7f0ff14','#ffffff01'));
 }
 
-export function cab(canvas,state) {
-  const w=canvas.clientWidth || innerWidth, h=canvas.clientHeight || innerHeight;
-  const ratio=Math.min(2,globalThis.devicePixelRatio || 1,2560/Math.max(w,h));
-  const width=Math.round(w*ratio),height=Math.round(h*ratio);
-  const s=Math.min(h*.0012,w*.00255), top=h-s*200;
-  let cache=caches.get(canvas);
-  if(!cache || cache.width!==width || cache.height!==height || cache.w!==w || cache.h!==h) {
-    canvas.width=width; canvas.height=height;
-    const base=document.createElement('canvas');
-    base.width=width; base.height=height;
-    const ctx=base.getContext('2d');
-    ctx.scale(ratio,ratio);
-    windscreen(ctx,w,h,top);
-    ctx.translate(w/2,top);
-    ctx.scale(s,s);
-    instruments(ctx,w/(2*s));
-    cache={width,height,w,h,base};
-    caches.set(canvas,cache);
+// The origin is at the driver's eye level. All distances are in metres.
+// The apertures are cut out, so the railway and passing trains share the same projection.
+function rearWall(c,w,h) {
+  const {box,vert,horiz,screw,text,oval}=pen(c);
+  box(0,0,w,h,0,vert(0,h,'#343c42','#8a9599','#7b8589','#535e66','#252c34'));
+  for (const x of [16,218,341,682,805,1006]) {
+    box(x,0,3,h,1,'#394249'); box(x+3,0,1,h,0,'#9babad');
+    for(let y=64;y<h;y+=155)screw(x+9,y,2.4);
   }
-  const ctx=canvas.getContext('2d');
-  ctx.save();
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.clearRect(0,0,width,height);
-  ctx.drawImage(cache.base,0,0);
-  ctx.scale(ratio,ratio);
-  ctx.fillStyle='rgba(2,10,18,'+(.055+.255*bound(state.tunnel??1,0,1))+')';
-  ctx.fillRect(0,top+2,w,h-top);
-  ctx.translate(w/2,top);
-  ctx.scale(s,s);
-  live(ctx,state);
-  ctx.restore();
+  for(const x of [40,826]) {
+    box(x,138,150,240,6,vert(138,240,'#7c898c','#626d72'),'#343f45',2);
+    for(let i=0;i<14;i++)box(x+14,162+i*6,122,3,1,'#283438','#8d999e',.6);
+    box(x+48,280,54,24,1,'#273136');
+    text(x<200?'SERVIZI':'RADIO',x+75,292,11,'#ebf2ed');
+    for(const i of [32,118])oval(x+i,346,5,'#dae2dd','#172028',2);
+  }
+  // Internal door, tinted glass, latch and kick plate.
+  box(345,70,334,805,16,'#192228','#a0acad',3);
+  box(355,80,314,800,11,horiz(355,314,'#566267','#8e9da1','#788689','#718183','#526069'));
+  box(396,135,232,314,19,'#222b31','#a2afb1',3);
+  box(406,145,212,294,12,vert(145,294,'#324048','#202d35','#11202a','#131b1f'),'#10161a',3);
+  for(let i=0;i<49;i++)box(410,148+5.9*i,204,1,0,'#acccdd0b');
+  box(430,478,164,44,3,'#313b40');
+  text('CABINA DI GUIDA',512,492,15,'#f1f1ea');
+  text('Vietato l’accesso',512,510,12,'#e3e1d3',500);
+  box(620,535,25,84,5,'#262f36','#abb6ba',2);
+  oval(632,555,10,'#b3bfc1');
+  box(570,548,70,14,6,vert(548,14,'#b6c1c5','#676f71','#1e282c'));
+  box(371,730,282,119,4,vert(730,119,'#515a60','#869396','#42494f'));
+  for(const y of [195,678])box(351,y,13,51,3,'#39434a','#a7b3b2');
+  box(0,0,w,28,0,'#253038');
+}
+
+function interior(){
+  const shell=new Mesh(), trim='#333e45',seal='#151d22';
+  const windshield=texture(2048,1024,(c,w,h)=>windscreen(c,w,h,881));
+  const door=texture(1024,1024,rearWall);
+  shell.front(1,-.507,-1.076,1.076,.989,windshield);
+  shell.front(1.01,.47,-1.285,1.285,.38,'#46525b');
+  shell.front(1.01,-1.37,-1.285,1.285,.95,trim);
+  shell.box(0,.466,.957,2.49,.051,.131,seal);
+  shell.front(-1.06,-1.37,1.285,-1.285,2.21,door);
+  shell.flat(.82,-1.29,1.29,-1.08,1.04,'#69767d');
+  shell.flat(-1.35,-1.29,1.29,-1.08,1.04,'#262e34');
+  for(const s of [-1,1]){
+    // Recessed side windows, gasket, locking slider and grab rail.
+    const x=s*1.25;
+    shell.side(x,-1.37,-1.08,1.02,.985,'#46515b');
+    shell.side(x,.47,-1.08,1.02,.37,'#66737b');
+    shell.side(x,-.4,-1.08,-.685,.90,'#6e7c84');
+    shell.side(x,-.4,.69,1.02,.90,'#3b454d');
+    shell.box(s*1.166,-.55,.974,.216,1.15,.099,trim);
+    shell.box(s*1.083,-.52,.922,.039,1.05,.026,'#5e6b73');
+    shell.box(s*1.14,-.50,.922,.033,.991,.018,seal);
+    for(const z of [-.69,.69]){
+      shell.box(s*1.227,-.44,z,.078,.961,.094,seal);
+      shell.box(s*1.179,-.48,z,.03,1.04,.046,'#7e8b90');
+    }
+    for(const y of [-.43,.424]){
+      shell.box(s*1.226,y,0,.098,.067,1.38,seal);
+      shell.box(s*1.169,y-.014,0,.024,.021,1.49,'#98a3a6');
+    }
+    shell.box(s*1.22,-.415,-.22,.041,.88,.036,'#464f55');
+    shell.box(s*1.181,-.15,-.22,.047,.147,.05,'#20272b');
+    shell.box(s*1.172,-.506,0,.2,.073,1.47,trim);
+    shell.box(s*1.13,-.83,-.85,.044,1.10,.046,'#c7ab58');
+    for(const y of [-.80,.20])shell.box(s*1.18,y,-.85,.145,.05,.06,'#263139');
+    shell.box(s*1.22,.69,0,.18,.14,2.13,trim);
+    shell.box(s*.66,.783,-.01,.223,.045,1.70,'#424d52');
+    shell.flat(.782,s*.572,s*.748,-.76,.751,'#e2e4d7');
+    for(let i=0;i<10;i++)shell.flat(.817,s*.11,s*.265,-.47+i*.055,-.442+i*.055,'#384248');
+    shell.box(s*1.084,-1.35,.859,.36,.91,.33,'#26323b');
+  }
+  // Cowl behind the gauges, desk and footwell below them.
+  shell.quad([-.97,-.39,1.005],[.97,-.39,1.005],[.955,-.31,.782],[-.955,-.31,.782],trim);
+  shell.box(0,-1.35,.73,1.918,.788,.208,trim);
+  shell.box(0,-.6,.587,1.965,.04,.45,'#495862');
+  shell.box(0,-.608,.362,1.979,.055,.038,seal);
+  for(const s of [-1,1]){
+    shell.box(s*.957,-.596,.867,.029,.276,.245,'#36444e');
+    shell.flat(-.322,s*.955,s*1.21,.767,.997,trim);
+    shell.box(s*.754,-.558,.527,.245,.023,.20,'#253139');
+    for(let i=0;i<7;i++)shell.box(s*.754,-.535,.453+i*.023,.21,.005,.01,seal);
+    shell.box(s*.23,-1.345,.531,.199,.065,.187,'#1c2226');
+  }
+  // Removable desk inset with faders and a key switch.
+  shell.box(0,-.56,.589,.80,.008,.214,'#303b42');
+  shell.flat(-.551,-.388,.388,.497,.681,'#6b777d');
+  for(const s of [-1,1]){
+    shell.box(s*.283,-.55,.589,.123,.012,.159,trim);
+    shell.box(s*.283,-.538,.589,.021,.005,.135,seal);
+    shell.box(s*.283,-.533,.582,.017,.041,.016,'#a4a8a4');
+    shell.box(s*.283,-.492,.582,.10,.03,.044,seal);
+    shell.flat(-.461,s*.24,s*.326,.575,.59,'#5d6a71');
+  }
+  for(let i=0;i<5;i++){
+    const x=(i-2)*.079;
+    shell.box(x,-.551,.612,.059,.009,.088,trim);
+    shell.box(x,-.542,.614,.046,.017,.056,seal);
+    shell.flat(-.524,x-.018,x+.018,.59,.63,['#a34834','#9b895d','#366f57','#829698','#425b6b'][i]);
+  }
+  const base=texture(2048,256,(c,w,h)=>{
+    c.fillStyle=trim;c.fillRect(0,0,w,h);
+    c.scale(w/1536,h/210);c.translate(768,0);
+    instruments(c,768);
+  });
+  const panel=texture(base.w,base.h,()=>{});
+  shell.front(.782,-.571,-.955,.955,.261,panel);
+  return {mesh:shell.seal(),panel,base};
+}
+
+export function drawCab(renderer,game) {
+  let cab=caches.get(renderer);
+  if(!cab){cab=interior();caches.set(renderer,cab)}
+  const {mesh,panel,base}=cab;
+  const state={speed:Math.round(game.v*36)/10,limit:game.limit,power:game.power,
+    distance:Math.round(game.dist),doors:game.door>.01,line:game.r.line,
+    destination:game.r.dest,station:game.target.name};
+  const light=Math.round(bound(game.tunnel,0,1)*16);
+  const key=[...Object.values(state),light].join('|');
+  if(key!==cab.key){
+    const c=panel.c.getContext('2d');
+    c.save();
+    c.drawImage(base.c,0,0);
+    c.fillStyle='rgba(2,10,18,'+(.055+.255*light/16)+')';
+    c.fillRect(0,0,panel.w,panel.h);
+    c.scale(panel.w/1536,panel.h/210);c.translate(768,0);
+    live(c,state);
+    c.restore();
+    panel.revision=(panel.revision||0)+1;
+    panel.levels=null;
+    cab.key=key;
+  }
+  // Only the route determines the cab's orientation. Pan, tilt and zoom
+  // belong to the camera, just as when looking around a passenger carriage.
+  renderer.draw(mesh,game.r.pos(renderer.cam.s,0,2.43));
 }
