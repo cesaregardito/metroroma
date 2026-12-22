@@ -1,4 +1,4 @@
-import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=binari1'
+import {platformWidth,gateObstacles,stationArea,isArcade} from './access.js?v=scale1'
 import {clamp,rand} from './engine.js'
 import {riders} from './passengers.js?v=folla1'
 
@@ -47,7 +47,7 @@ export function fixtures(route,stop,i,d,seed,other=false){
  }
  return out
 }
-const radius=.25, platformEdge=1.52+radius, carWall=1.03
+const radius=.25, platformEdge=1.52+radius, carWall=1.03, gravity=9.81
 const carCenter=j=>45-18*j
 export const nearestCar=z=>clamp(Math.round((45-z)/18),0,5)
 function obstacles(route,stop){
@@ -83,6 +83,7 @@ export class Walker{
  reset(u,onPlatform){
   this.onPlatform=onPlatform
   this.speed=0;this.travel=0;this.car=0;this.bearing=null
+  this.height=0;this.verticalSpeed=0
   if(onPlatform){
    this.x=u.at.side*(isArcade(u.r,u.at,false)?2.84:u.r.line==='A'?3.74:3.88);this.z=59
    this.prepare(u)
@@ -99,6 +100,18 @@ export class Walker{
   if(this.bearing!==null)return this.bearing
   if(u.view==='car')return 1.34*u.faceSide
   return Math.PI+u.at.side*(globalThis.innerWidth<globalThis.innerHeight?.397:.265)
+ }
+ get airborne(){return this.verticalSpeed!==0||this.height>0}
+ jump(u){
+  if(!u.onFoot||this.airborne)return
+  // Leave headroom under the hanging straps in the carriage.
+  this.verticalSpeed=this.onPlatform&&!u.inDoor?2.55:1.9
+ }
+ fall(dt){
+  if(!this.airborne||dt<=0)return
+  this.height+=dt*(this.verticalSpeed-.5*gravity*dt)
+  this.verticalSpeed-=gravity*dt
+  if(this.height<=0){this.height=0;this.verticalSpeed=0}
  }
  // On the platform z is relative to the stop. In a car it is relative to
  // that car's centre. Keep the same world pose on crossing an open doorway.
@@ -145,12 +158,12 @@ export class Walker{
   }
   this.x=p.x;this.z=p.z
  }
- move(u,right,forward,dt){
+ move(u,right,forward,dt,running=false){
   const length=Math.hypot(right,forward)
   if(!length||dt<=0){this.speed=0;return false}
   if(this.bearing===null)this.bearing=this.heading(u)
   const angle=this.bearing+u.pan,c=Math.cos(angle),s=Math.sin(angle)
-  const speed=(this.onPlatform?3.8:2.35)*Math.min(1,length)
+  const speed=(this.onPlatform?3.8:2.35)*(running?1.7:1)*Math.min(1,length)
   const prev=this.speed;this.speed=Math.min(speed,this.speed+dt*19)
   const distance=(this.speed+Math.min(prev,speed))*.5*dt
   const steps=Math.max(1,Math.ceil(distance/.055)),scale=distance/steps/length

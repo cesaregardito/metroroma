@@ -1,9 +1,9 @@
 import {poster} from './manifesti.js?v=roma47'
 import {Mesh,texture,rand} from './engine.js'
 import {sign} from './materials.js?v=roma50'
-import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=binari1'
-import {west} from './west.js?v=binari1'
-import {east} from './east.js?v=binari1'
+import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=scale1'
+import {west} from './west.js?v=scale1'
+import {east} from './east.js?v=scale1'
 import {north} from './north.js?v=roma47'
 import {south} from './south.js?v=roma47'
 
@@ -13,6 +13,8 @@ const white='#fffde9',black='#14171c',steel='#888e92',blue='#102449'
 function frame(m,origin){
  const n=Object.create(Mesh.prototype)
  n.quad=(a,b,c,d,...args)=>m.quad(origin(...a),origin(...b),origin(...c),origin(...d),...args)
+ n.flights=m.flights
+ n.point=(x,y,z)=>m.point?m.point(...origin(x,y,z)):m.transform(...origin(x,y,z))
  return n
 }
 function into(m,x,z,side){
@@ -23,18 +25,23 @@ function label(t,key,text,bg=black,color=white,size=65){
  if(!t.plates.has(key))t.plates.set(key,sign(text,bg,color,size))
  return t.plates.get(key)
 }
-function board(t,e){
+function board(t,e,arrow){
  const transfer=e.type==='interchange',lift=e.type==='lift'
  const word=transfer?'CAMBIO':lift?'ASCENSORE':'USCITA'
  const text=e.label.toLowerCase()===word.toLowerCase()?word:word+'   '+e.label
- const key=word+e.label
+ const key=word+e.label+(arrow||'')
  t.plates??=new Map()
  if(!t.plates.has(key))t.plates.set(key,texture(1024,128,(c,w,h)=>{
   c.scale(1024/768,1);w=768
   c.fillStyle=transfer?blue:'#16191c';c.fillRect(0,0,w,h)
   c.fillStyle=transfer?'#efefed':'#f9d265';c.fillRect(7,7,111,114)
   c.fillStyle=black;c.font='bold 86px Arial';c.textAlign='center';c.textBaseline='middle'
-  c.fillText(e.type==='down'?'↓':e.type==='twin'?'↔':'↑',62,61)
+  c.save();c.translate(62,61)
+  if(arrow==='↖'||arrow==='↗'){
+   c.rotate(arrow==='↖'?-Math.PI/4:Math.PI/4)
+   c.fillText('↑',0,0)
+  }else c.fillText(arrow||(e.type==='down'||e.down?'↓':e.type==='twin'?'↔':'↑'),0,0)
+  c.restore()
   c.textAlign='left';c.fillStyle=transfer?white:'#ffdc73'
   c.font='bold 51px Arial';c.fillText(word,143,text===word?67:39,598)
   if(text!==word){c.fillStyle=white;c.font='bold 48px Arial';c.fillText(e.label,143,93,605)}
@@ -62,10 +69,36 @@ function barrier(m,x,z){
  m.front(z-.667,floor+.43,x-.089,x+.089,.34,'#101722')
  m.front(z-.67,floor+.56,x-.053,x+.053,.1,'#52e49b')
 }
-function stair(m,start,run,rise,w,type,t,wall,cap=true,outer=0){
+// One pitch of travel repeats. Clip the first and last riser at their
+// respective landing so no moving tread ever crosses the comb plate.
+const treads=new Map()
+export function drawEscalator(renderer,f,seconds){
+ const {run,rise,w,loc}=f,n=Math.round(Math.abs(rise)/.194)
+ const speed=.52*n/Math.hypot(run,rise)
+ const phase=Math.floor((((f.reverse?-1:1)*seconds*speed%1+1)%1)*24)/24
+ const key=[run,rise,w,phase].join('/')
+ let steps=treads.get(key)
+ if(!steps){
+  steps=new Mesh()
+  for(let i=-1;i<n;i++){
+   const a=Math.max(0,i+phase),b=Math.min(n,i+phase+1)
+   if(b<=a)continue
+   const z=run*a/n,next=run*b/n,y=rise*b/n
+   steps.front(z,rise*a/n,-w,w,rise*(b-a)/n,'#363a3c')
+   steps.flat(y,-w,w,z,next,'#898b87')
+   steps.flat(y+.003,-w,w,z,Math.min(next,z+.028),'#f4c236')
+  }
+  treads.set(key,steps.seal())
+ }
+ renderer.draw(steps,loc)
+}
+function stair(m,start,run,rise,w,type,t,wall,cap=true,outer=0,reverse=false){
  const top=floor+rise,finish=start+run,rolling=type==='escalator'||type==='single'
  const n=type==='ramp'?1:Math.round(Math.abs(rise)/.153)
- if(n===1)strip(m,-w,w,floor,top,start,finish,t.ground)
+ if(rolling&&m.flights){
+  const [x,y,z]=m.point(0,floor,start),[x1,,z1]=m.point(0,floor,start+1)
+  m.flights.push({w,run,rise,reverse,loc:{x,y,z,yaw:Math.atan2(x1-x,z1-z)}})
+ }else if(n===1)strip(m,-w,w,floor,top,start,finish,t.ground)
  else for(let j=0;j<n;j++){
   const y=floor+rise*j/n,z=start+run*j/n,next=z+run/n,h=rise/n
   m.front(z,y,-w,w,h,rolling?'#44484b':'#9e9688',.8)
@@ -218,7 +251,7 @@ function passage(m,s,a,t,e,wall,side,r,far){
   if(e.type==='mixed'||e.type==='bank'||(s.code==='B13'&&e.type==='interchange')){
    // Libia has two escalators beside a fixed staircase. At Laurentina
    // a single escalator sits on the right of the fixed stair.
-   const lanes=e.type==='bank'?['single','single','stairs']:['stairs','single']
+   const lanes=lanePlans[e.lanes||e.type]||lanePlans.mixed
    const half=w/lanes.length
    for(const [j,kind] of lanes.entries()){
     const offset=-w+(2*j+1)*half
@@ -368,8 +401,128 @@ function coneLine(m,w,z){
   }
  }
 }
+// The two platform tunnels open into a third gallery. Model its flights
+// along the rails, so the entrance is a T-junction at the foot of the stairs.
+const lanePlans={
+ pair:['single','single'],triple:['single','single','single'],
+ mixed:['stairs','single'],bank:['single','single','stairs'],
+ flanked:['stairs','single','stairs'],fixed:['stairs','stairs']
+}
+function stairBank(h,s,a,t,g,end,w,wall){
+ const {dir,flight,edge,run}=end
+ const m=frame(h,(x,y,z)=>[x*dir,y,z*dir])
+ const lanes=lanePlans[flight],divider=flight==='pair'?.68:0
+ const half=(w-divider)/lanes.length
+ const rise=run*(flight==='fixed'?.48:.555),top=floor+rise,finish=edge+run
+ const accent=s.code==='B09'?'#215584':s.access.trim
+ const landing=finish+.82
+ // A flush comb plate with a flat section of handrail precedes the slope.
+ for(const [j,lane] of lanes.entries()){
+  const x=(2*j+1)*half-w+(j?2*divider:0),f=frame(m,(u,y,z)=>[x+u,y,z])
+  const moving=lane==='single'
+  stair(f,edge,run,rise,half,lane,t,wall,false,j===0?-1:j===lanes.length-1?1:2,flight==='pair'&&j===1)
+  if(moving){
+   f.flat(floor+.018,-half+.09,half-.09,edge-.58,edge,a.steel)
+   f.flat(floor+.025,-half+.09,half-.09,edge-.11,edge-.062,'#f8cb28')
+   for(const b of [-1,1]){
+    const u=b*(half-.14)
+    f.box(u,floor,edge-.185,.104,.92,.37,steel)
+    f.box(u,floor+.92,edge-.185,.11,.08,.37,black)
+    f.box(u,floor+.22,edge-.382,.116,.57,.047,accent)
+    for(let i=0;i<5;i++){
+     const q=k=>[u-.056,floor+.77+.23*Math.cos(k*Math.PI/10),edge-.37-.225*Math.sin(k*Math.PI/10)]
+     const a=q(i),b=q(i+1)
+     f.quad(a,b,[b[0]+.112,b[1],b[2]],[a[0]+.112,a[1],a[2]],black)
+    }
+   }
+  }
+  if(j){
+   const u=x-half-divider
+   profile(m,u,.18+2*divider,floor,top,edge,finish,.97,steel)
+   if(flight==='fixed'){
+    m.box(u,floor,edge-.04,.28,3.16,.45,'#d66831')
+   }else{
+    m.box(u,floor,edge-.22,.24+2*divider,.92,.44,steel)
+    if(divider){
+     for(let i=0;i<11;i++){
+      const z=edge+i*.99,y=floor+.979+i*.99*rise/run
+      strip(m,-.55,.55,y,y+.13*rise/run,z,z+.13,i%3===0?white:'#484e54',1.1)
+     }
+    }
+    for(const v of divider?[-divider,divider]:[u]){
+     m.front(edge-.445,floor+.42,v-.108,v+.108,.46,black)
+     m.front(edge-.45,floor+.69,v-.063,v+.063,.079,j===1&&v<=0?'#52ed91':'#fa5942',1.22)
+    }
+   }
+  }
+ }
+ ceiling(m,w,4.125,top+3.055,edge,finish,t)
+ for(const b of [-1,1]){
+  const x=(w-.026)*b
+  m.quad([x,2.52,edge],[x,2.52+rise,finish],[x,2.18+rise,finish],[x,2.18,edge],accent)
+  m.side(b*w,top,finish,landing,3.12,wall)
+ }
+ m.flat(top,-w,w,finish,landing,t.ground)
+ m.flat(top+3.05,-w,w,finish,landing,t.ceil)
+ m.front(landing,top,-w,w,3.11,wall,.85)
+ m.front(landing-.025,top+1.4,-1.34,1.34,.53,board(t,g))
+ m.box(0,3.59,edge-.27,2.85,.46,.115,black)
+ m.front(edge-.335,3.615,-1.38,1.38,.407,label(t,'risalita','↑    USCITA    ↑',black,'#ffde87',70),1.1)
+}
+function landing(m,s,a,t,g,wall){
+ const w=s.access.aisle/2,depth=g.pier+w,half=g.span/2
+ const h=frame(m,(x,y,v)=>[-v,y,depth+x])
+ const lo=-g.ends[0].edge,hi=g.ends[1].edge
+ const striped=s.code[0]==='B',accent=s.code==='B09'?'#285895':s.access.trim
+ h.flat(floor,-w,w,lo,hi,t.ground,1.02,1.2,(hi-lo)/4.5)
+ const roof=t.landingRoof??=texture(128,128,(c,u,v)=>{
+  c.fillStyle=s.code==='A09'?'#427e80':striped?'#52555b':'#938d85';c.fillRect(0,0,u,v)
+  for(let j=0;j<v;j+=8){
+   c.fillStyle='#14171c77';c.fillRect(0,j,u,2)
+   c.fillStyle='#f9ffff55';c.fillRect(0,j+2,u,1)
+  }
+ })
+ const arc=j=>[w*Math.cos(Math.PI*j/12),3.51+.65*Math.sin(Math.PI*j/12)]
+ for(let j=0;j<12;j++){
+  const u=arc(j),v=arc(j+1)
+  h.quad([...u,lo],[...v,lo],[...v,hi],[...u,hi],roof,.77+.28*Math.sin(j*Math.PI/12),1,(hi-lo)/2.3)
+ }
+ for(const b of [-1,1]){
+  const x=b*(w-.18)
+  h.box(x,3.34,(hi+lo)/2,.36,.25,hi-lo,accent)
+  h.flat(3.331,x-.097,x+.097,lo,hi,white,1.22,1,(hi-lo)/3)
+ }
+ h.flat(1.089,-w,w,-.17,.17,a.bump,1,5,1)
+ h.flat(1.091,-.17,.17,g.ends[0].flight?lo+.73:lo,g.ends[1].flight?hi-.73:hi,a.bump,.96,1,(hi-lo)/1.2)
+ for(const end of g.ends){
+  const {dir,edge,join,flight}=end
+  const z=dir*edge
+  // Solid piers between consecutive openings. Both archways lead into
+  // one continuous floor and there is no wall across the landing.
+  if(edge>half)for(const b of [-1,1]){
+   const x=b*w
+   h.side(x,1.06,dir*half,z,2.51,wall,1,1,1)
+   h.side(x-b*.009,1.08,dir*half,z,.16,steel)
+   if(striped)for(let j=0;j<4;j++)h.side(x-b*.014,1.26+.475*j,dir*half,z,.47,j%2?'#38393c':'#e2b83d')
+   if(join&&b<0&&edge-half>1.82){
+    const mid=dir*(edge+half)/2
+    h.box(x+.041,1.46,mid,.088,1.58,1.78,black)
+    h.side(x+.091,1.51,mid+.84,mid-.84,1.48,a.board)
+   }
+  }
+  if(join)continue
+  if(flight)stairBank(h,s,a,t,g,end,w,wall)
+  else{
+   h.front(z,1.055,-w,w,3.21,wall)
+   h.box(0,1.49,z-dir*.064,2.26,1.54,.12,black)
+   h.front(z-dir*.13,1.54,-dir*1.08,dir*1.08,1.45,a.board)
+   for(const b of [-1,1])h.box(b*(w-.52),1.075,z-dir*.065,.18,2.53,.145,accent)
+  }
+ }
+ coneLine(m,half,g.end)
+}
 function crossPassage(m,r,s,a,t,e,wall,other){
- const w=e.span/2,z=e.end,striped=s.code[0]==='B'
+ const w=e.span/2,z=e.pier,striped=s.code[0]==='B'
  const trim=e.type==='interchange'?(s.code==='A15'?'#207454':blue):s.access.trim
  m.flat(floor,-w,w,0,z,t.ground,1.04)
  m.flat(4.12,-w,w,0,z,t.ceil)
@@ -386,9 +539,9 @@ function crossPassage(m,r,s,a,t,e,wall,other){
  // The inward-facing sign above each opening names the track beyond it.
  const dir=(other?r.first:r.dest).toUpperCase()
  m.front(-.179,3.309,1.445,-1.445,.525,label(t,'track-'+dir,'DIR.  '+dir,striped?'#184881':'#c14722',white,64))
- if(!other)coneLine(m,w,z)
+ if(!other)landing(m,s,a,t,e,wall)
 }
-function trimPortal(m,s,t,a,gate,wall){
+function trimPortal(m,s,t,a,gate,wall,side){
  const w=gate.span*.5,accent=s.access.trim
  const curved=(s.layout==='split'||s.code==='B11')&&gate.type!=='lift'
  for(const b of [-1,1]){
@@ -421,7 +574,7 @@ function trimPortal(m,s,t,a,gate,wall){
   }
  }
  if(curved){
-  arch(m,0,-.045,gate.span,2.77,1.24,4.48,.65,wall)
+  arch(m,0,-.045,gate.span,2.77,gate.cross?.78:1.24,4.48,gate.cross?gate.pier+.045:.65,wall)
   for(const b of [-1,1])m.box(b*(w+.09),3.24,.42,.19,.49,1.16,accent)
  }else m.box(0,3.84,.11,gate.span,.78,.28,wall)
  m.box(0,4.08,-.125,10,.36,.25,accent)
@@ -430,19 +583,20 @@ function trimPortal(m,s,t,a,gate,wall){
  }
  const size=Math.min(gate.span-.19,curved?2.89:3.69)
  m.box(0,3.275,-.245,size+.092,.59,.115,black)
- m.front(-.31,3.309,-size/2,size/2,.525,board(t,gate),1.08)
+ const arrow=gate.towards==null?null:gate.towards===0?'↔':gate.towards===side?'↖':'↗'
+ m.front(-.31,3.309,-size/2,size/2,.525,board(t,gate,arrow),1.08)
  for(const i of [-1,1])m.box(i*size*.38,3.84,-.243,.032,.58,.033,steel)
  if(!gate.lift&&!gate.cross){
   m.box(0,3.38,.88,3.14,.48,.06,black)
   m.front(.92,3.4,1.55,-1.55,.44,t.name,1.12)
  }
  const mat=gate.type==='interchange'?s.band:a.bump
- m.flat(1.089,-.17,.17,2.16-s.back,gate.lift?.74:gate.cross?gate.end:1.55,mat,1,1,3)
+ m.flat(1.089,-.17,.17,2.16-s.back,gate.lift?.74:gate.cross?gate.pier:1.55,mat,1,1,3)
 }
 export function entrance(m,r,s,a,t,side,origin,e){
  const f=into(m,origin+side*s.back,5,side)
  const wall=s.access.detail==='mosaic'?a.stone:s.access.detail==='steel'?a.steel:t.wall
- trimPortal(f,s,t,a,e,wall)
+ trimPortal(f,s,t,a,e,wall,side)
  if(e.cross)return crossPassage(f,r,s,a,t,e,wall,side!==s.side)
  passage(f,s,a,t,e,wall,side,r,r.reverse!==(side!==s.side))
 }

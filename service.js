@@ -1,4 +1,4 @@
-import {Walker} from './walking.js?v=binari1'
+import {Walker} from './walking.js?v=scale1'
 import {clamp} from './engine.js'
 const opensec=1.15,closesec=2
 // Both ends of the cycle are beyond the far portal, including the trailing car.
@@ -76,6 +76,10 @@ export class Service{
   this.pan=0;this.tilt=0;this.zoom=1;this.holds=true;this.timer=0;this.hintEnd=0
  }
  note(t,d=2.9){this.hint=t;this.hintEnd=this.elapsed+d}
+ space(){
+  if(this.onFoot)this.walker.jump(this)
+  else if(this.driver&&this.onBoard&&!this.ended)this.enter()
+ }
  enter(){
   if(this.ended)return
   if(this.state=='dwell'){
@@ -120,7 +124,9 @@ export class Service{
   this.audio.announce('Prossima fermata, '+this.next.name)
  }
  retry(){this.s=this.next.s-180;this.v=12;this.power=0;this.a=0;this.state='run';this.timer=0;this.door=0}
- update(dt){
+ update(dt,walkingTime=dt){
+  // The train clock can be accelerated. Keep jumps and walking in real time.
+  this.walker.fall(walkingTime)
   while(dt>.000001){let step=Math.min(.04,dt);this.step(step);dt-=step}
  }
  step(dt){
@@ -172,7 +178,8 @@ export class Service{
   }else if(view==='platform'||view==='car'){
    p=walker.pose(this);z=p.s;angle=walker.heading(this)
    pitch=-.074;focal=.82
-   if(walker.speed>0)p.y+=.012*Math.sin(walker.travel*8.6)
+   if(walker.airborne)p.y+=walker.height
+   else if(walker.speed>0)p.y+=.012*Math.sin(walker.travel*8.6)
   }else if(view=='outside'){
    // Look back from inside the track clearance. Platform sides, columns
    // and tunnel portals must never change the lateral offset in motion.

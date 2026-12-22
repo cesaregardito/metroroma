@@ -1,13 +1,13 @@
 import {Renderer,clamp} from './engine.js'
-import {assemble,Route,lineColors as colors} from './route.js?v=binari1'
-import {Service} from './service.js?v=binari1'
-import {Train} from './train.js?v=binari1'
-import {World} from './world.js?v=binari1'
+import {assemble,Route,lineColors as colors} from './route.js?v=scale1'
+import {Service} from './service.js?v=scale1'
+import {Train} from './train.js?v=scale1'
+import {World} from './world.js?v=scale1'
 import {Sound} from './sound.js?v=boarding1'
 import {concertDraw} from './atmosphere.js?v=boarding1'
 import {cab} from './cab.js'
 import {icon} from './icons.js'
-import {currentExit,exitVector,isArcade,centralPassage} from './access.js?v=binari1'
+import {currentExit,exitVector,isArcade,centralPassage,landingView} from './access.js?v=scale1'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const show=(q,v)=>$(q).hidden=!v
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -44,7 +44,7 @@ async function init(){
  for(let i of $$('i[data-i]'))i.innerHTML=icon(i.dataset.i)
  soundIcon()
  let styles,access
- ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json'+(n==='styles'||n==='access'?'?v=binari1':'')).then(r=>r.json())))
+ ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json'+(n==='styles'||n==='access'?'?v=scale1':'')).then(r=>r.json())))
  await Promise.allSettled([document.fonts.load('italic 900 48px Title'),document.fonts.load('700 28px Barlow')])
  net=assemble(track,styles,access)
  const query=new URLSearchParams(location.search),code=query.get('station')
@@ -69,9 +69,13 @@ function play(){
  })
  game.rate=clock
  const query=new URLSearchParams(location.search)
- if(!driver&&query.get('view')==='passaggio'&&game.at.code===query.get('station')){
+ if(!driver&&game.at.code===query.get('station')){
   const gate=centralPassage(game.at)
-  if(gate){
+  const landing=query.get('view')==='scale'&&landingView(game.at,gate)
+  if(landing){
+   game.walker.x=landing.x;game.walker.z=landing.z
+   game.walker.bearing=landing.yaw;game.zoom=.70
+  }else if(gate&&query.get('view')==='passaggio'){
    game.walker.x=game.at.side*2.35;game.walker.z=gate.z
    game.walker.bearing=game.at.side*Math.PI/2
   }
@@ -85,7 +89,7 @@ function play(){
  document.body.classList.add('running')
  show('#home',false);show('#sim',true);show('#pause',true)
  controlKey='';lastTime=performance.now();dirty=true
- if(helpful)game.note(driver?'Close doors to depart':(matchMedia('(pointer:coarse)').matches?'Left stick to walk · Drag to look':'WASD to walk · Drag to look'),5)
+ if(helpful)game.note(driver?'Close doors to depart':(matchMedia('(pointer:coarse)').matches?'Left stick to walk · Drag to look':'WASD to walk · Shift to run · Space to jump · Drag to look'),5)
  window.cancelAnimationFrame(timer);timer=requestAnimationFrame(loop)
 }
 function home(){
@@ -206,13 +210,13 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=binari1#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=binari1#manifesti','47 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=scale1#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=scale1#manifesti','47 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
  <div><h3>${s.name}</h3><span class="small">${n} · ${gindex+1} of ${net[gline].length}</span></div>
  <p>${esc(s.detail)}</p>
- ${s.layout==='split'?'<p>Look through the arches for the train in the opposite direction. You can walk up to the cones.</p>':''}
+ ${s.layout==='split'?'<p>Walk through the arches to the landing, then look along the tracks for the stairs. The cones mark the opposite platform.</p>':''}
  <div class="rule"><h3>Uscite</h3>
  <p>${s.access.reverse?'→ '+net[gline].at(-1).name+'   ':''}${list(s.access.exits)}</p>
  ${s.access.reverse?'<p>→ '+net[gline][0].name+'   '+list(s.access.reverse)+'</p>':''}</div>
@@ -226,7 +230,8 @@ const gateType={stairs:'Stairs',down:'Stairs down',escalator:'Escalators',mixed:
 function exits(u){
  const s=u.at,w=u.walker
  const items=s.gates.map((g,i)=>({g,i,d:Math.round(Math.hypot(s.side*s.back-w.x,g.z-w.z-(s.layout==='island'?5:0)))}))
- const row=({g,i,d})=>`<button data-a="guide-${i}" aria-pressed="${u.exitTarget===g}"><span><b>${esc(g.label)}</b><small>${gateType[g.type]}</small></span><span class="metres">${d} m</span></button>`
+ const description=g=>g.lanes==='flanked'?'Escalator between stairs':g.cross?(g.towards==null?'Level passage':s.code==='A02'?'Stair landing':'Escalator landing'):gateType[g.type]+(g.down?' · down':'')
+ const row=({g,i,d})=>`<button data-a="guide-${i}" aria-pressed="${u.exitTarget===g}"><span><b>${esc(g.label)}</b><small>${description(g)}</small></span><span class="metres">${d} m</span></button>`
  modal('exits','Uscite · '+esc(s.name),`<div class="stack">
  <p>Choose an entrance and follow the arrow with the joystick. Distances are approximate.</p>
  <div class="exit-list">${items.sort((a,b)=>a.d-b.d).map(row).join('')}</div>
@@ -261,14 +266,14 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=binari1','Foto e modelli delle stazioni')} · ${link('./stazioni.html?v=binari1#manifesti','47 manifesti romani')}</p>
- <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
+ <p>${link('./stazioni.html?v=scale1','Foto e modelli delle stazioni')} · ${link('./stazioni.html?v=scale1#manifesti','47 manifesti romani')}</p>
+ <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D. Hold Shift to run and press Space to jump on the platform or in a carriage.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>Listen for a busker on one train in five. The original, synthesised song is loudest in the third carriage, near the portable speaker. Board train takes you there on these journeys.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
  <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
  <p>Use assisted driving to let the train drive itself. Skip is available on board once you are clear of the doorway. From the platform, the train cameras are previews. Return to Platform to continue walking.</p>
  <div class="row rule"><span>Look around · zoom</span><b>Drag · wheel</b></div>
- ${[['Walk','W A S D'],['Turn','← / →'],['Change power','W / S'],['Board or doors','Space'],['Change camera','C'],['Reset view','R'],['Next approach','N'],['Horn','H'],['Map','M'],['Station photo','G'],['Pause','Esc']].map(([t,k])=>'<div class="row">'+t+'<kbd>'+k+'</kbd></div>').join('')}
+ ${[['Walk','W A S D'],['Run','Hold Shift'],['Jump','Space'],['Turn','← / →'],['Change power','W / S'],['Doors as driver','Space'],['Change camera','C'],['Reset view','R'],['Next approach','N'],['Horn','H'],['Map','M'],['Station photo','G'],['Pause','Esc']].map(([t,k])=>'<div class="row">'+t+'<kbd>'+k+'</kbd></div>').join('')}
  <button class="secondary" data-a="credits">About the reconstruction</button></div>`)
 }
 function credits(){
@@ -495,10 +500,12 @@ function loop(t){
  if(u.onFoot){
   const right=stickX+Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
   const forward=stickY+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
-  if(u.walker.move(u,right,forward,Math.min(dt,.13))){dirty=true;u.hintEnd=0}
+  const running=keys.has('ShiftLeft')||keys.has('ShiftRight')
+  if(u.walker.move(u,right,forward,Math.min(dt,.13),running)){dirty=true;u.hintEnd=0}
  }
  let state=u.state,s=u.s,opposite=u.opposite,farDoor=u.farDoor
- u.update(dt*u.rate)
+ if(u.walker.airborne)dirty=true
+ u.update(dt*u.rate,dt)
  audio.update({speed:u.v,accel:u.a,mode:u.soundView,tunnel:u.tunnel,passing:u.passing,paused:false})
  const cue=audio.onboard(u,announcements),caption=$('#soundtrack')
  if(caption.textContent!==cue)caption.textContent=cue
@@ -512,10 +519,12 @@ function loop(t){
   if(nearby&&t-lastRender>(u.songTime>=0?30:115))dirty=true
  }
  let cam=u.camera()
+ if(u.onFoot&&u.onPlatform&&t-lastRender>40&&u.at.gates.some(g=>Math.abs(g.z-u.walker.z)<17&&
+   (g.towards!=null||['bank','escalator','mixed'].includes(g.type))))dirty=true
  if((Math.abs(u.opposite-u.s)<260&&(opposite!==u.opposite||farDoor!==u.farDoor))||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
  if(dirty||t-lastRender>500){
   engine.begin(cam,u.r.open(cam.s)?'#a6d7ef':'#11141d',!!(u.v>.01||drag||keys.size||stickId!==null))
-  world.render(engine,cam.s);train.draw(engine,u);engine.end()
+  world.render(engine,cam.s,u.elapsed);train.draw(engine,u);engine.end()
   lastRender=t;dirty=false
  }
  hud(u,cam)
@@ -528,7 +537,8 @@ window.addEventListener('keydown',e=>{
  if(key==='Escape'||key==='Space'||key.startsWith('Arrow'))e.preventDefault()
  keys.add(key)
  if(e.repeat&&!(driver&&['KeyW','KeyS','ArrowUp','ArrowDown'].includes(key)))return
- let mapKey={Space:'enter',KeyH:'horn',KeyC:'cycle',KeyN:'skip',KeyR:'reset',Escape:'pause',KeyP:'pause',KeyX:'neutral'}
+ if(key==='Space'){game.space();dirty=true;return}
+ let mapKey={KeyH:'horn',KeyC:'cycle',KeyN:'skip',KeyR:'reset',Escape:'pause',KeyP:'pause',KeyX:'neutral'}
  if(driver&&!game.ended){mapKey.KeyW=mapKey.ArrowUp='more';mapKey.KeyS=mapKey.ArrowDown='less'}
  if(mapKey[key])action(mapKey[key])
  if(key=='KeyG'||key=='KeyM'){setG();key=='KeyG'?gallery():map()}

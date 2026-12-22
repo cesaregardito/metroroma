@@ -18,17 +18,43 @@ export function approach(r,s,other=false){
  for(const item of list||[]){
   const at=clamp(item.at*(r.reverse?-1:1),-r.half+5,r.half-5)
   const i=Math.floor((at+r.half)/bayLength)
-  // In twin bores the street destinations are reached off a level link.
-  // Each mouth ends at the same centre line, including on the return run.
   const type=item.type,twin=type==='twin',lift=type==='lift'
   const hall=type==='passage'||(type==='interchange'&&!(s.code==='B13'&&!reverse))
   const split=s.layout==='split',cross=split&&hall
+  const plan=cross&&data.landings.find(l=>l.bays.includes(item.at))
   const wide=twin||s.code==='A22'||s.code==='B20'||s.code==='B21'||(s.code==='A05'&&reverse&&!lift)
-  const span=cross?(s.code[0]==='B'?5.2:type==='interchange'?5.8:5.4):wide?7.84:lift?2.45:type==='bank'?6.96:type==='escalator'||type==='mixed'?4.96:type==='interchange'?5.38:3.88
-  const rise=type==='down'?-3.24:hall||lift||twin?0:type==='ramp'?1.16:3.24
+  const span=cross?(plan.span||5.2):wide?7.84:lift?2.45:type==='bank'?6.96:type==='escalator'||type==='mixed'?4.96:type==='interchange'?5.38:3.88
+  const rise=type==='down'||item.down?-3.24:hall||lift||twin?0:type==='ramp'?1.16:3.24
   const start=3.12,run=type==='ramp'?9.6:6.48
-  const end=split?r.separation(s.s)/2-s.back-(lift?.12:0):twin?7.28:lift?2.32:hall?9.66:start+run+3.04
-  out.push({...item,cross,i,twin,hall,lift,wide,span,rise,start,run,end,z:i*bayLength-r.half+5})
+  const end=cross?data.pier+data.aisle:twin?7.28:lift?(split?data.pier:2.32):hall?9.66:start+run+3.04
+  const g={...item,cross,i,twin,hall,lift,wide,span,rise,start,run,end,z:i*bayLength-r.half+5}
+  if(cross){
+   // Keep the landing and longitudinal stairs fixed in station coordinates
+   // when the train runs the other way. Both platforms share this space.
+   const sign=r.reverse?-1:1,lo=Math.min(...plan.bays.map(x=>x*sign)),hi=Math.max(...plan.bays.map(x=>x*sign))
+   const minus=r.reverse?plan.plus:plan.minus,plus=r.reverse?plan.minus:plan.plus
+   const extra=plan.apron||0
+   g.pier=data.pier
+   g.minZ=lo-span/2-(minus?extra:0)
+   g.maxZ=hi+span/2+(plus?extra:0)
+   g.ends=[-1,1].map(dir=>{
+    const join=dir<0?g.z>lo:g.z<hi
+    const flight=join?null:dir<0?minus:plus
+    const edge=join?bayLength/2:span/2+(flight?extra:0)
+    return {dir,join,flight,edge}
+   })
+   g.flightDir=g.ends.find(a=>a.flight)?.dir||0
+   g.towards=plus&&minus?0:plus?1:minus?-1:null
+  }
+  out.push(g)
+ }
+ // Keep the upper landing clear of the next passage, including where two
+ // opposing flights share a short length of the central bore.
+ for(const g of out)if(g.cross)for(const e of g.ends)if(e.flight){
+  const next=out.filter(k=>(k.z-g.z)*e.dir>0).sort((a,b)=>(a.z-b.z)*e.dir)[0]
+  const across=next?.ends?.find(a=>a.dir===-e.dir)
+  const free=next?Math.abs(next.z-g.z)-e.edge-(across?.edge??next.span/2):r.half-g.z*e.dir-e.edge
+  e.run=Math.min(11.25,free/(across?.flight?2:1)-.84)
  }
  // At Cipro and Numidio Quadrato several bays lead to one open ticket hall.
  for(const g of out)if(g.wide&&g.type==='passage'){
@@ -40,6 +66,7 @@ export function approach(r,s,other=false){
 export function planStation(r,s){
  const island=s.layout==='island'
  s.back=1.52+platformWidth(r,s)
+ if(s.layout==='split'&&s.access)s.spacing=2*(s.back+s.access.pier)+s.access.aisle
  s.gates=approach(r,s)
  s.farGates=island?[]:approach(r,s,true)
  if(island){
@@ -51,6 +78,11 @@ export function isArcade(r,s,other){
 }
 export function centralPassage(s){
  return s.gates.filter(g=>g.cross).sort((a,b)=>Math.abs(a.z)-Math.abs(b.z))[0]
+}
+export function landingView(s,gate){
+ const g=gate?.flightDir?gate:s.gates.find(k=>k.flightDir&&k.minZ===gate?.minZ)||s.gates.find(k=>k.flightDir)
+ if(!g)return null
+ return {x:s.side*(s.back+g.pier+.16),z:g.z-g.flightDir*1.76,yaw:Math.PI/2-g.flightDir*.82}
 }
 export function arcadeEnd(r,z){
  const distance=r.reverse?-z:z
@@ -70,12 +102,16 @@ export function stationArea(u,p,old){
  if(x<=-.56)return
  const g=currentBay(s,lastX>-.56?old.z:p.z,lastX)
  if(!g){p.x=side*(s.back-.56);return}
- // At a cross-passage g.end is the entire line of cones, including the
- // spaces between them. The other platform is scenery only.
+ // The cones line the far mouths. The whole landing in front of the
+ // stairs is walkable, including the stretch behind each intervening pier.
  let t=Math.min((g.rise?g.start:g.end)-margin,x),v=p.z-g.z
  const before=old.z-g.z
  const w=g.span/2-margin
- if(g.left||g.right){
+ if(g.cross){
+  const inner=g.pier+margin
+  if(lastX>=inner-1e-6&&Math.abs(before)>w+1e-6)t=Math.max(t,inner)
+  v=t>=inner-1e-6?clamp(v,g.minZ+margin-g.z,g.maxZ-margin-g.z):clamp(v,-w,w)
+ }else if(g.left||g.right){
   if(lastX>=1.15&&Math.abs(before)>w)t=Math.max(t,1.15)
   v=clamp(v,t>=1.15&&g.left?-5.1:-w,t>=1.15&&g.right?5.1:w)
  }else if(g.twin){
@@ -88,6 +124,13 @@ export function stationArea(u,p,old){
  p.x=side*(s.back+t);p.z=g.z+v
 }
 function currentBay(s,z,x){
+ if(s.layout==='split'){
+  let nearest
+  for(const g of s.gates)if(g.cross&&x>=g.pier+margin-1e-6&&z>=g.minZ&&z<=g.maxZ){
+   if(!nearest||Math.abs(z-g.z)<Math.abs(z-nearest.z))nearest=g
+  }
+  if(nearest)return nearest
+ }
  return s.gates?.find(g=>{
   const v=z-g.z
   if(x>=1.15&&(v<0?g.left:g.right))return Math.abs(v)<=5

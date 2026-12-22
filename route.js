@@ -1,4 +1,4 @@
-import {planStation} from './access.js?v=binari1'
+import {planStation} from './access.js?v=scale1'
 import {clamp,mix} from './engine.js'
 const intervals={A:[[5420,5570]],B:[[390,1320],[10872,11103],[11385,12680],[12905,14162],[14256,16105],[18235,18450]]}
 export const lineColors={A:'#f47b20',B:'#226ed2',B1:'#278bab'}
@@ -77,7 +77,7 @@ export class Route{
  }
  separation(s){
   let k=this.closest(s),u=clamp((Math.abs(k.s-s)-this.half-5)/135)
-  let end=k.layout=='island'?(k.code=='A19'?15:11.2):k.layout=='split'?16:k.layout=='stacked'?13:4.25
+  let end=k.layout=='island'?(k.code=='A19'?15:11.2):k.layout=='split'?(k.spacing||16):k.layout=='stacked'?13:4.25
   return mix(end,this.single(s)?9:4.25,u*u*(3-2*u))
  }
  limit(s){

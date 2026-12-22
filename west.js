@@ -17,7 +17,7 @@ function clinker(h,t,end,gate,palette){
  else for(const b of [-1,1]){
   const w=gate.span*.5
   h.front(end-.105,1.08,5*b,(w+.16)*b,2.2,mat)
-  if(!(b===1?gate.left:gate.right))h.side(b*(w-.027),1.08,end+.04,end+Math.min(gate.end,2.94),2.2,mat)
+  if(!(b===1?gate.left:gate.right))h.side(b*(w-.027),1.08,end+.04,end+Math.min((gate.pier??gate.end),2.94),2.2,mat)
  }
 }
 function partition(h,t,bg,band,ribs){
@@ -92,6 +92,7 @@ function lining(h,s,t,colour,ribs,band,bg,fg){
  }
 }
 export function west(m,r,s,a,t,h,end,d,i,other,gate){
+ const depth=gate?.pier??gate?.end
  const k=s.code,white='#fffce8',red='#af3027'
  if(k[0]!=='A'||Number(k.slice(1))>14)return
  const strip=(z,y,w,col)=>h.flat(y,-5,5,z-w*.5,z+w*.5,col,1.14)
@@ -112,8 +113,8 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
   partition(h,t,'#232326','#aca78c',13)
   clinker(h,t,end,gate,[cream,'#642e3e',cream,'#682c39',cream,'#9b9280',grey,grey])
   if(gate?.cross)for(const v of [-1.52,1.52]){
-   h.box(v,3.83,end+gate.end/2,.28,.14,gate.end,'#67323c')
-   h.flat(3.82,v-.083,v+.083,end+.12,end+gate.end,white,1.18)
+   h.box(v,3.83,end+depth/2,.28,.14,depth,'#67323c')
+   h.flat(3.82,v-.083,v+.083,end+.12,end+depth,white,1.18)
   }
   rail(2.62,4.21,.41,.19,'#682c39')
   if(gate?.lift)for(const sign of [-1,1]){
@@ -187,14 +188,14 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
    glow(end-1.63,4.035,.13)
    tactile(h,t,3.41,.4,'#c0b9a9')
    if(gate?.hall)for(let y of [3.72,3.835])
-    h.box(-gate.span/2+.088,y,end+gate.end/2,.095,.095,gate.end,'#ad3924')
+    h.box(-gate.span/2+.088,y,end+depth/2,.095,.095,depth,'#ad3924')
   }
   if(k==='A11'){
    cables(.26,4.26,'#a04a37');glow(end-1.64,4.06,.22)
    cove(h,end,3.82,4.32,1.26,'#bb4026')
    if(gate?.cross)for(const b of [-1,1]){
     const x=b*(gate.span/2-.055)
-    h.side(x,1.2,end,end+gate.end,.62,'#243d61')
+    h.side(x,1.2,end,end+depth,.62,'#243d61')
    }
   }
   if(k==='A12'){
@@ -203,7 +204,7 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
    tactile(h,t,3.7,.45,'#d7d1c0')
    if(!gate)for(let n=0;n<3;n++)band(1.47+.61*n,.022,'#494c4f')
    if(gate?.type==='interchange')for(const v of [-1,1])
-    h.box(v*(gate.span/2-.13),3.49,end+gate.end/2,.17,.23,gate.end,'#1b477a')
+    h.box(v*(gate.span/2-.13),3.49,end+depth/2,.17,.23,depth,'#1b477a')
   }
   if(k==='A13'){
    cables(.39,4.34,'#a34730');glow(end-1.47,4.08,.115)
@@ -213,10 +214,10 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
     const half=gate.span*.5
     const point=(j,z)=>[half*Math.cos(j*Math.PI/12),3.36+.705*Math.sin(j*Math.PI/12),end+z]
     for(let n=0;n<12;n++)
-     h.quad(point(n,.81),point(n+1,.81),point(n+1,gate.end),point(n,gate.end),a.steel,.86+.18*Math.sin(n*.26),1,3)
+     h.quad(point(n,.81),point(n+1,.81),point(n+1,depth),point(n,depth),a.steel,.86+.18*Math.sin(n*.26),1,3)
     for(const b of [-1,1]){
-     h.box((half-.104)*b,3.22,end+gate.end/2,.23,.17,gate.end,'#9b3422')
-     h.flat(3.215,(half-.156)*b,(half-.026)*b,end+.77,end+gate.end,white,1.18)
+     h.box((half-.104)*b,3.22,end+depth/2,.23,.17,depth,'#9b3422')
+     h.flat(3.215,(half-.156)*b,(half-.026)*b,end+.77,end+depth,white,1.18)
     }
    }
   }
@@ -229,7 +230,7 @@ export function west(m,r,s,a,t,h,end,d,i,other,gate){
    }
    if(gate?.cross)for(const b of [-1,1]){
     const x=b*(gate.span/2-.053)
-    h.side(x,1.97,end,end+gate.end,.68,'#ab2029')
+    h.side(x,1.97,end,end+depth,.68,'#ab2029')
    }
    for(const x of [-3.8,-1.3,1.2,3.7])h.flat(4.06,x-.68,x+.68,2.88,3.28,white,1.15)
    h.flat(1.088,-5,5,1.81,2.11,'#edc450')

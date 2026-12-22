@@ -26,7 +26,7 @@ for(const {code,access} of stations){
  assert(['none','platform','concourse','site'].includes(coverage),code)
  assert.equal(plans.length===0,coverage==='none',code)
  count[coverage]=(count[coverage]||0)+1
- for(const field of [observed,model,limits])assert(field.length>50,code)
+ for(const field of [observed,model,limits,notes[code].access])assert(field.length>50,code)
  assert(new Set(refs).size>=3,code)
  const photo=photos.find(p=>p.file===code+'.webp')
  assert(photo?.author&&photo.license&&fs.existsSync('gallery/'+photo.file),code)

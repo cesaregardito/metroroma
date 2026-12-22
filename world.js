@@ -1,7 +1,7 @@
 import {poster} from './manifesti.js?v=roma47'
-import {fixtures} from './walking.js?v=binari1'
-import {platformWidth} from './access.js?v=binari1'
-import {eurHall,platformDetails,entrance} from './architecture.js?v=binari1'
+import {fixtures} from './walking.js?v=scale1'
+import {platformWidth} from './access.js?v=scale1'
+import {eurHall,platformDetails,entrance,drawEscalator} from './architecture.js?v=scale1'
 import {overpass,marconiPortal,sharedPlatform} from './south.js?v=roma47'
 import {Mesh,rand,clamp,mix} from './engine.js'
 import {drawPassenger} from './passengers.js?v=folla1'
@@ -454,7 +454,7 @@ export class World{
  build({s,end,mid,i,stop:st,len:d}){
   let r=this.r,a=this.a,seed=Math.round(mid)+711,open=r.open(mid)
   let m=new Mesh((x,y,z)=>{let p=r.pos(s+z,x,y);return [p.x,p.y,p.z]})
-  m.people=[];let lit=st?1:open?1.12:i%3===1?.79:.59
+  m.people=[];m.flights=[];let lit=st?1:open?1.12:i%3===1?.79:.59
   m.flat(-.325,-2.72,7.44,0,d,black)
   rail(m,a,0,0,d,lit)
   const siding=r.line!=='A'&&r.original(mid)>18235
@@ -500,7 +500,7 @@ export class World{
   if(!st&&Math.abs(mid-r.closest(mid).s)<r.half+10)signal(m,-1.73,d*.7,mid>r.len)
   return m.seal()
  }
- render(renderer,s){
+ render(renderer,s,seconds=0){
   let used=new Set()
   for(let k of this.sections){
    let delta=Math.abs(k.mid-s)
@@ -513,6 +513,7 @@ export class World{
    let m=this.cache.get(k)
    if(!m){m=this.build(k);this.cache.set(k,m)}
    renderer.draw(m)
+   for(const flight of m.flights)drawEscalator(renderer,flight,seconds)
    if(delta<76)for(const {x,z,k:seed,yaw,seated} of m.people){
     let loc=this.r.pos(k.s+z,x,1.083)
     loc.yaw+=yaw

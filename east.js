@@ -159,7 +159,7 @@ function ceilingSlabs(h,lo,hi,y,color,step=2.5){
 export function east(m,r,s,a,t,h,end,d,i,other,gate){
  if(s.code!=='A19'&&s.code!=='A22')stoneBay(h,s,t,end,gate)
  if(gate&&/^(A16|A17|A18|A23|A27)$/.test(s.code)){
-  const depth=gate.hall||gate.lift?gate.end:gate.start
+  const depth=gate.cross?gate.pier:gate.hall||gate.lift?gate.end:gate.start
   for(const b of [-1,1]){
    const x=(gate.span/2-.022)*b
    h.side(x,1.193,end+.14,end+depth,2.88,slabs(t,s),.93,depth/4.5)
@@ -178,8 +178,8 @@ export function east(m,r,s,a,t,h,end,d,i,other,gate){
     ctx.fillStyle='#187250';ctx.fillRect(0,0,w,n)
     ctx.font='bold 69px Arial';ctx.fillStyle='#fff';ctx.fillText('↑   LINEA C',65,88,398)
    })
-   h.side(gate.span/2-.06,2.38,end+.19,end+gate.end,.5,c)
-   for(const b of [-1,1])h.side(b*(gate.span/2-.04),3.12,end+1.4,end+gate.end,.12,'#207454')
+   h.side(gate.span/2-.06,2.38,end+.19,end+gate.pier,.5,c)
+   for(const b of [-1,1])h.side(b*(gate.span/2-.04),3.12,end+1.4,end+gate.pier,.12,'#207454')
   }
   break
  case 'A16':
@@ -190,11 +190,11 @@ export function east(m,r,s,a,t,h,end,d,i,other,gate){
   guide(h,end-1.11,.29,'#cac5b4')
   if(gate?.type==='passage'){
    // Dark ceiling strips and twin side lights in the connecting corridor.
-   h.flat(4.07,-1.94,1.94,end+.8,end+gate.end,'#373434')
-   for(let j=1;j<gate.end;j+=.55)h.box(0,4.026,end+j,3.83,.061,.075,'#18191a')
+   h.flat(4.07,-1.94,1.94,end+.8,end+gate.pier,'#373434')
+   for(let j=1;j<gate.pier;j+=.55)h.box(0,4.026,end+j,3.83,.061,.075,'#18191a')
    for(const b of [-1,1]){
-    h.box(b*1.67,3.85,end+(1+gate.end)/2,.41,.178,gate.end-1,'#99532f')
-    h.flat(3.83,b*1.56,b*1.73,end+1,end+gate.end,'#ffffef',1.18)
+    h.box(b*1.67,3.85,end+(1+gate.pier)/2,.41,.178,gate.pier-1,'#99532f')
+    h.flat(3.83,b*1.56,b*1.73,end+1,end+gate.pier,'#ffffef',1.18)
    }
   }
   break

@@ -30,7 +30,8 @@ Choose a line and tap the departure station to set the starting point and direct
 | Left joystick or W / A / S / D | Walk in the direction you choose on the platform or in a carriage |
 | Left and right arrow keys | Turn |
 | W / S in Driver mode | Adjust power and braking |
-| Space | Board or operate the doors |
+| Space | Jump on foot. In driver mode, operate the doors |
+| Hold either Shift key | Run while moving on foot |
 | X / H | Coast or sound the horn |
 | C / R | Cycle cameras or reset the view |
 | N | Skip to the next station approach once aboard |
@@ -43,7 +44,7 @@ Each group of five new journeys includes one randomly chosen train with a singin
 
 The train waits while you are on the platform or in a doorway. Camera views from the platform are previews. Tap **Back to platform** to resume walking from the same spot. Once aboard, **Wait** stays on across camera changes until you resume or request departure.
 
-At [Spagna](https://cesaregardito.github.io/metroroma/?v=binari1&station=A09&view=passaggio), [Policlinico](https://cesaregardito.github.io/metroroma/?v=binari1&station=B09&view=passaggio) and [Castro Pretorio](https://cesaregardito.github.io/metroroma/?v=binari1&station=B10&view=passaggio), tap **Start journey** to face a level cross-passage. Watch the opposite train arrive, open its doors and depart. The cones mark the walking limit in the game. The train cycle and the positions of the openings are illustrative. This view also works at Cornelia, Baldo degli Ubaldi and every A stop from Flaminio through Furio Camillo.
+At [Spagna](https://cesaregardito.github.io/metroroma/?v=scale1&station=A09&view=scale), [Policlinico](https://cesaregardito.github.io/metroroma/?v=scale1&station=B09&view=scale) and [Castro Pretorio](https://cesaregardito.github.io/metroroma/?v=scale1&station=B10&view=scale), tap **Start journey** to start beside the stairs. Walk across the landing and through either arch back to your platform. You can watch the opposite train arrive, open its doors and depart. The cones at the far arch and the first stair mark the walking limits. The train cycle and the positions of the openings are illustrative. This view also works at Cornelia, Baldo degli Ubaldi and every A stop from Flaminio through Furio Camillo.
 
 On the platform, tap **Exits** and pick a destination. The yellow arrow tracks the direction to push the stick as you turn. Follow the platform signs through the passages and halls, then retrace your steps or tap **Platform** to return. Approaching a carriage, crossing the threshold and looking out through a window use the same six-car model.
 
@@ -53,15 +54,17 @@ The walkable area includes the platform, level passages, ticket halls and lift l
 
 Open **Station guide → Photos and plans** to inspect the references for each platform environment. The guide distinguishes drawings of platforms or sections, concourse plans, street-level drawings and locations where only photographic or descriptive evidence was verified. The models combine references from different years. Street entrances are grouped by destination and their underground connections, spacing and dimensions are approximate. These models are for exploration in the game and should not be used to plan real travel.
 
-The [Italian atlas](https://cesaregardito.github.io/metroroma/stazioni.html?v=binari1#B20) pairs each photograph with the same 3D geometry used in the simulator. Drag the scene, switch platforms, inspect an entrance or start a journey from the selected stop. Each [station record](riscontri.json) describes the evidence, changes and uncertainties. Nine entries include a platform plan or section, fourteen have concourse or access drawings and two have site plans. The other twenty-eight rely on imagery and descriptions.
+The [Italian atlas](https://cesaregardito.github.io/metroroma/stazioni.html?v=scale1#B20) pairs each photograph with the same 3D geometry used in the simulator. Drag the scene, switch platforms, inspect an entrance or start a journey from the selected stop. Each [station record](riscontri.json) describes the evidence, changes and uncertainties. Twelve entries include a platform plan, schematic or section, fourteen have concourse or access drawings and two have site plans. The other twenty-five rely on imagery and descriptions.
 
-The [poster gallery](https://cesaregardito.github.io/metroroma/stazioni.html?v=binari1#manifesti) features 47 original Roman parody ads. The poster numbers follow the original catalogue. [Start with the seven additions](https://cesaregardito.github.io/metroroma/stazioni.html?v=binari1#manifesto-57). The businesses are fictional. Posters are assigned by platform and wall position so they stay in place as you move.
+The [poster gallery](https://cesaregardito.github.io/metroroma/stazioni.html?v=scale1#manifesti) features 47 original Roman parody ads. The poster numbers follow the original catalogue. [Start with the seven additions](https://cesaregardito.github.io/metroroma/stazioni.html?v=scale1#manifesto-57). The businesses are fictional. Posters are assigned by platform and wall position so they stay in place as you move.
 
 ## Check the routes
 
 Run `node test.mjs` with Node.js 24. The tests cover automatic service in both directions on each route, stop accuracy, speed limits, manual departure, a missed stop, recovery, gallery file coverage and walking through open doors in both directions.
 
 Run `node test-boarding.mjs` to check camera previews, departure interlocks, walking off just before closing and exterior camera clearance at station portals.
+
+Run `node test-movement.mjs` to check jumping near doors, running and speed changes.
 
 Run `node test-crossings.mjs` for alignment in both directions, the cone barriers at all 15 twin-bore stations and the independent return trains.
 
@@ -72,6 +75,8 @@ Run `node test-atmosphere.mjs` for the one-in-five rotation, music and announcem
 Run `node test-stazioni.mjs` to check the station records, reference metadata, photographs, interchange at Colosseo and poster selection.
 
 ## Sources and credits
+
+The [station atlas](https://cesaregardito.github.io/metroroma/stazioni.html?v=scale1&view=scale#A09) records the available evidence for the stairs and passages at each station. The [AICAP cross-sections](https://www.associazioneaicap.com/wp-content/uploads/2019/09/PISA-1993-parte2-13Mb.pdf#page=125) show the typical central gallery. [ACOS tables 4 and 5](https://www.agenzia.roma.it/documenti/schede/relazione_monitoraggio_tpl_2022_finale.pdf#page=9) count equipment across all floors. Exact doorway spacing, travel directions and stair lengths are estimates where drawings do not show them.
 
 Inspired by [Joel Warren’s London by Rail](https://joelwarren.co.uk/london-tube-sim/). The train, cab, stations and controls are original interpretations. Architecture, scenery, signals, service patterns and timings are approximate. This is an independent simulation.
 
