@@ -1,5 +1,7 @@
 # Roma in Metro
 
+[Play Roma in Metro](https://cesaregardito.github.io/metroroma/)
+
 A browser-based 3D simulator of Rome’s Metro A, B and B1. Start at any station and drive the train or board as a passenger. The station guide pairs 53 platform environments with photographs, including separate entries for the two lines at Termini.
 
 | Service | Route | Stops |
@@ -20,12 +22,14 @@ Open [localhost:8000](http://localhost:8000/). The simulator uses JavaScript mod
 
 ## Play
 
-Choose a line and tap the departure station to set the starting point and direction. In Passenger mode, board the train to start automatic service. In Driver mode, close the doors and increase power. Bring the train to rest within 5 m of the marker on A or 10 m on B and B1 to open the doors.
+Choose a line and tap the departure station to set the starting point and direction. In Passenger mode, walk through an open door or tap **Board train** to start automatic service. You can step off at any stop. In Driver mode, close the doors and increase power. Bring the train to rest within 5 m of the marker on A or 10 m on B and B1 to open the doors.
 
 | Control | Action |
 | --- | --- |
 | Drag | Look around |
-| W / S | Walk or adjust power and braking |
+| Left joystick or W / A / S / D | Walk in the direction you choose on the platform or in a carriage |
+| Left and right arrow keys | Turn |
+| W / S in Driver mode | Adjust power and braking |
 | Space | Board or operate the doors |
 | X / H | Coast or sound the horn |
 | C / R | Cycle cameras or reset the view |
@@ -33,11 +37,11 @@ Choose a line and tap the departure station to set the starting point and direct
 | M / G | Open the map or station guide |
 | Esc | Pause |
 
-On-screen controls support touch devices. Spoken announcements use the device’s speech synthesiser when available.
+On a phone, drag the stick at bottom left with one thumb and use the other to look around. Push the stick farther to walk faster. Release it to stop. Spoken announcements use the device’s speech synthesiser when available.
 
 ## Check the routes
 
-Run `node test.mjs` with Node.js 24. The tests cover automatic service in both directions on each route, stop accuracy, speed limits, manual departure, a missed stop, recovery and gallery file coverage.
+Run `node test.mjs` with Node.js 24. The tests cover automatic service in both directions on each route, stop accuracy, speed limits, manual departure, a missed stop, recovery gallery file coverage and walking through open doors in both directions.
 
 ## Sources and credits
 

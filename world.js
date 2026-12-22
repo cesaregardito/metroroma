@@ -1,3 +1,4 @@
+import {platformWidth,fixtures} from './walking.js'
 import {Mesh,rand,clamp,mix} from './engine.js'
 import {passenger} from './passengers.js'
 import {common,finishes,sign} from './materials.js'
@@ -34,9 +35,9 @@ function bench(m,x,z,side,sculpt){
 }
 function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  let jonio=s.code==='B101',b1=s.code.length===4
- let f=s.features.join(' '),island=s.layout=='island',outside=/surface|viaduct/.test(f),wf=/wide|open-hall/.test(f)
- let edge=origin+side*1.52,wide=island?(origin-3.04)*.5:0
- let width=island?(route.separation(s.s)-3.04)*.5:wf?6.7:s.layout=='split'?4.35:4.7
+ let f=s.features.join(' '),island=s.layout=='island',outside=/surface|viaduct/.test(f)
+ let edge=origin+side*1.52
+ let width=platformWidth(route,s)
  let back=edge+side*width,front=edge+side*.4,center=(back+edge)/2
  let x=(n)=>edge+side*n,light=outside?1.13:1
  let wall=(x,y,j,w,h,texture,l=1)=>m.side(x,y,j+side*w*.5,j-side*w*.5,h,texture,l)
@@ -133,22 +134,21 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   m.flat(4.95,x(-.65),x(width+.26),0,d,t.ceil,1.14,1,2)
   m.box(x(-.62),4.93,d/2,.14,.36,d,'#a8a398')
  }
- if((!jonio&&!/center-columns|dark-piers|centre-pillars|navy-mosaic/.test(f)&&/columns|pillars|piers|mosaic|light-boxes|twin-canopies|surface|orange/.test(f))||island){
-  let px=x(width-(island?.73:1.25))
-  let mat=s.code=='B08'||s.code=='B22'?'#ad3429':f.includes('mosaic')?a.mosaic[index%3]:f.includes('orange')?'#cf511d':f.includes('red-pillars')||s.code=='B08'?'#9e3026':t.column
-  pillar(m,px,d*.81,1.08,4.03,/wide|mosaic|pillars/.test(f)?.69:.49,mat,/round/.test(f))
-  if(f.includes('double-stripe'))for(let dy of [1.71,2.63])m.box(px,dy,d*.81,.71,.18,.71,'#666764')
-  if(f.includes('blue')&&f.includes('orange'))pillar(m,px,1,1.08,3.66,.47,'#21557c',false)
- }
- if(island&&index%5===1&&!other){
-  for(let n=0;n<16;n++)m.box(back,1.07,d*.31+n*.28,2.35,.18*n+.1,.288,a.stone)
-  for(let b of [-1,1])m.box(back+1.2*b,1.07,d*.5,.14,1.26,d*.5,'#929596')
- }
- if(index%2==0){
-  if(/stone-benches/.test(f)){
-   m.box(x(width-.55),1.45,2.2,.51,.12,2.54,'#bdb7aa')
-   for(let v of [1.32,3.08])m.box(x(width-.55),1.08,v,.47,.37,.16,'#86837e')
-  }else bench(m,x(width-.71),2.38,side,f.includes('sculpted'))
+ for(const item of fixtures(route,s,index,d,seed,other)){
+  const {kind,x:px,z,w,k}=item
+  if(kind==='pillar'){
+   let mat=s.code=='B08'||s.code=='B22'?'#ad3429':f.includes('mosaic')?a.mosaic[index%3]:f.includes('orange')?'#cf511d':f.includes('red-pillars')?'#9e3026':t.column
+   pillar(m,px,z,1.08,4.03,w,mat,/round/.test(f))
+   if(f.includes('double-stripe'))for(let dy of [1.71,2.63])m.box(px,dy,z,.71,.18,.71,'#666764')
+  }else if(kind==='blue')pillar(m,px,z,1.08,3.66,w,'#21557c',false)
+  else if(kind==='stairs'){
+   for(let n=0;n<16;n++)m.box(px,1.07,d*.31+n*.28,2.35,.18*n+.1,.288,a.stone)
+   for(let b of [-1,1])m.box(px+1.2*b,1.07,z,.14,1.26,d*.5,'#929596')
+  }else if(kind==='stone'){
+   m.box(px,1.45,z,w,.12,2.54,'#bdb7aa')
+   for(let v of [1.32,3.08])m.box(px,1.08,v,.47,.37,.16,'#86837e')
+  }else if(kind==='bench')bench(m,px,z,side,f.includes('sculpted'))
+  else if(kind==='person')people(m,px,z,k)
  }
  let ly=outside?4.66:4.12
  for(let a1 of (jonio?[.53]:[.67,width-.82])){
@@ -166,9 +166,6 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   m.front(z-.061,3.36,mid-1.07,mid+1.07,.52,sgn,1.13)
   m.front(z+.061,3.36,mid+1.07,mid-1.07,.52,sgn,1.13)
  }
- let n=rand(seed+990)
- if(n>.25&&index<total-(route.line=='A'?1:3))people(m,x(1.04+rand(seed+3)*.65),d*.35,seed+7)
- if(n>.73&&index<total-(route.line=='A'?1:3))people(m,x(1.87),d*.14,seed+1)
  if(!outside&&!island&&(index==0||index==total-1)){
   let z=index===0?.025:d-.025
   m.front(z,1.06,edge,back,3.54,t.wall,.7)

@@ -232,3 +232,23 @@ body.running{--g:clamp(16px,2.12vw,38px);--edge:clamp(15px,2.8vh,36px)}
 .viewphoto span{position:absolute;right:9px;bottom:9px;width:36px;height:36px;border-radius:50%;background:#12161bce;display:grid;place-items:center}
 .expanded .photo{max-height:calc(90dvh - 274px)}
 .expanded .viewphoto{cursor:zoom-out}
+/* A fixed base gives the left thumb a reliable centre, even across a doorway. */
+#sim{--pad:clamp(100px,29vmin,136px);--pad-x:max(calc(var(--g) + 8px),env(safe-area-inset-left));--pad-y:calc(var(--edge) + env(safe-area-inset-bottom) + 9px)}
+#joystick{position:absolute;left:var(--pad-x);bottom:var(--pad-y);width:var(--pad);height:var(--pad);border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab;background:radial-gradient(circle,#15192155 0 44%,#0a0f1982 45% 100%);border:1.5px solid #ffffff85;box-shadow:0 3px 15px #0004,inset 0 0 0 4px #ffffff0f;display:grid;place-items:center}
+#joystick svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.6;opacity:.85;pointer-events:none}
+#thumb{width:39%;aspect-ratio:1;border-radius:50%;background:linear-gradient(165deg,#fffffff5,#dce1e8ed);border:1px solid #fff;box-shadow:0 2px 6px #0007,inset 0 -3px 3px #1c263420;pointer-events:none;transition:transform .11s ease-out}
+#joystick.held{cursor:grabbing;border-color:#fff;background-color:#0a0d1644}
+#joystick.held #thumb{transition:none;background:var(--line);border:2px solid white}
+#joystick:not([hidden])~#speed{bottom:calc(var(--pad-y) + var(--pad) + 11px);left:var(--pad-x);pointer-events:none;padding:6px 9px;gap:7px}
+#joystick:not([hidden])~#speed strong{font-size:21px}
+#joystick:not([hidden])~#speed small{font-size:12px}
+#joystick:not([hidden])~#speed .limit{width:33px;height:33px;font-size:15px;border-width:3px}
+#joystick:not([hidden])~#controls{max-width:calc(100% - var(--pad-x) - var(--pad) - var(--g) - 12px)}
+@media(max-height:500px) and (orientation:landscape){
+ #sim{--pad:clamp(90px,30dvh,124px);--pad-y:calc(14px + env(safe-area-inset-bottom))}
+ #joystick:not([hidden])~#speed{bottom:var(--pad-y);left:calc(var(--pad-x) + var(--pad) + 14px)}
+ #joystick:not([hidden])~#controls{max-width:calc(100% - var(--pad-x) - var(--pad) - var(--g) - 133px)}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #hint{bottom:calc(var(--pad-y) + var(--pad) + 76px);max-width:88vw}
+}

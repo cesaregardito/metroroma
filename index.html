@@ -5,7 +5,7 @@
 <meta name="description" content="Explore Rome’s Metro A, B and B1 in an interactive 3D rail simulator. Drive from the cab, ride as a passenger, or visit the stations in photographs.">
 <meta name="theme-color" content="#101215">
 <link rel="icon" href="mark.svg"><link rel="preload" href="display.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="design.css?v=walk1">
 </head><body>
 <div id="home">
   <img id="scene" src="A.webp" alt="">
@@ -37,6 +37,10 @@
  <canvas id="cab" hidden></canvas>
  <button id="hud" data-a="map"><span class="badge"></span><span class="stop"><span id="eyebrow"></span><strong id="station"></strong><small id="meta"></small></span><i data-i="map"></i><span id="progress"><b></b></span></button>
  <div id="hint"></div><div id="toolbar"></div>
+ <div id="joystick" hidden role="group" aria-label="Walk in any direction. Drag the stick, or use W A S D." title="Drag to walk">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M46 14l4-4 4 4 M86 46l4 4-4 4 M46 86l4 4 4-4 M14 46l-4 4 4 4"/></svg>
+  <div id="thumb"></div>
+ </div>
  <div id="controls"></div><div id="speed"></div>
  <div id="end" hidden></div>
 </div>
@@ -48,5 +52,5 @@
 </nav>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div id="modal"></div></dialog>
 <div id="error" hidden></div>
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?v=walk1"></script>
 </body></html>

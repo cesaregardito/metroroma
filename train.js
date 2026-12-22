@@ -1,3 +1,4 @@
+import {nearestCar} from './walking.js'
 import {Mesh,clamp} from './engine.js'
 import {fleet} from './materials.js'
 const black='#1e2228',silver='#d5d5cf',edge='#636e76',red='#bc1822'
@@ -119,6 +120,7 @@ export class Train{
   this.lead=shell(t,false,true,a.board,route.line)
   this.next=shell(t,false,false,a.board,route.line)
   this.interior=shell(t,true,true,a.board,route.line)
+  this.middle=shell(t,true,false,a.board,route.line)
   this.shut=leaves(t,0,1,false)
   let tp=fleet(route.line,route.first,route.line=='A'?317:411)
   this.opposite=shell(tp,false,true,a.board,route.line)
@@ -126,17 +128,24 @@ export class Train{
  draw(g,game){
   let r=this.r,s=game.s,mode=game.view,st=r.closest(s),inner=mode=='car'
   if(mode!='front'&&mode!='cab'){
-   if(this.last!==game.door||this.side!==st.side||this.inner!==inner){
-    this.doors=leaves(this.tx,game.door,st.side,inner)
-    this.last=game.door;this.side=st.side;this.inner=inner
+   if(this.last!==game.door||this.side!==st.side){
+    this.doors=leaves(this.tx,game.door,st.side,false)
+    this.innerDoors=leaves(this.tx,game.door,st.side,true)
+    this.tailDoors=leaves(this.tx,game.door,-st.side,false)
+    this.tailInside=leaves(this.tx,game.door,-st.side,true)
+    this.last=game.door;this.side=st.side
    }
-   for(let j=0;j<(inner?1:6);j++){
+   const walker=game.walker
+   const nearDoor=mode==='platform'&&Math.abs(walker.x)<3.15&&game.door>0
+   const current=inner?walker.car:nearDoor?nearestCar(walker.z+game.at.s-s):-1
+   for(let j=0;j<6;j++){
+    if(inner&&j!==current)continue
     let d=s+45-18*j,p=r.pos(d)
     if(j==5)p.yaw+=Math.PI
     let l=inner||r.open(d)||Math.abs(d-r.closest(d).s)<r.half+3?1:.49
-    g.draw(j==0?inner?this.interior:this.lead:j==5?this.lead:this.next,p,l)
-    if(j==5&&game.door>0)g.draw(leaves(this.tx,game.door,-st.side,false),p,l)
-    else g.draw(this.doors,p,l)
+    const inside=j===current,end=j===0||j===5
+    g.draw(inside?(end?this.interior:this.middle):(end?this.lead:this.next),p,l)
+    g.draw(j===5?(inside?this.tailInside:this.tailDoors):(inside?this.innerDoors:this.doors),p,l)
    }
   }
   let opp=game.opposite

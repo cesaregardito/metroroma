@@ -37,3 +37,46 @@ for(let key of ['A','B','B1'])for(let rev of [false,true]){
  assert.equal(u.index,1)
  assert.equal(u.at.code,r.stops[1].code)
 }
+
+// Walk every open passenger door in both directions. Check that the camera
+// crosses the gap without jumping and the doors cannot close on the walker.
+let passages=0
+for(const key of ['A','B','B1'])for(const reverse of [false,true]){
+ const route=new Route(network,shapes,key,reverse)
+ for(let i=0;i<route.stops.length;i++){
+  const u=new Service(route,i,false,audio),w=u.walker,side=u.at.side
+  const {x,z}=w
+  w.step(u,0,0)
+  assert.equal(w.x,x);assert.equal(w.z,z)
+  w.bearing=0
+  for(let n=0;n<40;n++)w.move(u,0,1,.05)
+  assert(w.z<=route.half-.5&&w.z>=z)
+  w.x=side*2;w.z=0
+  for(let n=0;n<10;n++)w.move(u,-side,0,.05)
+  assert.equal(u.view,'platform')
+  assert(Math.abs(w.x)>=1.77)
+  if(u.ended)continue
+  for(let car=0;car<6;car++)for(const dz of [-6,-2,2,6]){
+   const platformZ=45-18*car+dz
+   w.x=side*2.08;w.z=platformZ
+   for(const direction of [-1,1]){
+    for(let n=0;n<30;n++){
+     const a=u.camera()
+     w.step(u,side*direction*.04,0)
+     const b=u.camera()
+     assert(Math.hypot(a.x-b.x,a.z-b.z)<.06)
+     assert(Math.cos(a.yaw-b.yaw)>.99999)
+     if(u.inDoor){
+      u.timer=8;u.update(.02)
+      assert.equal(u.state,'dwell')
+     }
+    }
+    assert.equal(u.view,direction===-1?'car':'platform')
+    assert.equal(w.car,car)
+    assert.equal(w.z,direction===-1?dz:platformZ)
+   }
+   passages++
+  }
+ }
+}
+console.log('Open doors tested in both directions:',passages)

@@ -1,8 +1,8 @@
 import {Renderer,clamp} from './engine.js'
 import {assemble,Route,lineColors as colors} from './route.js'
-import {Service} from './service.js'
-import {Train} from './train.js'
-import {World} from './world.js'
+import {Service} from './service.js?v=walk1'
+import {Train} from './train.js?v=walk1'
+import {World} from './world.js?v=walk1'
 import {Sound} from './sound.js'
 import {cab} from './cab.js'
 import {icon} from './icons.js'
@@ -47,7 +47,7 @@ async function init(){
  dialog.addEventListener('click',e=>{if(e.target===dialog)close()})
 }
 function play(){
- close()
+ resetInput();close()
  selectHome()
  engine=engine||new Renderer($('#world'))
  let route=new Route(net,shapes,line,reverse)
@@ -62,11 +62,11 @@ function play(){
  document.body.classList.add('running')
  show('#home',false);show('#sim',true);show('#pause',true)
  controlKey='';lastTime=performance.now();dirty=true
- if(helpful)game.note(driver?'Close doors to depart':'Drag to look around',5)
+ if(helpful)game.note(driver?'Close doors to depart':(matchMedia('(pointer:coarse)').matches?'Left stick to walk · Drag to look':'WASD to walk · Drag to look'),5)
  window.cancelAnimationFrame(timer);timer=requestAnimationFrame(loop)
 }
 function home(){
- close();window.cancelAnimationFrame(timer)
+ resetInput();close();window.cancelAnimationFrame(timer)
  if(game){start=net[line].findIndex(x=>x.code===game.at.code)}
  game=world=train=null;audio.update({paused:true})
  show('#home',true);show('#sim',false);show('#pause',false);document.body.classList.remove('running')
@@ -74,7 +74,7 @@ function home(){
 }
 function modal(name,title,content,wide=false){
  currentModal=name
- if(game){audio.update({paused:true});keys.clear();drag=null}
+ if(game){audio.update({paused:true});resetInput()}
  dialog.classList.toggle('wide',wide)
  $('#modal').innerHTML='<header><h2 id="dialogTitle">'+title+'</h2><button class="iconbtn" data-a="close" aria-label="Close">'+icon('close')+'</button></header><div class="content">'+content+'</div>'
  if(!dialog.open)dialog.showModal()
@@ -189,11 +189,11 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <h3>Passenger</h3><p>Walk along the platform with W and S or the on-screen controls. Select Board train to depart. The train calls at every station. Step off during a stop to explore, then board again to continue.</p>
+ <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
  <p>Use assisted driving to let the train drive itself. In either mode, Skip goes to the approach to the next station.</p>
  <div class="row rule"><span>Look around · zoom</span><b>Drag · wheel</b></div>
- ${[['Walk or change power','W / S'],['Board or doors','Space'],['Change camera','C'],['Reset view','R'],['Next approach','N'],['Horn','H'],['Map','M'],['Station photo','G'],['Pause','Esc']].map(([t,k])=>'<div class="row">'+t+'<kbd>'+k+'</kbd></div>').join('')}
+ ${[['Walk','W A S D'],['Turn','← / →'],['Change power','W / S'],['Board or doors','Space'],['Change camera','C'],['Reset view','R'],['Next approach','N'],['Horn','H'],['Map','M'],['Station photo','G'],['Pause','Esc']].map(([t,k])=>'<div class="row">'+t+'<kbd>'+k+'</kbd></div>').join('')}
  <button class="secondary" data-a="credits">About the reconstruction</button></div>`)
 }
 function credits(){
@@ -280,8 +280,6 @@ function action(a){
   case 'less':u.adjust(-.25);break
   case 'neutral':u.power=0;break
   case 'brake':if(u.state=='run')u.power=-1;break
-  case 'walkf':walk(3.5);break
-  case 'walkb':walk(-3.5);break
   case 'skip':u.skip();break
   case 'hold':u.holds=!u.holds;u.timer=0;break
   case 'retry':u.retry();break
@@ -296,6 +294,8 @@ function controls(u){
  let key=[u.view,u.state,u.holds,u.assist,u.index,u.rate,ready&&u.stopped,u.next?.name].join('|')
  if(controlKey===key)return
  controlKey=key
+ show('#joystick',u.onFoot)
+ if(!u.onFoot)releaseStick()
  $('#toolbar').innerHTML=btn('camera','camera',views[u.view],'ctrl','Camera')+btn('gallery','image','','ctrl','Station guide')+
  (u.driver?btn('horn','horn','','ctrl','Horn'):'')+btn('rate','',u.rate+'×','ctrl','Simulation speed')+
  (u.next?btn('skip','skip','','ctrl','Skip to next approach'):'')
@@ -309,7 +309,7 @@ function controls(u){
   (manual.length?'<p>'+manual.length+(manual.length===1?' manual stop · ':' manual stops · ')+(manual.reduce((a,b)=>a+b.error,0)/manual.length).toFixed(1)+' m mean error<br>'+Math.round(manual.reduce((a,b)=>a+b.limit,0))+' s over limit</p>':'')+
   btn('turn','swap','Return journey','hot')+btn('leave','doors','Step onto platform','secondary')+btn('home','','Main menu','secondary')+'</div>';show('#end',true)
  }else if(foot){
-  c+=btn('walkf','back','','ctrl','Walk along platform')+btn('walkb','next','','ctrl','Walk back')+(u.ended?btn('turn','swap','Return trip','primary'):btn('enter','train','Board train','primary'))
+  c+=(u.ended?btn('turn','swap','Return trip','primary'):btn('enter','train','Board train','primary'))
  }else if(u.driver){
   c+=btn('assist','wheel',u.assist?'Manual':'Assist','ctrl',u.assist?'Take control':'Assisted driving')
   if(stop||ready&&u.stopped)c+=btn('enter','doors',stop?'Close doors':'Open doors','primary')
@@ -318,7 +318,7 @@ function controls(u){
   c+=btn('leave','doors','Step off')+btn('hold',u.holds?'play':'pause',u.holds?'Resume':'Wait')+btn('enter','play','Depart','primary')
  }else if(ready)c+=btn('cycle','camera','Change view')
  $('#controls').innerHTML=c
- $('#speed').innerHTML=foot?'<div><strong style="font-size:18px">Platform</strong><small>Walk · W / S</small></div>':'<div><strong id="kmh"></strong><small>km/h</small></div><b class="limit"></b>'
+ $('#speed').innerHTML=foot?'':'<div><strong id="kmh"></strong><small>km/h</small></div><b class="limit"></b>'
 }
 function hud(u,cam){
  controls(u)
@@ -334,6 +334,7 @@ function hud(u,cam){
  let title=''
  if($('#notch'))$('#notch').textContent=u.power==0?'Coasting':(u.power<0?'Brake ':'Power ')+Math.round(Math.abs(u.power)*100)+'%'
  if(u.state=='closing')title='Stand clear of the doors'
+ else if(u.inDoor)title='Step clear of the doorway'
  else if(u.hintEnd>u.elapsed)title=u.hint
  else if(u.state=='dwell'&&!foot&&!u.ended){
   title=u.driver&&!u.assist?'Doors open':u.holds?'Waiting at station':'Departure in '+Math.ceil(7-u.timer)+' s'
@@ -344,22 +345,49 @@ function hud(u,cam){
  show('#cab',u.view=='cab')
  if(u.view=='cab')cab($('#cab'),{speed:u.v*3.6,limit:u.limit,power:u.power,distance:u.dist,doors:u.door>.01,tunnel:u.tunnel,line,destination:u.r.dest,station:u.target.name})
 }
-function walk(amount){
- let u=game
- if(u.view=='platform')u.walk=clamp(u.walk-amount,-u.r.half-58,u.r.half-60)
- else if(u.view=='car')u.walk=clamp(u.walk+amount,-7.7,6.6)
+// Capture one pointer per control. The stick stays mounted across door crossings.
+const stick=$('#joystick'),thumb=$('#thumb')
+let stickId=null,stickX=0,stickY=0,originX=0,originY=0,reach=1
+function releaseStick(e){
+ if(e&&e.pointerId!==stickId)return
+ if(stickId!==null&&stick.hasPointerCapture(stickId))stick.releasePointerCapture(stickId)
+ stickId=null;stickX=stickY=0;stick.classList.remove('held');thumb.style.transform=''
  dirty=true
 }
+function resetInput(){
+ keys.clear();drag=null;releaseStick()
+ if(game)game.walker.speed=0
+}
+function steer(e){
+ if(e.pointerId!==stickId)return
+ const x=e.clientX-originX,y=e.clientY-originY
+ const l=Math.hypot(x,y),range=Math.min(1,l/reach),mag=clamp((range-.09)/.91)
+ const a=x/(l||1),b=y/(l||1)
+ stickX=a*mag;stickY=-b*mag
+ thumb.style.transform='translate('+a*range*reach+'px,'+b*range*reach+'px)'
+}
+stick.onpointerdown=e=>{
+ if(!game?.onFoot||dialog.open||stickId!==null||e.button!==0)return
+ e.preventDefault()
+ const box=stick.getBoundingClientRect()
+ originX=box.left+box.width/2;originY=box.top+box.height/2;reach=box.width*.31
+ stickId=e.pointerId;stick.setPointerCapture(stickId);stick.classList.add('held')
+ steer(e)
+}
+stick.onpointermove=steer
+stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=releaseStick
+stick.oncontextmenu=e=>e.preventDefault()
 function loop(t){
  let u=game;if(!u)return
  timer=requestAnimationFrame(loop)
  let dt=clamp((t-lastTime)/1000,0,.26);lastTime=t
  if(dialog.open||document.hidden)return
- if(keys.has('KeyA')||keys.has('ArrowLeft')){u.pan-=dt*1.6;dirty=true}
- if(keys.has('KeyD')||keys.has('ArrowRight')){u.pan+=dt*1.6;dirty=true}
- if(!u.driver||u.ended&&u.view==='platform'){
-  if(keys.has('KeyW')||keys.has('ArrowUp'))walk(dt*4)
-  if(keys.has('KeyS')||keys.has('ArrowDown'))walk(-dt*4)
+ if(keys.has('ArrowLeft')||(!u.onFoot&&keys.has('KeyA'))){u.pan-=dt*1.6;dirty=true}
+ if(keys.has('ArrowRight')||(!u.onFoot&&keys.has('KeyD'))){u.pan+=dt*1.6;dirty=true}
+ if(u.onFoot){
+  const right=stickX+Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
+  const forward=stickY+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
+  if(u.walker.move(u,right,forward,Math.min(dt,.13))){dirty=true;u.hintEnd=0}
  }
  let state=u.state,s=u.s
  u.update(dt*u.rate)
@@ -367,7 +395,7 @@ function loop(t){
  let cam=u.camera()
  if(Math.abs(u.opposite-u.s)<260||state!=u.state||s!=u.s||u.state=='opening'||u.state=='closing')dirty=true
  if(dirty||t-lastRender>500){
-  engine.begin(cam,u.r.open(cam.s)?'#a6d7ef':'#11141d',!!(u.v>.01||drag||keys.size))
+  engine.begin(cam,u.r.open(cam.s)?'#a6d7ef':'#11141d',!!(u.v>.01||drag||keys.size||stickId!==null))
   world.render(engine,cam.s);train.draw(engine,u);engine.end()
   lastRender=t;dirty=false
  }
@@ -378,7 +406,7 @@ window.addEventListener('keydown',e=>{
  if(!game){if(e.code=='KeyM'&&net){setG();map()}return}
  if(e.code=='Tab'||e.code=='Enter')return
  let key=e.code
- if(key==='Space'||key.startsWith('Arrow'))e.preventDefault()
+ if(key==='Escape'||key==='Space'||key.startsWith('Arrow'))e.preventDefault()
  keys.add(key)
  if(e.repeat&&!(driver&&['KeyW','KeyS','ArrowUp','ArrowDown'].includes(key)))return
  let mapKey={Space:'enter',KeyH:'horn',KeyC:'cycle',KeyN:'skip',KeyR:'reset',Escape:'pause',KeyP:'pause',KeyX:'neutral'}
@@ -387,15 +415,19 @@ window.addEventListener('keydown',e=>{
  if(key=='KeyG'||key=='KeyM'){setG();key=='KeyG'?gallery():map()}
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
-window.addEventListener('resize',()=>{dirty=true})
-window.addEventListener('blur',()=>{keys.clear();drag=null})
+window.addEventListener('resize',()=>{resetInput();dirty=true})
+window.addEventListener('blur',resetInput)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!dialog.open)pause()})
 let canvas=$('#world')
-canvas.onpointerdown=e=>{if(!game)return;drag=[e.clientX,e.clientY,game.pan,game.tilt];canvas.setPointerCapture(e.pointerId)}
-canvas.onpointermove=e=>{if(!game||!drag)return
+canvas.onpointerdown=e=>{
+ if(!game||drag||dialog.open)return
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,pan:game.pan,tilt:game.tilt}
+ canvas.setPointerCapture(e.pointerId)
+}
+canvas.onpointermove=e=>{if(!game||e.pointerId!==drag?.id)return
  let k=1.69/(Math.min(innerHeight,innerWidth)*game.zoom)
- game.pan=drag[2]-(e.clientX-drag[0])*k;game.tilt=clamp(drag[3]+(e.clientY-drag[1])*k,-1,1);dirty=true}
-canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;dirty=true}
+ game.pan=drag.pan-(e.clientX-drag.x)*k;game.tilt=clamp(drag.tilt+(e.clientY-drag.y)*k,-1,1);dirty=true}
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===drag?.id){drag=null;dirty=true}}
 canvas.ondblclick=()=>action('reset')
 canvas.onwheel=e=>{e.preventDefault();game.zoom=clamp(game.zoom*Math.exp(-e.deltaY*.001),.64,1.9);dirty=true}
 init().catch(report)
