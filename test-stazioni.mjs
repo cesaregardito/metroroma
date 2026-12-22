@@ -10,11 +10,13 @@ assert.equal(stations.length,53)
 assert.deepEqual(new Set(Object.keys(notes)),new Set(stations.map(s=>s.code)))
 const retired=new Set([3,10,11,12,30,33,37,42,47,50])
 const catalogue=Array.from({length:50},(_,i)=>i+1).filter(n=>!retired.has(n))
+catalogue.push(57,58,62,66,71,76,77)
 assert.deepEqual(campaign.map(ad=>ad[4]),catalogue)
+assert.equal(campaign.at(-1)[1].replace('|',' ').toLowerCase(),"cinque euro dotto'")
 for(const field of [0,1])assert.equal(new Set(campaign.map(ad=>ad[field])).size,catalogue.length)
 for(const [brand,headline,sub,kind,number] of campaign){
  assert(brand&&headline&&kind)
- assert.equal(sub==='',number===13)
+ assert.equal(sub==='',number===13||number===77)
  assert(headline.split('|').length<=2)
 }
 const count={}

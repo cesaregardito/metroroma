@@ -42,7 +42,14 @@ export const campaign=[
  ['Consorzio dei Sette Colli','TUTTA|DISCESA.','Al ritorno. Forse.','bike',45],
  ['Noleggio Lungotevere','SCORRI|VELOCE.','Sei il fiume.','river',46],
  ['Tour Monte Mario','CHE FAI|A CAPODANNO?','Prenota ora.','sun',48],
- ['Servizio Giardini','L’ERBA|È ALTA?','Noleggia un cinghiale.','boar',49]
+ ['Servizio Giardini','L’ERBA|È ALTA?','Noleggia un cinghiale.','boar',49],
+ ['Trattoria Da Nonna','AUTENTICA|CUCINA ROMANA.','How many people?','trattoria',57],
+ ['Fritti da Remo','DUE SUPPLÌ','mentre decidiamo quanti supplì.','suppli',58],
+ ['Cicli Porta Portese','RITROVA LA|TUA BICICLETTA.','Ogni domenica mattina.','market',62],
+ ['Erasmus Tor Vergata','SEI MESI|A ROMA.','Magari un giorno riesci pure a vederla.','graduate',66],
+ ['Galateo Prati','IMPARA A|DARE DEL LEI.','Li mortacci Sua.','manners',71],
+ ['Clinica Ostetrica Olimpico','«È MASCHIO|O FEMMINA?»','«È della Roma.»','newborn',76],
+ ['Parcheggi Cortesia',"CINQUE EURO|DOTTO'",'','tip',77]
 ]
 
 // Ink, paper and two spot colours. The same artwork is printed on the
@@ -68,6 +75,101 @@ function art(c,kind,[k,p,a,b],n){
   line(k,4,[94*x,-54],[109*x,-65]);line(k,4,[101*x,-40],[119*x,-45])
  }
  switch(kind){
+ case 'trattoria':{
+  // A silver cloche on a checked tablecloth.
+  box(-106,28,212,59,white)
+  for(let i=0;i<11;i++)for(let j=0;j<3;j++)
+   box(-106+i*19.25,28+j*19.6,19.5,20,[[white,'#f9a886'],['#f9a886','#bd3826']][i%2][j%2])
+  circ(0,-66,13,dark);circ(0,-66,6,white)
+  path(dark,'M-90 17A90 77 0 0 1 90 17Z')
+  path('#8db6bc','M-83 12A83 66 0 0 1 83 12Z')
+  path(white,'M-74 7Q-71-37-23-44Q-50-24-51 7Z')
+  box(-108,16,216,14,dark,7);box(-96,19,183,4,white,2)
+  for(const x of [-45,40])line(k,5,[x,-64],[x-8,-76],[x,-89])
+  break
+ }
+ case 'suppli':{
+  c.rotate(-.43)
+  const crust=(x,y)=>{
+   box(x,y,81,69,'#7c301c',[8,35,35,8])
+   box(x+3,y+3,72,54,'#e57420',[6,27,27,6])
+   for(let j=0;j<15;j++)circ(x+9+(j*13)%53,y+10+(j*11)%37,2+j%3,'#ffb438')
+   box(x,y+5,16,56,'#ffcf6e',8)
+  }
+  for(const y of [-12,0,13])line(white,6,[-41,y],[0,y+3],[39,y])
+  for(const side of [-1,1]){
+   c.save();c.scale(side,1);crust(33,-35);box(28,-18,14,36,white,7);c.restore()
+  }
+  for(const [x,y] of [[-53,45],[-38,59],[35,52],[72,42]])circ(x,y,4,'#af421c')
+  break
+ }
+ case 'market':{
+  for(const x of [-64,64]){
+   circ(x,35,44,dark);circ(x,35,36,white)
+   for(let j=0;j<10;j++)line('#91afb4',2,[x,35],[x+36*Math.sin(turn*j/10),35+36*Math.cos(turn*j/10)])
+   circ(x,35,6,dark)
+  }
+  line(dark,7,[-64,35],[-26,-22],[0,35],[-64,35])
+  line(dark,7,[0,35],[40,-31],[-26,-22],[-34,-41])
+  line(dark,7,[64,35],[27,-63],[52,-69])
+  box(-54,-47,39,11,a,5);circ(0,35,10,a);line(dark,4,[0,35],[10,49],[18,49])
+  line(dark,3,[47,-66],[81,-50])
+  c.translate(81,-50);c.rotate(-.36)
+  path('#da3928','M0-6L23 10V57H-23V10Z')
+  circ(0,7,4,white);type('€',-1,47,38,white)
+  break
+ }
+ case 'graduate':
+  for(let j=0;j<3;j++){
+   const x=-74+(j%2)*18,y=13+j*23
+   box(x,y,136,23,j===1?'#bd3729':dark,7)
+   box(x+10,y+6,127,11,white,3)
+  }
+  path(dark,'M-59-52H58V-7Q0 21-59-7Z')
+  path(white,'M-106-52L0-85L106-52L0-17Z')
+  path(dark,'M-110-58L0-93L110-58L0-24Z')
+  line('#f4a619',5,[0,-58],[80,-34],[80,11])
+  circ(0,-58,7,'#f4a619');circ(80,10,7,'#f4a619')
+  path('#f4a619','M80 9L69 43H91Z')
+  break
+ case 'manners':
+  path(dark,'M-63-93H63L52-25H-52Z')
+  box(-55,-47,110,19,'#b53529');box(-88,-31,176,12,dark,6)
+  circ(35,10,25,dark);circ(35,10,20,'#a8d7dc')
+  line(white,5,[28,9],[39,-1]);line(dark,3,[60,12],[71,54],[90,69])
+  for(const side of [-1,1]){
+   c.save();c.scale(side,1)
+   path(dark,'M-2 38Q7 17 34 32Q61 48 78 28Q76 63 26 55Q7 51-2 38Z')
+   path('#b53529','M0 78L41 58V99Z');c.restore()
+  }
+  box(-11,67,22,22,dark,5)
+  break
+ case 'newborn':{
+  const red='#9b182c',gold='#ffb817'
+  circ(0,17,76,white)
+  box(-65,-25,130,128,white,65)
+  circ(0,-17,61,'#f2ad78')
+  for(const x of [-23,23]){
+   line(dark,4,[x-7,-11],[x,-7],[x+7,-11])
+   circ(x*1.6,2,7,'#e58867')
+  }
+  circ(0,13,14,white);circ(0,13,9,red);circ(0,13,5,gold)
+  circ(0,-97,16,gold)
+  path(red,'M-64-30Q-54-101 0-90Q54-101 64-30Z')
+  box(-69,-56,138,26,gold,10);box(-69,-48,138,11,red)
+  path(gold,'M-64 23L46 80L28 96L-60 49Z')
+  path(red,'M62 15L-47 75L-30 93L64 41Z')
+  break
+ }
+ case 'tip':
+  box(-95,-78,119,118,white,12);box(-89,-72,107,106,'#155689',7)
+  type('P',-38,17,101,white)
+  c.translate(35,28);c.rotate(-.17)
+  box(-76,-44,153,95,dark,9);box(-71,-39,143,85,'#4b967b',5)
+  box(-62,-31,125,69,'#d7e4ba',4)
+  for(const x of [-60,61])for(const y of [-28,35])circ(x,y,13,'#4b967b')
+  type('5€',-2,24,66,dark)
+  break
  case 'car':case 'bus':{
   const bus=kind==='bus'
   if(bus){

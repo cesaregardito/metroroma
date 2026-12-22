@@ -2,7 +2,7 @@ import {Renderer,clamp} from './engine.js'
 import {assemble,Route,lineColors as colors} from './route.js?v=roma50'
 import {Service} from './service.js?v=roma50'
 import {Train} from './train.js?v=roma50'
-import {World} from './world.js?v=roma40'
+import {World} from './world.js?v=roma47'
 import {Sound} from './sound.js?v=folla1'
 import {concertDraw} from './atmosphere.js'
 import {cab} from './cab.js'
@@ -198,7 +198,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=roma40#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=roma40#manifesti','40 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=roma47#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=roma47#manifesti','47 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -252,7 +252,7 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=roma40','Foto e modelli delle stazioni')} · ${link('./stazioni.html?v=roma40#manifesti','40 manifesti romani')}</p>
+ <p>${link('./stazioni.html?v=roma47','Foto e modelli delle stazioni')} · ${link('./stazioni.html?v=roma47#manifesti','47 manifesti romani')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>Listen for a busker on one train in five. The original, synthesised song is loudest in the third carriage, near the portable speaker. Board train takes you there on these journeys.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>

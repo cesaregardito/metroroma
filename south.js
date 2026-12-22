@@ -1,4 +1,4 @@
-import {poster} from './manifesti.js?v=roma40'
+import {poster} from './manifesti.js?v=roma47'
 import {sign} from './materials.js?v=roma50'
 import {texture,rand} from './engine.js'
 

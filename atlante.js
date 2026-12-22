@@ -1,7 +1,7 @@
 import {Renderer} from './engine.js'
-import {World} from './world.js?v=roma40'
+import {World} from './world.js?v=roma47'
 import {Route,assemble,lineColors} from './route.js?v=roma50'
-import {campaign,printPoster} from './manifesti.js?v=roma40'
+import {campaign,printPoster} from './manifesti.js?v=roma47'
 
 const el=id=>document.getElementById(id)
 const canvas=el('model'),dialog=el('lightbox')
@@ -93,7 +93,7 @@ function view(){
  }
  el('gate').hidden=!portal
  const terminal=stop===route.stops.at(-1)
- el('play').href='./?v=roma40&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')
+ el('play').href='./?v=roma47&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')
  el('flip').textContent='Altro lato ⇄'
  el('platform').setAttribute('aria-pressed',!portal)
  el('exit').setAttribute('aria-pressed',portal)
@@ -186,7 +186,9 @@ dialog.onkeydown=e=>{
  }
 }
 async function navigate(){
- const code=location.hash.slice(1),ads=code==='manifesti'
+ const code=location.hash.slice(1)
+ const selected=campaign.findIndex(ad=>code==='manifesto-'+ad[4])
+ const ads=code==='manifesti'||selected>=0
  dialog.close()
  el('stations').hidden=true
  el('ads').hidden=!ads
@@ -198,6 +200,10 @@ async function navigate(){
  if(ads){
   document.title=campaign.length+' manifesti · Roma in metro'
   gallery()
+  if(selected>=0){
+   el('grid').children[selected].scrollIntoView({block:'center'})
+   showAd(selected)
+  }
   return
  }
  try{

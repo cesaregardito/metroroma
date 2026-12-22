@@ -1,11 +1,11 @@
-import {poster} from './manifesti.js?v=roma40'
+import {poster} from './manifesti.js?v=roma47'
 import {Mesh,texture,rand} from './engine.js'
 import {sign} from './materials.js?v=roma50'
 import {gatePositions,isArcade,arcadeEnd,islandStart,twinStart,level as floor} from './access.js?v=roma50'
 import {west} from './west.js?v=roma50'
 import {east} from './east.js?v=roma50'
-import {north} from './north.js?v=roma40'
-import {south} from './south.js?v=roma40'
+import {north} from './north.js?v=roma47'
+import {south} from './south.js?v=roma47'
 
 const white='#fffde9',black='#14171c',steel='#888e92',blue='#102449'
 // Use platform coordinates for the station and local right / forward axes for
