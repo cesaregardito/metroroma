@@ -1,11 +1,12 @@
 import {Renderer,clamp} from './engine.js'
-import {assemble,Route,lineColors as colors} from './route.js'
-import {Service} from './service.js?v=walk1'
-import {Train} from './train.js?v=walk1'
-import {World} from './world.js?v=walk1'
+import {assemble,Route,lineColors as colors} from './route.js?v=stations1'
+import {Service} from './service.js?v=stations1'
+import {Train} from './train.js?v=stations1'
+import {World} from './world.js?v=stations1'
 import {Sound} from './sound.js'
 import {cab} from './cab.js'
 import {icon} from './icons.js'
+import {currentExit,exitVector,isArcade} from './access.js'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const show=(q,v)=>$(q).hidden=!v
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -37,9 +38,14 @@ function selectHome(){
 async function init(){
  for(let i of $$('i[data-i]'))i.innerHTML=icon(i.dataset.i)
  soundIcon()
- let styles
- ;[track,shapes,styles,photos]=await Promise.all(['track','shapes','styles','gallery/index'].map(n=>fetch(n+'.json').then(r=>r.json())))
- net=assemble(track,styles)
+ let styles,access
+ ;[track,shapes,styles,photos,access]=await Promise.all(['track','shapes','styles','gallery/index','access'].map(n=>fetch(n+'.json').then(r=>r.json())))
+ net=assemble(track,styles,access)
+ const query=new URLSearchParams(location.search),code=query.get('station')
+ if(code){
+  const l=lines.find(k=>net[k].some(s=>s.code===code))
+  if(l){line=l;start=net[l].findIndex(s=>s.code===code);reverse=query.get('dir')==='reverse'}
+ }
  selectHome();$('#go').disabled=false
  if(!document.fullscreenEnabled)$('[data-a=full]').hidden=true
  document.addEventListener('click',click)
@@ -162,6 +168,8 @@ function gallery(large=false){
  if(s.name=='Termini')transfer=gline=='A'?'B':'A'
  if(s.name=='Bologna')transfer=gline=='B1'?'B':'B1'
  let n=s.layout=='split'?'Separate platform tunnels':s.layout=='island'?'Island platform':s.layout=='stacked'?'Stacked platforms':'Side platforms'
+ const sources=[...new Set([...s.access.refs,...s.refs])]
+ const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
  </div>
@@ -169,10 +177,38 @@ function gallery(large=false){
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
  <div><h3>${s.name}</h3><span class="small">${n} · ${gindex+1} of ${net[gline].length}</span></div>
  <p>${esc(s.detail)}</p>
- <div class="references">${s.refs.slice(0,5).map((u,i)=>link(u,'Source '+(i+1))).join('')}</div>
+ <div class="rule"><h3>Uscite</h3>
+ <p>${s.access.reverse?'→ '+net[gline].at(-1).name+'   ':''}${list(s.access.exits)}</p>
+ ${s.access.reverse?'<p>→ '+net[gline][0].name+'   '+list(s.access.reverse)+'</p>':''}</div>
+ <p class="small">${esc(s.access.note)}</p>
+ <details><summary>Sources · ${sources.length}</summary><div class="references">${sources.map((u,i)=>link(u,(i+1)+' · '+new URL(u).hostname.replace(/^www\./,''))).join('')}</div></details>
  ${transfer?'<button class="secondary" data-transfer="'+transfer+'">'+icon('swap')+'Change to line '+transfer+'</button>':''}
  <button class="hot" data-a="fromHere">Start from here</button></div></div>`,true)
  $('#browse').onchange=e=>{gindex=+e.target.value;gallery()}
+}
+const gateType={stairs:'Stairs',down:'Stairs down',escalator:'Escalators',passage:'Passage',lift:'Lift lobby',ramp:'Ramp',interchange:'Connection',twin:'Two stairways'}
+function exits(u){
+ const s=u.at,w=u.walker
+ const items=s.gates.map((g,i)=>({g,i,d:Math.round(Math.hypot(s.side*s.back-w.x,g.z-w.z-(s.layout==='island'?5:0)))}))
+ const row=({g,i,d})=>`<button data-a="guide-${i}" aria-pressed="${u.exitTarget===g}"><span><b>${esc(g.label)}</b><small>${gateType[g.type]}</small></span><span class="metres">${d} m</span></button>`
+ modal('exits','Uscite · '+esc(s.name),`<div class="stack">
+ <p>Choose an entrance and follow the arrow with the joystick. Distances are approximate.</p>
+ <div class="exit-list">${items.sort((a,b)=>a.d-b.d).map(row).join('')}</div>
+ ${u.exitTarget?'<button class="secondary" data-a="cancel-guide">Hide arrow</button>':''}
+ <p class="small">${esc(s.access.note)}</p></div>`)
+}
+function showDirection(u){
+ const g=u.exitTarget,w=u.walker
+ const {dx,dz}=exitVector(u,g)
+ const angle=Math.atan2(dx,dz)-w.heading(u)-u.pan
+ const hint=$('#hint')
+ if(!hint.classList.contains('guidance')){
+  hint.classList.add('guidance')
+  hint.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V2M4 10l8-8 8 8"/></svg><span></span>'
+ }
+ hint.firstElementChild.style.transform='rotate('+angle+'rad)'
+ const dist=Math.hypot(u.at.side*u.at.back-w.x,g.z-w.z-(u.at.layout==='island'?5:0))
+ hint.lastElementChild.textContent=g.label+' · '+Math.max(1,Math.round(dist))+' m'
 }
 function settings(){
  modal('settings','Settings',`<div class="stack">
@@ -190,6 +226,7 @@ function settings(){
 function help(){
  modal('help','How to play',`<div class="guide">
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
+ <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Walk back or tap Platform to return. You can explore the first passage, stairs or lift lobby. Lifts and connecting services are scenery.</p>
  <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
  <p>Use assisted driving to let the train drive itself. In either mode, Skip goes to the approach to the next station.</p>
  <div class="row rule"><span>Look around · zoom</span><b>Drag · wheel</b></div>
@@ -201,6 +238,7 @@ function credits(){
  <p>An independent simulation of Rome’s A, B and B1 passenger services, inspired by ${link('https://joelwarren.co.uk/london-tube-sim/','Joel Warren’s London by Rail')}. The train, station models and driving controls are original interpretations.</p>
  <p>Stop positions, distances and smoothed paths were adapted from ${link(track.sources[0],'Roma Servizi per la Mobilità, GTFS, 21 December 2026')} under ${link(track.sources[1],'CC BY 3.0 Italia')}. Portals and platform lengths follow the ${link(track.sources[3],'A')} and ${link(track.sources[4],'B')} track diagrams. Portal positions, the map’s river, train performance, speed limits, signals, traffic and timings are approximate.</p>
  <p>Station models draw on platform photos and video from different years. Details such as artwork, advertisements, lighting, platform furniture and streetscapes are illustrative. Explore each stop’s sources in the station guide.</p>
+ <p>Entrance locations draw on station plans, photographs and © ${link('https://www.openstreetmap.org/copyright','OpenStreetMap contributors (ODbL)')} via ${link('https://download.geofabrik.de/europe/italy/centro.html','Geofabrik')}. The underground routes and dimensions are estimates for the game. Use official operator information for travel.</p>
  <p>The cab is based on ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_MA300_(RA_389.0)_-_Cabina.jpg','MA300 cab')} and ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_MA300_(RA_392.0)_-_dashboard.jpg','instrument')} photos.</p>
  <p>Menu photographs by Valerio171006 on Wikimedia Commons, ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_Line_A_305.jpg','Battistini')} and ${link('https://commons.wikimedia.org/wiki/File:ATAC_CAF_403_(B).jpg','Cavour')}, resized and displayed with shading under ${link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}. Individual station photographs have separate credits in the guide.</p>
  <p>Barlow and Barlow Condensed by the Barlow Project Authors · ${link('OFL.txt','OFL 1.1')}</p>
@@ -263,6 +301,19 @@ function action(a){
  dirty=true
  let u=game
  switch(a){
+  case 'exits':exits(u);break
+  case 'cancel-guide':u.exitTarget=null;close();break
+  case 'platform':{
+   const gate=currentExit(u)
+   if(!gate)break
+   u.select('platform')
+   const s=u.at
+   u.walker.z=gate.z+(s.layout==='island'?-6.1:isArcade(u.r,s,false)?2.5:0)
+   u.walker.x=s.side*2.08
+   u.walker.bearing=-s.side*Math.PI/2
+   u.hintEnd=0;u.exitTarget=null
+   break
+  }
   case 'pause':pause();break
   case 'home':home();break
   case 'enter':u.enter();break
@@ -285,13 +336,14 @@ function action(a){
   case 'retry':u.retry();break
   case 'turn':start=reverse?0:net[line].length-1;reverse=!reverse;play();break
   case 'rate':clock=clock===8?1:clock*2;u.rate=clock;break
-  default:if(a&&a.startsWith('view-')){u.select(a.slice(5));u.holds=false;if(u.state=='dwell')u.timer=0;close()}
+  default:if(a?.startsWith('guide-')){u.exitTarget=u.at.gates[+a.slice(6)];u.hintEnd=0;close()}
+  else if(a?.startsWith('view-')){u.select(a.slice(5));u.holds=false;if(u.state=='dwell')u.timer=0;close()}
  }
 }
 const btn=(a,img,txt,cls='ctrl',title=txt)=>'<button data-a="'+a+'" class="'+cls+'" title="'+title+'" aria-label="'+title+'">'+(img?icon(img):'')+(txt?'<span>'+txt+'</span>':'')+'</button>'
-function controls(u){
+function controls(u,inside){
  let stop=u.state=='dwell',ready=u.state=='run',foot=u.view=='platform'
- let key=[u.view,u.state,u.holds,u.assist,u.index,u.rate,ready&&u.stopped,u.next?.name].join('|')
+ let key=[u.view,u.state,u.holds,u.assist,u.index,u.rate,ready&&u.stopped,u.next?.name,!!inside].join('|')
  if(controlKey===key)return
  controlKey=key
  show('#joystick',u.onFoot)
@@ -308,7 +360,10 @@ function controls(u){
   $('#end').innerHTML='<div class="stack"><span class="small">End of the line</span><h2>'+u.at.name+'</h2><p>'+stopCount(u.performance.length)+' · '+((u.at.s-u.r.stops[u.start].s)/1000).toFixed(1)+' km · '+duration(u.elapsed)+'</p>'+
   (manual.length?'<p>'+manual.length+(manual.length===1?' manual stop · ':' manual stops · ')+(manual.reduce((a,b)=>a+b.error,0)/manual.length).toFixed(1)+' m mean error<br>'+Math.round(manual.reduce((a,b)=>a+b.limit,0))+' s over limit</p>':'')+
   btn('turn','swap','Return journey','hot')+btn('leave','doors','Step onto platform','secondary')+btn('home','','Main menu','secondary')+'</div>';show('#end',true)
+ }else if(inside){
+  c=btn('platform','back','Platform','primary')
  }else if(foot){
+  c+=btn('exits','','Exits')
   c+=(u.ended?btn('turn','swap','Return trip','primary'):btn('enter','train','Board train','primary'))
  }else if(u.driver){
   c+=btn('assist','wheel',u.assist?'Manual':'Assist','ctrl',u.assist?'Take control':'Assisted driving')
@@ -321,7 +376,9 @@ function controls(u){
  $('#speed').innerHTML=foot?'':'<div><strong id="kmh"></strong><small>km/h</small></div><b class="limit"></b>'
 }
 function hud(u,cam){
- controls(u)
+ const inside=currentExit(u)
+ if(inside||u.view!=='platform'||(u.exitTarget&&!u.at.gates.includes(u.exitTarget)))u.exitTarget=null
+ controls(u,inside)
  let moving=u.state=='run'||u.state=='missed',foot=u.view=='platform'
  $('#eyebrow').textContent=moving?'Next stop':u.ended?'Terminus':u.state=='closing'?'Doors closing':u.state=='opening'?'Doors opening':'Now at'
  $('#station').textContent=moving?u.target.name:u.at.name
@@ -341,7 +398,12 @@ function hud(u,cam){
  }else if(moving&&u.driver&&!u.assist&&helpful){
   title=u.overspeed?'Speed limit exceeded':u.dist<=(u.r.line=='A'?5:10)&&u.stopped?'Open doors · Space':u.stopped?'Increase power · W':u.dist<=u.brakeAt+6?'Brake now':u.dist<u.brakeAt+44?'Prepare to brake':''
  }
- $('#hint').textContent=title
+ if(u.exitTarget)showDirection(u)
+ else {
+  $('#hint').classList.remove('guidance')
+  if(inside)title=inside.label+(inside.twin&&u.at.side*u.walker.x-u.at.back<6.9&&Math.abs(u.walker.z-inside.z)<2.1?' · Stairs on both sides':'')
+  $('#hint').textContent=title
+ }
  show('#cab',u.view=='cab')
  if(u.view=='cab')cab($('#cab'),{speed:u.v*3.6,limit:u.limit,power:u.power,distance:u.dist,doors:u.door>.01,tunnel:u.tunnel,line,destination:u.r.dest,station:u.target.name})
 }

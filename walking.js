@@ -1,31 +1,29 @@
+import {platformWidth,gateObstacles,heightAt,stationArea,isArcade} from './access.js'
 import {clamp,rand} from './engine.js'
 
 // Metres in track coordinates. Each island is made from two back-to-back halves.
 // The renderer and the collision model share the same furniture placements.
-export function platformWidth(route,stop){
- if(stop.layout==='island')return (route.separation(stop.s)-3.04)*.5
- if(/wide|open-hall/.test(stop.features.join(' ')))return 6.7
- return stop.layout==='split'?4.35:4.7
-}
 export function fixtures(route,stop,i,d,seed,other=false){
  const f=stop.features.join(' '),island=stop.layout==='island'
  const side=other?-stop.side:stop.side
  const edge=(other?route.separation(stop.s):0)+side*1.52,back=edge+side*platformWidth(route,stop)
  const out=[]
  function add(kind,x,z,w,depth=w){out.push({kind,x,z,w,depth})}
+ const gate=(other?stop.farGates:stop.gates)?.find(e=>e.i===i)
+ const eur=stop.code==='B20'||stop.code==='B21'
+ const useBay=!gate&&!eur&&(!island||!stop.gates?.some(e=>Math.abs(e.i-i)<=1))
  const pillars=stop.code!=='B101'&&!/center-columns|dark-piers|centre-pillars|navy-mosaic/.test(f)
- if(island||(pillars&&/columns|pillars|piers|mosaic|light-boxes|twin-canopies|surface|orange/.test(f))){
+ if(useBay&&(island||(pillars&&/columns|pillars|piers|mosaic|light-boxes|twin-canopies|surface|orange/.test(f)))){
   const px=back-side*(island?.73:1.25)
   add('pillar',px,d*.81,/wide|mosaic|pillars/.test(f)?.69:.49)
   if(f.includes('blue')&&f.includes('orange'))add('blue',px,1,.47)
  }
- if(island&&i%5===1&&!other)add('stairs',back,d*.5,2.54,d*.5)
- if(i%2===0){
+ if((useBay||(!gate&&eur&&!isArcade(route,stop,other)))&&i%2===0){
   if(f.includes('stone-benches'))add('stone',back-side*.55,2.2,.51,2.54)
   else add('bench',back-side*.71,2.38,.6,1.69)
  }
  const n=rand(seed+990)
- if(i<route.half*2/d-(route.line==='A'?1:3)){
+ if(!gate&&i<route.half*2/d-(route.line==='A'?1:3)){
   if(n>.25)out.push({kind:'person',x:edge+side*(1.04+rand(seed+3)*.65),z:d*.35,w:.44,depth:.44,k:seed+7})
   if(n>.73)out.push({kind:'person',x:edge+side*1.87,z:d*.14,w:.44,depth:.44,k:seed+1})
  }
@@ -35,7 +33,7 @@ const radius=.25, platformEdge=1.52+radius, carWall=1.03
 const carCenter=j=>45-18*j
 export const nearestCar=z=>clamp(Math.round((45-z)/18),0,5)
 function obstacles(route,stop){
- const blocks=[{kind:'stop sign',x:stop.side*2.36,z:route.half-.6,w:.42,depth:.06}]
+ const blocks=[...gateObstacles(route,stop),{kind:'stop sign',x:stop.side*2.36,z:route.half-.6,w:.42,depth:.06}]
  for(let i=0;i<route.half/5;i++){
   const start=10*i-route.half,seed=Math.round(stop.s+start+5)+711
   for(const other of stop.layout==='island'?[false,true]:[false]){
@@ -67,7 +65,7 @@ export class Walker{
  reset(u){
   this.speed=0;this.travel=0;this.car=0;this.bearing=null
   if(u.view==='platform'){
-   this.x=u.at.side*(u.r.line==='A'?3.74:3.88);this.z=59
+   this.x=u.at.side*(isArcade(u.r,u.at,false)?2.84:u.r.line==='A'?3.74:3.88);this.z=59
    this.prepare(u)
   }else{
    this.x=.18*u.faceSide;this.z=.17
@@ -77,7 +75,6 @@ export class Walker{
   if(this.stop===u.at)return
   this.stop=u.at
   this.blocks=obstacles(u.r,u.at)
-  this.back=u.at.layout==='island'?u.r.separation(u.at.s)-platformEdge:1.52+platformWidth(u.r,u.at)-.56
  }
  heading(u){
   if(this.bearing!==null)return this.bearing
@@ -101,10 +98,12 @@ export class Walker{
    p.z=clamp(localZ,door-.46,door+.46)+(platform?center:0)
   }
   if(platform){
-   p.x=side*clamp(x,allowed?carWall:platformEdge,this.back)
+   p.x=side*Math.max(x,allowed?carWall:platformEdge)
+   stationArea(u,p,this)
    p.z=clamp(p.z,-u.r.half+.5,u.r.half-.5)
    for(const b of this.blocks)separate(p,b)
-   p.x=side*clamp(side*p.x,allowed?carWall:platformEdge,this.back)
+   p.x=side*Math.max(side*p.x,allowed?carWall:platformEdge)
+   stationArea(u,p,this)
    p.z=clamp(p.z,-u.r.half+.5,u.r.half-.5)
    if(allowed&&side*p.x<1.46){
     p.z-=center;this.car=j;u.view='car';u.timer=0;u.holds=false;u.hintEnd=0
@@ -142,7 +141,7 @@ export class Walker{
  pose(u){
   if(u.view==='platform'){
    const s=u.at.s+this.z
-   return {...u.r.pos(s,this.x,2.58),s}
+   return {...u.r.pos(s,this.x,2.58+heightAt(u)),s}
   }
   const center=u.s+carCenter(this.car),p=u.r.pos(center,0,2.58)
   const a=Math.sin(p.yaw),b=Math.cos(p.yaw)

@@ -1,0 +1,149 @@
+import {clamp} from './engine.js'
+
+// Exit positions are measured in metres from the platform midpoint in the
+// published route direction. Keep them attached to the fabric on a return run.
+export const bayLength=10
+export const level=1.07
+export function platformWidth(route,stop){
+ if(stop.layout==='island')return (route.separation(stop.s)-3.04)*.5
+ if(stop.code==='B20'||stop.code==='B21')return 6.85
+ if(stop.code==='A22')return 6.35
+ if(stop.access?.width)return stop.access.width
+ return /wide|open-hall/.test(stop.features.join(' '))?6.7:stop.layout==='split'?4.35:4.7
+}
+export function approach(r,s,other=false){
+ const reverse=!!r.reverse!==other, data=s.access
+ const list=reverse&&data?.reverse?.length?data.reverse:data?.exits
+ const out=[]
+ for(const item of list||[]){
+  const at=clamp(item.at*(r.reverse?-1:1),-r.half+5,r.half-5)
+  const i=Math.floor((at+r.half)/bayLength)
+  const type=item.type, twin=type==='twin', lift=type==='lift'
+  const hall=type==='passage'||type==='interchange'
+  const wide=twin||s.code==='A22'||s.code==='B20'||s.code==='B21'||(s.code==='A05'&&reverse&&!lift)
+  const span=wide?7.84:lift?2.45:type==='escalator'?4.96:type==='interchange'?5.38:3.88
+  const rise=type==='down'?-3.24:hall||lift||twin?0:type==='ramp'?1.16:3.24
+  const start=3.12,run=type==='ramp'?9.6:6.48
+  const end=twin?7.28:lift?2.32:hall?9.66:start+run+3.04
+  out.push({...item,i,twin,hall,lift,wide,span,rise,start,run,end,z:i*bayLength-r.half+5})
+ }
+ // At Cipro and Numidio Quadrato several bays lead to one open ticket hall.
+ for(const g of out)if(g.wide&&g.type==='passage'){
+  const adjacent=step=>out.some(k=>k.i===g.i+step&&k.type==='passage'&&k.wide)
+  g.left=adjacent(-1);g.right=adjacent(1)
+ }
+ return out
+}
+export function planStation(r,s){
+ const island=s.layout==='island'
+ s.gates=approach(r,s)
+ s.farGates=island?[]:approach(r,s,true)
+ s.back=1.52+platformWidth(r,s)
+ if(island){
+  s.gates=s.gates.map(e=>({...e,z:clamp(e.z,-r.half+8,r.half-8),run:6.48,span:3.2}))
+ }
+}
+export function isArcade(r,s,other){
+ return (s.code==='B20'||s.code==='B21')&&(!r.reverse!==other)
+}
+export function stairsHeight(g,x,z){
+ if(g.twin)return x<4.05?0:clamp((Math.abs(z)-2.12)/7.5)*3.825
+ return g.rise*clamp((x-g.start)/g.run)
+}
+const margin=.29
+export function stationArea(u,p,old){
+ const s=u.at,side=s.side
+ if(s.layout==='island'){
+  p.x=Math.min(p.x,u.r.separation(s.s)-1.77)
+  return
+ }
+ const x=side*p.x-s.back,lastX=side*old.x-s.back
+ if(x<=-.56)return
+ const g=currentBay(s,lastX>-.56?old.z:p.z,lastX)
+ if(!g){p.x=side*(s.back-.56);return}
+ let t=Math.min(g.end-margin,x),v=p.z-g.z
+ const before=old.z-g.z
+ const w=g.span/2-margin
+ if(g.left||g.right){
+  if(lastX>=1.15&&Math.abs(before)>w)t=Math.max(t,1.15)
+  v=clamp(v,t>=1.15&&g.left?-5.1:-w,t>=1.15&&g.right?5.1:w)
+ }else if(g.twin){
+  // The two street stairs at EUR Palasport run along Viale America, off
+  // opposite ends of the same vestibule beyond the bank of ticket gates.
+  if(Math.abs(before)>1.88&&lastX>=4.05)t=Math.max(t,4.10)
+  if(t>3.52&&lastX<=4.05&&Math.abs(before)>1.88)t=3.52
+  const limit=t>=4.05?11.60:t>3.52?1.88:w
+  v=clamp(v,-limit,limit)
+ }else v=clamp(v,-w,w)
+ p.x=side*(s.back+t);p.z=g.z+v
+}
+function currentBay(s,z,x){
+ return s.gates?.find(g=>{
+  const v=z-g.z
+  if(g.twin&&x>4.04)return Math.abs(v)<12
+  if(x>=1.15&&(v<0?g.left:g.right))return Math.abs(v)<=5
+  return Math.abs(v)<g.span/2-.23
+ })
+}
+export function currentExit(u){
+ if(u.view!=='platform')return null
+ const s=u.at,w=u.walker
+ if(s.layout==='island'){
+  return s.gates?.find(g=>Math.abs(w.x-s.back)<g.span/2&&Math.abs(w.z-g.z)<5.05)
+ }
+ const t=s.side*w.x-s.back
+ return t>-.55?currentBay(s,w.z,t):null
+}
+export function heightAt(u){
+ const w=u.walker,g=currentExit(u)
+ if(!g)return 0
+ if(u.at.layout==='island')return clamp((w.z-g.z+4.4)/6.48)*(g.rise||3.24)
+ return stairsHeight(g,u.at.side*w.x-u.at.back,w.z-g.z)
+}
+export function gateObstacles(r,s){
+ const out=[]
+ function add(x,z,w,depth){out.push({kind:'structure',x:s.side*x,z,w,depth})}
+ const n=r.half,back=s.back
+ if(s.layout==='island'){
+  for(const g of s.gates||[]){
+   for(const b of [-1,1])add(back+b*g.span/2,g.z,.13,9.92)
+   add(back,g.z+4.92,g.span,.15)
+  }
+  return out
+ }
+ if(isArcade(r,s,false)){
+  for(let i=-n;i<=n;i+=5)add(3.84,i,1.08,1.53)
+ }else if(s.code==='B20'||s.code==='B21'){
+  for(let i=-n;i<=n;i+=10)add(4.96,i,.94,1.06)
+ }
+ for(const g of s.gates||[]){
+  if(g.twin||g.type==='passage'){
+   for(const dz of gatePositions(g))add(back+(g.twin?1.77:4.75),g.z+dz,1.32,.24)
+  }
+  if(g.type==='escalator')add(back+g.start+g.run/2,g.z,g.run+.4,.12)
+ }
+ return out
+}
+export function gatePositions(g){return g.wide?[-3,-1.5,0,1.5,3]:[-1.28,1.28]}
+
+// Guide the player around the masonry and onto the correct side of the
+// handrail. All coordinates remain relative to this platform's track.
+export function exitVector(u,g){
+ const s=u.at,w=u.walker,x=s.side*w.x,z=w.z-g.z
+ const direction=z<0?-1:1,arcade=isArcade(u.r,s,false)
+ const target=(tx,tz)=>({dx:s.side*(tx-x),dz:tz-z})
+ if(s.layout==='island'){
+  if(z<-5.03&&Math.abs(x-s.back)<.9)return target(s.back,-4.55)
+  if(z< -5.15&&Math.abs(z+6.1)<1.12)return target(s.back,-6.1)
+  if(z> -5.15&&x>s.back-1.9)return target(s.back-2.3,z)
+  return target(2.12,-6.1)
+ }
+ if(arcade&&x<4.87){
+  if(Math.abs(z)>3.7)return target(2.32,2.5*direction)
+  if(x<=3.05&&Math.abs(Math.abs(z)-2.5)>.96)return target(2.42,2.5*direction)
+  return target(5.35,2.5*direction)
+ }
+ if(Math.abs(z)>g.span/2+.24)return target(arcade?5.42:2.08,direction*(g.span/2-.62))
+ const lane=g.type==='escalator'?1.1:g.wide?.75:0
+ return target(s.back+.35,direction*lane)
+}

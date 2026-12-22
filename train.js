@@ -1,74 +1,124 @@
-import {nearestCar} from './walking.js'
 import {Mesh,clamp} from './engine.js'
-import {fleet} from './materials.js'
+import {fleet} from './materials.js?v=stations1'
 const black='#1e2228',silver='#d5d5cf',edge='#636e76',red='#bc1822'
-function shell(t,inside,front,board,line){
- let m=new Mesh()
- m.box(0,.6,0,2.7,.48,17.55,'#484749')
- m.box(0,1.05,0,2.72,.04,17.46,'#8a8b86')
- m.box(0,3.38,0,2.61,.14,17.48,'#dcdeda')
+const bays=[-6,-2,2,6],sides=[-1,1]
+
+// Keep the painted metal, seals, livery and fleet numbers. The glazing is a
+// cutout, so the very same seats and handrails are visible from either side.
+function stock(line,dest,number){
+ const t=fleet(line,dest,number)
+ for(const [texture,x,y,w,h,r] of [[t.window,42,76,428,194,10],[t.door,18,28,92,208,8]]){
+  const c=texture.c.getContext('2d')
+  c.save();c.beginPath();c.roundRect(x,y,w,h,r);c.clip();c.clearRect(x,y,w,h);c.restore()
+ }
+ // The door begins above the lower body panel; line up its red band in metres.
+ const door=t.door.c,c=door.getContext('2d')
+ c.drawImage(door,0,350,128,56,0,264,128,56)
+ c.fillStyle=t.stripe;c.fillRect(4,309,120,60)
+ return t
+}
+function upright(m,x,z,y,h,w,col){
+ // Narrow rails have two crossing profiles in the horizontal plane.
+ m.side(x,y,z-w/2,z+w/2,h,col)
+ m.front(z,y,x-w/2,x+w/2,h,col,.87)
+}
+function seats(m,side,z,line){
+ const x=side*1.03,seat=line==='A'?'#ad2634':'#1986a6'
+ m.side(side*.89,1.07,z-1.11,z+1.11,.39,'#636569')
+ m.flat(1.45,side*.77,side*1.32,z-1.13,z+1.13,'#552a30')
+ for(let j=0;j<4;j++){
+  const t=z-.85+j*.566,col=j===0&&z===4?'#4d84ab':seat
+  m.flat(1.554,side*.77,side*1.27,t-.275,t+.275,col,1.13)
+  m.side(side*.77,1.45,t-.275,t+.275,.104,col,.75)
+  m.side(side*1.21,1.545,t-.275,t+.275,.425,col)
+ }
+ for(let b of sides){
+  m.front(z+b*1.127,1.45,x-.26,x+.26,.104,seat,.82)
+  m.front(z+b*1.127,1.55,side*1.21,side*1.31,.42,seat,.8)
+  m.front(z+b*1.11,1.07,side*.89,side*1.32,.39,edge)
+ }
+ upright(m,side*.724,z-.92,1.08,2.3,.048,'#edc955')
+}
+function wall(m,t,side,z,line){
+ const x=1.38*side
+ m.side(x,.84,z-side*1.225,z+side*1.225,2.57,t.window)
+ // Recessed inner lining and reveals around the window aperture.
+ m.side(side*1.304,1.06,z-1.23,z+1.23,.984,silver)
+ m.side(side*1.304,3.032,z-1.23,z+1.23,.36,silver)
+ for(let b of sides){
+  const edgeZ=z+b*1.022
+  m.side(side*1.304,2.044,edgeZ,z+b*1.23,.988,black)
+  m.front(edgeZ,2.044,side*1.304,x,.988,black)
+ }
+ for(let y of [2.044,3.032]){
+  m.flat(y,side*1.304,x,z-1.025,z+1.025,black)
+  m.side(side*1.302,y-.025,z-1.06,z+1.06,.05,black)
+ }
+ seats(m,side,z,line)
+}
+function gangway(m,end){
+ const z=8.66*end
+ m.front(z,1.065,-1.35,1.35,2.33,silver)
+ m.front(z-end*.02,1.11,-.52,.52,2.13,'#595954')
+ m.front(z-end*.027,1.25,-.4,.4,1.87,'#a8a6a1')
+ m.front(z-end*.033,1.97,-.337,.337,.83,'#34414a')
+ m.front(end*8.75,.835,-1.38,1.38,2.57,black)
+}
+function shell(t,front,board,line){
+ const m=new Mesh()
+ m.flat(.6,-1.35,1.35,-8.77,8.77,'#484749')
+ m.flat(1.078,-1.38,1.38,-8.74,8.74,'#8a8b86')
+ m.flat(3.38,-1.38,1.38,-8.74,8.74,'#dcdeda')
+ m.flat(3.52,-1.37,1.37,-8.74,8.74,'#b8b8b2')
  m.box(0,3.52,0,2.4,.15,16.3,'#999b9b')
  m.box(0,3.67,-1,1.78,.23,7.3,'#6b6d72')
  for(let z of [-5.91,5.91]){
   m.box(0,.25,z,2.41,.4,3.21,black)
-  for(let b of [-1,1])for(let w of [-1,1])m.box(.78*b,.03,z+.89*w,.2,.41,.42,'#373338')
+  for(let b of sides)for(let w of sides)m.box(.78*b,.03,z+.89*w,.2,.41,.42,'#373338')
  }
- for(let side of [-1,1]){
-  let x=1.38*side
-  m.box(x*.98,.75,0,.085,.33,17.44,silver)
-  m.box(x,3.19,0,.055,.23,17.4,silver)
-  m.box(x*.992,3.36,0,.055,.07,17.4,'#a2a3a1')
-  for(let z of [-6,-2,2,6]){
-   for(let b of [-1,1])m.box(x,1.07,z+.766*b,.061,2.14,.073,black)
-   m.box(x,1.063,z,.15,.036,1.47,edge)
-   m.box(x-side*.05,3.197,z,.165,.135,1.58,edge)
-   m.box(x-side*.063,3.155,z,.245,.045,.38,'#fef5d0')
-   if(inside){
-    m.side(x-side*.16,3.17,z-side*.77,z+side*.77,.18,board)
-    for(let b of [-1,1]){
-     m.box(x-side*.161,1.104,z+b*.858,.064,2.241,.048,'#f5cb40')
-     m.box(x-side*.202,2.05,z+b*.859,.098,.25,.102,'#6e7775')
-    }
+ for(let side of sides){
+  const x=1.38*side
+  m.side(x*.98,.6,-8.74,8.74,.26,edge)
+  m.side(x-side*.024,.84,-8.74,8.74,.243,silver)
+  m.side(x-side*.024,3.19,-8.74,8.74,.227,silver)
+  m.side(x*.992,3.41,-8.74,8.74,.11,'#a2a3a1')
+  for(let z of bays){
+   for(let b of sides){
+    const j=z+.766*b
+    m.side(x+side*.006,1.07,j-.037,j+.037,2.14,black)
+    m.front(j-b*.037,1.07,x-side*.096,x,2.14,black)
+    upright(m,x-side*.161,z+b*.858,1.08,2.3,.064,'#f5cb40')
+    upright(m,x-side*.17,z+b*.867,2.05,.25,.096,'#6e7775')
    }
+   m.flat(1.086,x-side*.078,x+side*.116,z-.735,z+.735,edge)
+   m.flat(3.184,x-side*.207,x+side*.015,z-.79,z+.79,'#fffde4')
+   m.side(x-side*.16,3.185,z-side*.77,z+side*.77,.195,board)
   }
-  for(let z of [-4,0,4]){
-   if(!inside)m.side(x,.84,z-side*1.225,z+side*1.225,2.57,t.window)
-   else{
-    m.box(x,1.09,z,.09,.925,2.465,silver)
-    m.box(x,3.018,z,.065,.331,2.47,silver)
-    for(let b of [-1,1]){
-     m.box(x,2,z+b*1.16,.11,1.043,.18,silver)
-     m.box(x-side*.02,1.999,z+b*1.061,.144,1.05,.049,black)
-     m.box(x-side*.03,2.511+b*.516,z,.13,.06,2.18,black)
-    }
-    for(let j=0;j<4;j++){
-     let tz=z-.849+j*.565,col=(j==0&&z==4)?'#4d84ab':line=='A'?'#ad2634':'#1986a6'
-     m.box(side*1.043,1.454,tz,.548,.1,.547,col)
-     m.box(side*1.257,1.525,tz,.119,.44,.55,col)
-     m.box(side*1.095,1.08,tz,.396,.365,.54,'#78787a')
-    }
-    m.box(side*.724,1.08,z-.92,.048,2.3,.048,'#edc955')
-   }
-  }
-  for(let b of [-1,1]){
-   let z=7.725*b
-   m.side(x,.84,z-side*.974,z+side*.974,2.55,silver)
-   m.side(x+side*.018,1.643,z-side*.95,z+side*.95,.241,t.stripe)
-   m.side(x+side*.027,2.016,z-side*.594,z+side*.594,1.058,'#23313c')
-   m.side(x+side*.032,2.061,z-side*.541,z+side*.541,.96,'#3d5059')
-   m.box(x+side*.059,2.3,z,.039,.64,.029,'#788a94')
+  for(let z of [-4,0,4])wall(m,t,side,z,line)
+  for(let b of sides){
+   const z=7.725*b
+   m.side(x,.84,b*6.775,b*8.75,1.176,silver)
+   m.side(x+side*.018,1.673,z-side*.95,z+side*.95,.246,t.stripe)
+   m.side(x,3.074,b*6.775,b*8.75,.34,silver)
+   m.side(x,2.016,b*6.775,b*7.131,1.058,silver)
+   m.side(x,2.016,b*8.319,b*8.75,1.058,silver)
+   for(let i of sides)m.side(x,2.016,z+i*.594,z+i*.541,1.058,black)
+   m.side(x,2.016,z-.541,z+.541,.045,black)
+   m.side(x,3.021,z-.541,z+.541,.053,black)
+   upright(m,x+side*.013,z,2.04,1.008,.038,'#788a94')
    if(front&&b>0){
+    m.side(x,2.061,z-.541,z+.541,.96,'#3d5059')
+    m.quad([x,3.48,8.7],[side*1.37,3.48,8.7],[side*1.37,.68,8.952],[x,.68,8.7],silver)
     m.box(x+side*.107,2.705,z+.305,.179,.45,.16,silver)
     m.box(x+side*.111,3.153,z+.305,.062,.157,.068,black)
    }
   }
-  if(inside){
-   m.box(.57*side,3.087,0,.045,.046,16.92,'#eec146')
-   m.box(.72*side,3.352,0,.371,.055,17.45,'#ffffe8',1.18)
-   for(let j=-7;j<=7;j++){
-    m.box(.57*side,2.88,j,.023,.24,.026,black)
-    m.box(.57*side,2.869,j,.031,.051,.157,'#f5c955')
-   }
+  m.flat(3.087,side*.547,side*.593,-8.46,8.46,'#eec146')
+  m.side(side*.57,3.087,-8.46,8.46,.046,'#eec146')
+  m.flat(3.352,side*.534,side*.906,-8.72,8.72,'#ffffe8',1.18)
+  for(let j=-7;j<=7;j++){
+   upright(m,side*.57,j,2.88,.24,.026,black)
+   m.side(side*.57,2.869,j-.079,j+.079,.051,'#f5c955')
   }
  }
  if(front){
@@ -76,86 +126,99 @@ function shell(t,inside,front,board,line){
   m.box(0,.36,8.55,2.57,.29,.88,'#303238')
   for(let x of [-1,1])for(let j=0;j<4;j++)m.box(x,.38+j*.065,8.9,.56,.035,.28,edge)
   m.box(0,.25,8.96,.68,.26,.7,'#585856')
-  if(inside){
-   m.front(7.51,1.08,-1.34,1.34,2.27,'#c4c6c1')
-   m.front(7.5,1.09,-.46,.46,2.21,edge);m.front(7.487,1.11,-.422,.422,2.17,silver)
-   m.front(7.478,2,-.323,.323,.86,'#43535b')
-   m.front(7.46,2.91,-.76,.76,.32,t.led,1.2)
+  m.front(7.51,1.07,-1.38,1.38,2.32,'#c4c6c1')
+  m.front(7.5,1.09,-.46,.46,2.21,edge);m.front(7.487,1.11,-.422,.422,2.17,silver)
+  m.front(7.478,2,-.323,.323,.86,'#43535b')
+  m.front(7.46,2.91,-.76,.76,.32,t.led,1.2)
+ }else gangway(m,1)
+ gangway(m,-1)
+ return m.seal()
+}
+function leaves(t,open,side){
+ const m=new Mesh()
+ for(let b of sides){
+  const progress=side===b?open:0,x=b*(1.404+.072*progress),inside=x-b*.057
+  for(let z of bays)for(let j of sides){
+   const h=z+j*(.373+.745*progress)
+   m.side(x,1.083,h-b*.372,h+b*.372,2.111,t.door)
+   m.side(inside,1.086,h-.372,h+.372,1.138,'#dcdfdc')
+   m.side(inside,3.075,h-.372,h+.372,.114,'#dcdfdc')
+   for(let a of sides){
+    m.side(inside,2.224,h+a*.259,h+a*.372,.851,black)
+    m.front(h+a*.372,1.086,inside,x,2.104,black)
+   }
+   m.side(inside-b*.002,2.194,h-.273,h+.273,.036,black)
+   m.side(inside-b*.002,3.068,h-.273,h+.273,.036,black)
+   m.side(inside-b*.002,1.69,h-.24,h+.24,.09,red)
   }
- }else m.front(8.845,.85,-1.34,1.34,2.55,black)
- m.front(-8.86,.857,-1.34,1.34,2.512,'#333136')
- if(inside){
-  for(let side of [-1,1])m.box(side*.931,1.086,-8.71,.818,2.31,.1,silver)
-  m.front(-8.69,1.11,.52,-.52,2.13,'#595954')
-  m.front(-8.68,1.25,.4,-.4,1.87,'#a8a6a1')
-  m.front(-8.67,1.97,.337,-.337,.83,'#34414a')
  }
  return m.seal()
 }
-function leaves(t,open,side,inside){
- let m=new Mesh()
- for(let b of [-1,1]){
-  let x=b*(1.404+(side==b?open*.043:0))
-  for(let z of [-6,-2,2,6])for(let j of [-1,1]){
-   let h=z+j*(.373+(side==b?.745*open:0))
-   if(inside){
-    let xx=x-b*.086
-    m.box(xx,1.09,h,.04,.877,.738,'#dcdfdc')
-    m.box(xx,2.979,h,.043,.198,.738,'#dcdfdc')
-    m.box(xx,1.958,h,.044,.047,.738,black);m.box(xx,2.947,h,.044,.05,.738,black)
-    for(let a of [-1,1]){
-     m.box(xx,1.96,h+.336*a,.046,1.038,.072,black)
-     m.box(xx,1.09,h+.358*a,.06,2.084,.033,black)
-    }
-    m.box(xx-b*.039,1.69,h,.03,.09,.48,red)
-   }else m.side(x,1.083,h-.372,h+.372,2.111,t.door)
-  }
+
+// Reject only whole cars outside the view frustum, never replace their
+// geometry according to the observer's distance or chosen camera.
+function visible(g,p){
+ const dx=p.x-g.cam.x,dz=p.z-g.cam.z,dy=2-g.cam.y
+ const x=dx*g.ca-dz*g.sa,l=dx*g.sa+dz*g.ca,y=dy*g.cb-l*g.sb,z=l*g.cb+dy*g.sb
+ const radius=9.8
+ return z>=-radius&&z<=245+radius&&
+  Math.abs(x)<=g.rx*z+radius*Math.hypot(1,g.rx)&&
+  Math.abs(y)<=g.ry*z+radius*Math.hypot(1,g.ry)
+}
+// Inside the saloon the last side windows end 8.27 m from the centre.
+// Only skip a car if its whole box projects behind a solid end wall.
+// Test in the observer's carriage frame so bends still reveal other cars.
+function occluder(cam,car){
+ const a=Math.sin(car.yaw),b=Math.cos(car.yaw)
+ const x=b*(cam.x-car.x)-a*(cam.z-car.z),z=a*(cam.x-car.x)+b*(cam.z-car.z)
+ if(Math.abs(x)>1.2||Math.abs(z)>6.7||cam.y<1.2||cam.y>3.2)return null
+ return p=>{
+  const u=Math.abs(Math.sin(p.yaw-car.yaw)),v=Math.abs(Math.cos(p.yaw-car.yaw))
+  const along=a*(p.x-car.x)+b*(p.z-car.z)
+  const nearest=Math.abs(along)-9.36*v-1.6*u
+  if(nearest<8.8)return false
+  const lateral=Math.abs(b*(p.x-car.x)-a*(p.z-car.z))+9.36*u+1.6*v
+  const from=Math.sign(along)*z,weight=(8.4-from)/(nearest-from)
+  return Math.abs(x)*(1-weight)+lateral*weight<1.24
  }
- return m.seal()
 }
 export class Train{
  constructor(route,a){
   this.r=route
-  let t=this.tx=fleet(route.line,route.dest,route.line=='A'?305:427)
-  this.lead=shell(t,false,true,a.board,route.line)
-  this.next=shell(t,false,false,a.board,route.line)
-  this.interior=shell(t,true,true,a.board,route.line)
-  this.middle=shell(t,true,false,a.board,route.line)
-  this.shut=leaves(t,0,1,false)
-  let tp=fleet(route.line,route.first,route.line=='A'?317:411)
-  this.opposite=shell(tp,false,true,a.board,route.line)
+  const t=this.tx=stock(route.line,route.dest,route.line=='A'?305:427)
+  this.lead=shell(t,true,a.board,route.line)
+  this.middle=shell(t,false,a.board,route.line)
+  const tp=stock(route.line,route.first,route.line=='A'?317:411)
+  this.opposite=shell(tp,true,a.board,route.line)
+  this.shut=leaves(tp,0,1)
  }
  draw(g,game){
-  let r=this.r,s=game.s,mode=game.view,st=r.closest(s),inner=mode=='car'
-  if(mode!='front'&&mode!='cab'){
+  const r=this.r,s=game.s,mode=game.view,st=r.closest(s)
+  if(mode!=='front'&&mode!=='cab'){
    if(this.last!==game.door||this.side!==st.side){
-    this.doors=leaves(this.tx,game.door,st.side,false)
-    this.innerDoors=leaves(this.tx,game.door,st.side,true)
-    this.tailDoors=leaves(this.tx,game.door,-st.side,false)
-    this.tailInside=leaves(this.tx,game.door,-st.side,true)
+    this.doors=leaves(this.tx,game.door,st.side)
+    this.tailDoors=leaves(this.tx,game.door,-st.side)
     this.last=game.door;this.side=st.side
    }
-   const walker=game.walker
-   const nearDoor=mode==='platform'&&Math.abs(walker.x)<3.15&&game.door>0
-   const current=inner?walker.car:nearDoor?nearestCar(walker.z+game.at.s-s):-1
+   const hidden=occluder(g.cam,r.pos(s+45-18*game.walker.car))
    for(let j=0;j<6;j++){
-    if(inner&&j!==current)continue
-    let d=s+45-18*j,p=r.pos(d)
-    if(j==5)p.yaw+=Math.PI
-    let l=inner||r.open(d)||Math.abs(d-r.closest(d).s)<r.half+3?1:.49
-    const inside=j===current,end=j===0||j===5
-    g.draw(inside?(end?this.interior:this.middle):(end?this.lead:this.next),p,l)
-    g.draw(j===5?(inside?this.tailInside:this.tailDoors):(inside?this.innerDoors:this.doors),p,l)
+    const d=s+45-18*j,p=r.pos(d)
+    if(!visible(g,p)||hidden?.(p))continue
+    if(j===5)p.yaw+=Math.PI
+    const l=r.open(d)?1:1-.23*clamp((Math.abs(d-r.closest(d).s)-r.half)/20)
+    g.draw(j===0||j===5?this.lead:this.middle,p,l)
+    g.draw(j===5?this.tailDoors:this.doors,p,l)
    }
   }
-  let opp=game.opposite
+  const opp=game.opposite
   if(Math.abs(opp-s)<274){
    for(let j=0;j<6;j++){
     let d=opp-45+j*18,k=r.closest(d)
     if(Math.abs(k.s-d)<r.half?['stacked','split'].includes(k.layout):r.single(d)||r.separation(d)>5.4)continue
-    let p=r.pos(d,r.separation(d));if(j!=5)p.yaw+=Math.PI
+    let p=r.pos(d,r.separation(d));if(!visible(g,p))continue
+    if(j!==5)p.yaw+=Math.PI
     let l=r.open(d)||Math.abs(d-k.s)<r.half?1:.7
-    g.draw(j==0||j==5?this.opposite:this.next,p,l);g.draw(this.shut,p,l)
+    g.draw(j===0||j===5?this.opposite:this.middle,p,l);g.draw(this.shut,p,l)
    }
   }
  }

@@ -1,14 +1,15 @@
+import {planStation} from './access.js'
 import {clamp,mix} from './engine.js'
 const intervals={A:[[5420,5570]],B:[[390,1320],[10872,11103],[11385,12680],[12905,14162],[14256,16105]]}
 export const lineColors={A:'#f47b20',B:'#226ed2',B1:'#278bab'}
-export function assemble(data,styles){
+export function assemble(data,styles,access={}){
  let stations={}
  for(let key of ['A','B','B1'])stations[key]=data[key].map((s,i)=>{
   let style=styles[key][i]
   let code=key+('0'+(i+1)).slice(-2)
   let side=style.layout=='island'||style.layout=='split'?1:-1
   if(['A04','A05','B08','B103','B104'].includes(code))side=1
-  return {...style,...s,line:key,code,side,s:Math.round(s.km*1000)}
+  return {...style,...s,access:access[code],line:key,code,side,s:Math.round(s.km*1000)}
  })
  stations.B1=stations.B1.slice(0,4).concat(stations.B.slice(7).map(s=>({...s,s:s.s-862})))
  return stations
@@ -20,6 +21,7 @@ export class Route{
   if(reverse)this.stops.reverse()
   this.first=this.stops[0].name;this.dest=this.stops.at(-1).name
   this.half=line==='A'?60:75
+  for(const stop of this.stops)planStation(this,stop)
   let shape=line==='B1'?shapes.B1.concat(shapes.B.filter(p=>p[0]>5287).map(p=>[p[0]-862,p[1],p[2]])):shapes[line]
   const points=shape.map(p=>[p[0],p[2]*82780,p[1]*111120])
   const xy=s=>{

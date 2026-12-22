@@ -1,4 +1,4 @@
-import {Walker} from './walking.js'
+import {Walker} from './walking.js?v=stations1'
 import {clamp} from './engine.js'
 const opensec=1.15,closesec=2
 export class Service{
@@ -113,7 +113,7 @@ export class Service{
   let p
   if(view==='platform'||view==='car'){
    p=walker.pose(this);z=p.s;angle=walker.heading(this)
-   pitch=view==='platform'?-.074:-.058;focal=view==='platform'?.82:.76
+   pitch=-.074;focal=.82
    if(walker.speed>0)p.y+=.012*Math.sin(walker.travel*8.6)
   }else if(view=='outside'){
    let station=r.closest(s+59),on=Math.abs(station.s-s-59)<=r.half

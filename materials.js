@@ -77,31 +77,6 @@ function paving(s,f){
   }
  })
 }
-function arcade(){
- return texture(256,256,(c,w,h)=>{
-  paint(c,'#14284a',0,0,w,h)
-  function opening(r,k){
-   c.fillStyle=k;c.beginPath();c.arc(128,136,r,Math.PI,Math.PI*2);c.lineTo(128+r,256);c.lineTo(128-r,256);c.closePath();c.fill()
-  }
-  opening(111,'#32466a');opening(108,'#081225');opening(100,gradient(c,0,h,'#030914','#131624','#201d1b'))
-  paint(c,'#746652',28,229,200,28);paint(c,'#a89878',28,229,200,3)
-  for(let a of [0,236])paint(c,'#85765c',a,216,20,40)
-  grain(c,w,h,9)
- })
-}
-function arch(black){
- return texture(256,256,(c,w,h)=>{
-  let shape=(x,t,k)=>{c.fillStyle=k;c.beginPath();c.moveTo(x,h);c.lineTo(x,110);if(t)c.arc(128,110,128-x,Math.PI,0);else{c.lineTo(x,28);c.lineTo(w-x,28)}
-   c.lineTo(w-x,h);c.closePath();c.fill()}
-  shape(20,black,black?'#302e2c':'#d0cfc5');shape(27,black,'#312e2d');shape(33,black,'#776e62');shape(41,black,'#aea794');shape(51,black,'#191a20')
-  paint(c,'#eee4c3',61,110,134,3);paint(c,'#bf3716',60,128,136,18)
-  for(let i=0;i<12;i++){
-   paint(c,i%2?'#4c4542':'#938976',65-i*3,170+i*7,126+i*6,7)
-   paint(c,'#ffffe488',65-i*3,170+i*7,126+i*6,1)
-  }
-  for(let x of [70,180])paint(c,'#c7c7c7',x,150,3,106)
- })
-}
 function mosaic(seed){
  return texture(256,256,(c,w,h)=>{
   for(let x=0;x<w;x+=5)for(let y=0;y<h;y+=5){
@@ -141,8 +116,8 @@ export function common(){
   sleeper:stone('#686361',2,1,29),bed:stone('#4b4746',2,2,70),lining:stone('#6e675e',5,2,30),
   orange:sign('USCITA   ↗','#101216','#ffe196',64),tunnel:stone('#514946',4,2,29),
   stone:stone('#c8b194',5,4,36),black:stone('#29282c',5,1,29),light:sign('','#fcffec'),sos:sign('SOS','#c92720'),
-  posters:Array.from({length:5},(_,i)=>affiche(i)),tree:[pine(3),pine(12)],arcade:arcade(),arches:[arch(false),arch(true)],
-  stop:sign('S','#0e1016','#f5eede',98),m:sign('M','#d82116','#ffffff',108),
+  posters:Array.from({length:5},(_,i)=>affiche(i)),tree:[pine(3),pine(12)],
+  stop:sign('S','#0e1016','#f5eede',98),
   block:[],mosaic:[mosaic(0),mosaic(3),mosaic(6)],
   bump:texture(64,256,(c,w,h)=>{
    paint(c,'#e1ac30',0,0,w,h);for(let y=8;y<h;y+=16)for(let x=8;x<w;x+=16){circle(c,'#76511a',x,y,5);circle(c,'#edc459',x-1,y-1,4)}

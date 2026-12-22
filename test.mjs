@@ -3,7 +3,7 @@ import {Service} from './service.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const load=f=>JSON.parse(fs.readFileSync('./'+f+'.json'))
-const network=assemble(load('track'),load('styles')),shapes=load('shapes'),gallery=load('gallery/index')
+const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes'),gallery=load('gallery/index')
 const audio={announce(){},door(){}}
 for(let key of ['A','B','B1'])for(let rev of [false,true]){
  let r=new Route(network,shapes,key,rev),game=new Service(r,0,false,audio)

@@ -252,3 +252,17 @@ body.running{--g:clamp(16px,2.12vw,38px);--edge:clamp(15px,2.8vh,36px)}
 @media(max-width:700px) and (orientation:portrait){
  #hint{bottom:calc(var(--pad-y) + var(--pad) + 76px);max-width:88vw}
 }
+.exit-list{display:grid;gap:8px}
+.exit-list button{display:flex;justify-content:space-between;text-align:left;padding:12px 14px;min-height:56px;border:var(--rim);background:#ffffff09;border-radius:10px}
+.exit-list button:hover,.exit-list [aria-pressed=true]{background:#ffffff1a;border-color:#ffc55b}
+.exit-list button b,.exit-list button small{display:block}
+.exit-list small{font-weight:400;color:var(--dim);font-size:14px}
+.exit-list .metres{white-space:nowrap;color:#ffda7c;font-variant-numeric:tabular-nums}
+#hint.guidance{display:flex;align-items:center;gap:10px}
+#hint.guidance svg{color:#ffda7c;width:22px;height:22px}
+#controls button[data-a=exits]{color:#ffda7c;border-color:#ffda7c87}
+@media(max-width:470px){
+ #controls button[data-a=exits]{padding:0 10px}
+ #controls button[data-a=enter].primary{padding:0 11px}
+ #controls:has([data-a=exits]) button.primary svg{display:none}
+}

@@ -1,7 +1,9 @@
-import {platformWidth,fixtures} from './walking.js'
+import {fixtures} from './walking.js?v=stations1'
+import {platformWidth} from './access.js'
+import {eurHall,platformDetails,entrance} from './architecture.js'
 import {Mesh,rand,clamp,mix} from './engine.js'
 import {passenger} from './passengers.js'
-import {common,finishes,sign} from './materials.js'
+import {common,finishes,sign} from './materials.js?v=stations1'
 const roof='#666563',black='#17191f',glow='#fffef2',red='#b23425'
 const g=(n,arr)=>arr[Math.floor(rand(n)*arr.length)]
 function tube(m,x,y,r,w,d,mat,light=.8,f=0,t=Math.PI,n=12){
@@ -42,6 +44,8 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  let x=(n)=>edge+side*n,light=outside?1.13:1
  let wall=(x,y,j,w,h,texture,l=1)=>m.side(x,y,j+side*w*.5,j-side*w*.5,h,texture,l)
  let striped=f.includes('striped-tiles'),arcade=f.includes('blue-arcade'),total=route.half*2/d
+ const gate=(other?s.farGates:s.gates)?.find(e=>e.i===index)
+ const shaft=island&&s.gates.some(g=>g.i===index)
  let h=s.roof=='barrel'?4.55:5.15
  m.flat(1.07,edge,back,0,d,t.ground,light,1,1)
  m.side(edge,-.31,0,d,1.37,a.black,.59,4,1)
@@ -57,8 +61,11 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   if(index%3==0)m.flat(1.086,x(.54),x(width-.18),d*.39,d*.42,'#deb652')
  }
  if(index%3==1)m.flat(1.084,x(.9),x(1.64),d*.46,d*.52,'#d7c791')
- if(!island){
-  let low=outside&&!/red-brick|graffiti|twin-portals/.test(f)
+ if(arcade)eurHall(m,route,s,a,t,side,origin,d,index,other,gate)
+ if(!island&&gate)entrance(m,route,s,a,t,side,origin,gate)
+ platformDetails(m,route,s,a,t,side,origin,d,index,other,gate)
+ if(!island&&!gate&&!arcade){
+  let low=outside&&(!/red-brick|graffiti|twin-portals/.test(f)||(s.code==='B19'&&other!==route.reverse))
   m.side(back,1.05,0,d,low?1.12:h-1.05,t.wall,light,2,1)
   if(f.includes('windows'))for(let j of [1,2.5,4,5.5,7,8.5]){
    m.box(back,2.1,j,.083,2.54,.088,'#344861')
@@ -82,11 +89,6 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   }
   if(/stripes/.test(f)&&(!['B01','B02','B06','B08'].includes(s.code)||index%3==1))for(let j of [0,1,2,3])m.side(x(width-.037),1.31+j*.48,0,d,.44,j%2?'#303945':/red/.test(f)&&!/yellow/.test(f)?'#90352d':'#d7a831')
   if(/grey-stripe|dark-stripe/.test(f))m.side(x(width-.042),1.75,0,d,.37,'#626470')
-  if(arcade){
-   m.side(x(width-.09),1.57,0,d,3.54,s.band)
-   if(s.code=='B20'||index%3!==0)for(let k of [.25,.75])wall(x(width-.105),1.09,k*d,d/2,3.09,a.arcade)
-   m.box(x(width-.14),1.08,d*.5,.17,.22,d,'#88765a')
-  }
   if(f.includes('diagonal'))for(let j=0;j<10;j++)m.quad([back-.02*side,4,j+2],[back-.02*side,4,j+2.05],[back-.02*side,1.2,j+.05],[back-.02*side,1.2,j],black)
   let height=jonio?.23:t.narrow?.36:/white-fascia|striped-tiles/.test(f)?.45:.65
   let top=jonio?3.11:arcade?3.88:3.22
@@ -95,37 +97,28 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
   wall(x(width-.25),top+.01,d/2,jonio?1.42:Math.min(5.3,2.75+s.name.length*.128),height-.02,t.name,1.08)
   if(/double-band/.test(f))m.side(x(width-.15),4.03,0,d,.36,s.band)
   if(/white-stripe/.test(f))m.side(x(width-.142),3.03,0,d,.073,'#f8f6dd')
-  if(!arcade&&!low&&!jonio){
-   let exit=(index+(s.code.charCodeAt(s.code.length-1)%3))%4==1||((index==0||index==total-1)&&f.includes('stairs'))
-   if(exit){
-    wall(x(width-.26),1.075,d*.55,3.55,2.19,a.arches[+(/arches|barrel/.test(f+s.roof))])
-    wall(x(width-.285),2.86,d*.55,1.53,.29,t.exit)
-   }else{
+  if(!low&&!jonio){
     let poster=g(seed+index,a.posters)
     m.box(x(width-.119),1.47,d*.64,.22,1.57,2.38,/gold/.test(f)?'#d1a353':'#373941')
     wall(x(width-.233),1.52,d*.64,2.27,1.47,/graffiti/.test(f)?a.mosaic[index%3]:poster,1.1)
     if(index%2==0||f.includes('steel-doors'))wall(x(width-.13),1.91,d*.2,1.65,.85,a.board)
     else {m.box(x(width-.09),1.53,d*.18,.29,1.19,.56,red);wall(x(width-.245),2.21,d*.18,.46,.17,a.sos)}
-   }
   }
  }
- if(!outside||/skylights/.test(f)){
+ if(shaft){
+  m.flat(4.44,x(.06),back-side*1.6,0,d,t.ceil)
+ }else if(!outside||/skylights/.test(f)){
   if(s.roof!='barrel'||s.layout=='split')m.flat(4.44,x(.06),back,0,d,/metal/.test(f)?a.steel:t.ceil,.98,1,d/5)
-  if(/lunettes/.test(f)&&index%2)for(let j of [.22,.74]){
-    wall(x(width-.275),1.1,j*d,4.24,3.52,a.arches[1],1.26)
-    m.box(x(width-.7),4.09,d*j,1.21,.19,2.44,glow,1.3)
-  }
   if(/red-soffit|red-duct/.test(f))m.box(x(width-.44),4.12,d/2,.93,.35,d,'#9b3024')
   if(jonio){
-   if(index%4==1){
+   if(!gate&&index%4==1){
     wall(x(width-.25),1.085,d*.38,1.58,2.03,a.steel,.86)
-    wall(x(width-.26),2.52,d*.38,.41,.13,t.exit)
    }
    m.box(x(.04),4.21,d*.5,.67,.26,d,'#29282c')
    for(let j of [0,1,2])m.box(x(-.57-.14*j),4.08+.068*j,d*.5,.088,.076,d,j==1?'#8f372f':'#4d4540')
    for(let j of [.1,.55])m.box(x(-.28),4.06,j*d,1.74,.048,.049,'#959288')
   }
-  if(f.includes('vents')){
+  if(!gate&&f.includes('vents')){
    m.box(x(width-1.13),3.98,d/2,1.43,.34,d,'#dddcd4')
    m.quad([x(width-1.85),3.98,0],[x(width-1.85),3.98,d],[x(width-.11),3.65,d],[x(width-.11),3.65,0],'#e7e1d6')
    for(let j=0;j<4;j++)m.box(x(width-1.86),4.06,j*d/4+1,.04,.16,1.35,'#201f21')
@@ -141,17 +134,14 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
    pillar(m,px,z,1.08,4.03,w,mat,/round/.test(f))
    if(f.includes('double-stripe'))for(let dy of [1.71,2.63])m.box(px,dy,z,.71,.18,.71,'#666764')
   }else if(kind==='blue')pillar(m,px,z,1.08,3.66,w,'#21557c',false)
-  else if(kind==='stairs'){
-   for(let n=0;n<16;n++)m.box(px,1.07,d*.31+n*.28,2.35,.18*n+.1,.288,a.stone)
-   for(let b of [-1,1])m.box(px+1.2*b,1.07,z,.14,1.26,d*.5,'#929596')
-  }else if(kind==='stone'){
+  else if(kind==='stone'){
    m.box(px,1.45,z,w,.12,2.54,'#bdb7aa')
    for(let v of [1.32,3.08])m.box(px,1.08,v,.47,.37,.16,'#86837e')
   }else if(kind==='bench')bench(m,px,z,side,f.includes('sculpted'))
   else if(kind==='person')people(m,px,z,k)
  }
  let ly=outside?4.66:4.12
- for(let a1 of (jonio?[.53]:[.67,width-.82])){
+ for(let a1 of (jonio||shaft||arcade?[.53]:[.67,width-.82])){
   m.box(x(a1),ly,d/2,.29,.12,d,'#686664')
   m.flat(ly-.014,x(a1-.084),x(a1+.084),0,d,glow,1.18)
   m.side(x(a1-.15),ly,0,d,.059,'#fffce0')
@@ -159,12 +149,24 @@ function platform(m,s,a,t,side,origin,d,index,other,route,seed){
  }
  if(f.includes('pipes')||f.includes('red-duct'))for(let j of [0,1])m.box(x(-.02-j*.15),4.32,d*.5,.092,.098,d,'#972c22')
  let i=index%4
- if(i!==3&&index!=total-2&&(!b1||index%3===1)){
+ const gates=other?s.farGates:s.gates
+ if(gate)i=1
+ if(gate||(i!==3&&index!=total-2&&(!b1||index%3===1))){
   let mid=x(1.75),z=d*.54,sgn=i===1?t.exit:i===0?(other?t.returnDir:t.direction):(other?t.returnBoard:t.display)
+  const near=gates?.filter(e=>!e.lift).sort((a,b)=>Math.abs(a.i-index)-Math.abs(b.i-index))[0]
+  const ahead=near&&near.i>index
+  const across=b=>{const key=(gate?.type||'')+b
+   t.cross??={}
+   const name=gate?.lift?'ASCENSORE':gate?.type==='interchange'?'CAMBIO':'USCITA'
+   return t.cross[key]??=sign(b<0?'←   '+name:name+'   →','#14161c','#ffda7c',66)
+  }
+  if(gate)sgn=across(side)
+  else if(i===1&&near)sgn=ahead?(t.ahead??=sign('USCITA   ↑','#14161c','#ffda7c',70)):(t.behind??=sign('USCITA   ↓','#14161c','#ffda7c',70))
+  const returnSign=gate?across(-side):i===1&&near?(ahead?(t.behind??=sign('USCITA   ↓','#14161c','#ffda7c',70)):(t.ahead??=sign('USCITA   ↑','#14161c','#ffda7c',70))):sgn
   for(let j of [-.78,.78])m.box(mid+j,3.82,z,.029,1.12,.03,'#59595b')
   m.box(mid,3.34,z,2.23,.56,.11,black)
   m.front(z-.061,3.36,mid-1.07,mid+1.07,.52,sgn,1.13)
-  m.front(z+.061,3.36,mid+1.07,mid-1.07,.52,sgn,1.13)
+  m.front(z+.061,3.36,mid+1.07,mid-1.07,.52,returnSign,1.13)
  }
  if(!outside&&!island&&(index==0||index==total-1)){
   let z=index===0?.025:d-.025
@@ -223,6 +225,9 @@ function station(m,r,s,a,t,d,i,seed){
    m.box(x,4.76,d/2,.3,.11,d,roof)
    m.box(x,4.82,.35,.032,2.55,.032,black)
   }
+ }else if(s.layout==='island'&&s.gates.some(g=>g.i===i)){
+  m.flat(5.13,c-w,c-1.6,0,d,t.ceil,.76)
+  m.flat(5.13,c+1.6,c+w,0,d,t.ceil,.76)
  }else if(!outside){
   m.flat(5.13,c-w,c+w,0,d,t.ceil,.76,2,2)
   for(let z of [1.15,d*.6])m.box(c,4.74,z,w*2,.4,.32,s.ceiling,.87)
@@ -307,12 +312,25 @@ function tunnel(m,a,d,i,r,s){
 }
 function landscape(m,a,d,i,r,s,st,seed){
  let bridge=r.line=='A',viaduct=r.original(s)<1360,parallel=!bridge&&r.original(s)>10800&&r.original(s)<16050
- m.flat(-.34,-70,70,0,d,bridge||viaduct?'#538384':'#77775c')
+ // A below-grade stair needs an opening through the terrain on its own side.
+ const stair=st&&(st.gates.some(e=>e.i===i&&e.rise<0)||st.farGates.some(e=>e.i===i&&e.rise<0))
+ const ground=bridge||viaduct?'#538384':'#77775c'
+ if(stair){
+  m.flat(-.34,-st.back,r.separation(s)+st.back,0,d,ground)
+  for(const b of [-1,1]){
+   const start=b===1?r.separation(s)+st.back:-st.back
+   for(const v of [0,7])m.flat(-.34,start,start+b*15,v,v+3,ground)
+   m.flat(-.34,start+b*15,b*70,0,d,ground)
+  }
+ }else m.flat(-.34,-70,70,0,d,ground)
  for(let b of [-1,1]){
   let x=b<0?-2.4:6.62
   if(parallel&&(b==1)!==r.reverse){
-   rail(m,a,x+2.6*b,x+2.6*b,d,.92,true);rail(m,a,x+6.85*b,x+6.85*b,d,.92,true)
-   x+=b*9
+   // Leave the platform and the exit footprint clear at the shared stops.
+   const offset=z=>x+b*18*clamp((r.half+200-Math.abs(z-r.closest(z).s))/190)
+   const start=offset(s-d/2),end=offset(s+d/2)
+   for(const track of [2.6,6.85])rail(m,a,start+track*b,end+track*b,d,.92,true)
+   x=(start+end)/2+b*9
   }
   if(bridge){
    m.flat(-.16,x,x+9*b,0,d,'#555a60')
@@ -333,12 +351,12 @@ function landscape(m,a,d,i,r,s,st,seed){
   }
   const u=rand(seed+b*87)
   if(!bridge||i<2||i>11){
-   let off=x+b*(st?12:8)+b*(bridge?11:0)
+   let off=x+b*(st?32:8)+b*(bridge?11:0)
    if(u>.32||st)m.front(d*.88,-1,off-5.62,off+5.62,11+u*5,g(i,a.tree))
    if(u<.55)m.side(off,-1,0,d,13,g(i+4,a.tree))
   }
   if(i%2===0&&(!bridge||i%4==0)){
-   let tx=x+b*(20+rand(i+9)*19)+(bridge?30*b:0),h=10+rand(seed+2)*16
+   let tx=x+b*((st?42:20)+rand(i+9)*19)+(bridge?30*b:0),h=10+rand(seed+2)*16
    m.box(tx,-.88,d*.48,13,h,14,g(i+34,a.block),1.01)
    m.box(tx,h-.92,d*.48,13.4,.32,14.4,'#ad7458')
    m.box(tx,h-.57,d*.3,3,1.44,4,'#dfcdb5')
@@ -411,7 +429,7 @@ export class World{
    if(k.stop)used.add(k.stop.code)
    let p=this.r.pos(k.mid,2,2.5)
    let vis=(p.x-renderer.cam.x)*renderer.sa+(p.z-renderer.cam.z)*renderer.ca
-   if(vis< (this.r.open(k.mid)?-49:-13))continue
+   if(vis< (this.r.open(k.mid)?-49:k.stop?-34:-13))continue
    if(delta>140&&!k.stop&&!this.r.open(k.mid)&&Math.abs(renderer.cam.pitch)<.5&&delta>185)continue
    let m=this.cache.get(k)
    if(!m){m=this.build(k);this.cache.set(k,m)}
