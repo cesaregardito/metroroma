@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {assemble} from './route.js?v=binari'
 import {carCount,lastCar,concertCar} from './carriage.js?v=pulizia'
 import {roseDraw} from './rose.js?v=roma'
-import {riders,drawRiders,drawPassenger} from './passengers.js?v=roma'
+import {riders,drawRiders,drawPassenger} from './passengers.js?v=edicola'
 
 const load=name=>JSON.parse(readFileSync(new URL(name+'.json',import.meta.url)))
 const net=assemble(load('track'),load('styles'),load('access'))

@@ -1,4 +1,4 @@
-import {newspaper} from './giornale.js?v=roma'
+import {newspaper} from './giornale.js?v=edicola'
 import {clamp,mix,rand,texture} from './engine.js?v=pulizia'
 import {rosePose} from './rose.js?v=roma'
 

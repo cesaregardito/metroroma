@@ -57,7 +57,7 @@ Choose a song below for a preview at EUR Palasport. Tap **Start journey** and **
 
 At [Ottaviano](https://cesaregardito.github.io/metroroma/?v=pulizia&station=A06&view=scale) and Lepanto, turn at the recessed landing to face the staircase running along the tracks. Walking stops at the first step. The stairs and finishes were reconstructed from photographs, so dimensions and placement are approximate. Cipro and Spagna also have distinct platform fittings and ceiling designs.
 
-About one in five people on each platform paces along it, turning at the ends of a short walk and yielding to you. Passengers aboard the train stay in their places. The four pages of *Er Binario* include three illustrated articles drawn from eight stories and a permanent weather forecast. The date and selection change at midnight in Rome.
+About one in five people on each platform paces along it, turning at the ends of a short walk and yielding to you. Passengers aboard the train stay in their places. At the start of each journey, *Er Binario* draws three illustrated articles at random from eight stories, excluding the previous journey’s three. All readers share that edition, with a fixed forecast and the date in Rome at departure. The browser remembers the last three story IDs across reloads when local storage is available.
 
 Look for cats on the outdoor platforms at Ponte Mammolo, Piramide, Garbatella, Basilica San Paolo, Marconi and EUR Magliana. A rose seller rides in one carriage on roughly one journey in three.
 
@@ -117,7 +117,7 @@ Run `node test-traguardi.mjs` to check all 15 achievements, saved progress, shar
 
 Run `node test-gatti.mjs` and `node test-rose.mjs` to check outdoor-only locations, clear paths, the single seller per selected trip, visibility and mesh budgets.
 
-Run `node test-giornale.mjs` to check the eight covers, daylight-saving offsets in Rome and reuse of the four page textures.
+Run `node test-giornale.mjs` to check the eight covers, story selection across journeys, Rome dates, storage and reuse of the four page textures.
 
 Run `node test-bimbi.mjs` to check family counts, walking in both directions, seat assignments and clearance from the doors.
 

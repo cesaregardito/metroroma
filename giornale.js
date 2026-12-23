@@ -13,11 +13,12 @@ export const stories=[
  {id:63,section:'Annunci personali',title:['Tu leggevi un libro','sulla B, io la pagina','di sinistra.'],sub:['Come finisce?']}
 ]
 const rome=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'2-digit',year:'numeric'})
-export function edition(date){
+export function edition(date,previous=[],random=Math.random){
  const parts=Object.fromEntries(rome.formatToParts(date).map(p=>[p.type,p.value]))
- const {day,month,year}=parts,number=Date.UTC(+year,+month-1,+day)/86400000
- const select=n=>stories[(number+n)%stories.length]
- return {date:[day,month,year].join('.'),pages:[select(0),select(3),weather,select(5)]}
+ const {day,month,year}=parts
+ const pool=stories.filter(story=>!previous.includes(story.id))
+ const draw=()=>pool.splice(Math.floor(random()*pool.length),1)[0]
+ return {date:[day,month,year].join('.'),pages:[draw(),draw(),weather,draw()]}
 }
 const paper='#f4eddc',ink='#19242d',wine='#a62f32',sky='#88b8c2',gold='#ffd77d'
 function illustration(c,id){
@@ -140,21 +141,33 @@ function paint(c,page,{date,pages}){
   rect(12+79*i,y+6+j*6,73-(j%6===4?15:0),2.6,'#74736e')
  c.restore()
 }
-// Refresh the same four textures in place. Cached passenger meshes keep
-// their UVs, and both renderers pick up the new issue after Rome midnight.
-let issue
+// Only starting a journey changes the issue. Keep the three story IDs
+// across reloads when possible, and in memory when storage is disabled.
+const storageKey='metroroma.paper.1'
+let issue,lastStories
 const pages=[]
-export function refreshPaper(date=new Date()){
- const next=edition(date)
- if(issue?.date===next.date)return
- issue=next
+export function startPaper(date=new Date(),random=Math.random){
+ if(!lastStories){
+  try{
+   const ids=JSON.parse(globalThis.localStorage?.getItem(storageKey)??'null')
+   if(Array.isArray(ids)&&ids.length===3&&ids.every(Number.isInteger))lastStories=ids
+  }catch{}
+ }
+ const next=edition(date,lastStories,random)
+ lastStories=next.pages.filter(p=>p!==weather).map(p=>p.id)
+ try{globalThis.localStorage?.setItem(storageKey,JSON.stringify(lastStories))}catch{}
+ // Update textures in place so cached passengers in both renderers
+ // get the new stories without rebuilding meshes or reprinting the weather.
  pages.forEach((tex,i)=>{
-  paint(tex.c.getContext('2d'),i,issue)
+  if(issue.date===next.date&&issue.pages[i]===next.pages[i])return
+  paint(tex.c.getContext('2d'),i,next)
   tex.revision++;tex.levels=null
  })
+ issue=next
 }
 export function newspaper(page){
- if(!issue)refreshPaper()
+ // The station atlas can render a newspaper without starting a journey.
+ if(!issue)issue=edition(new Date())
  if(!pages[page]){
   const t=texture(256,512,c=>paint(c,page,issue))
   t.revision=0;t.print=true

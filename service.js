@@ -1,6 +1,6 @@
 import {concertCar,halfTrain} from './carriage.js?v=pulizia'
 import {trafficRange} from './route.js?v=binari'
-import {Walker} from './walking.js?v=roma'
+import {Walker} from './walking.js?v=edicola'
 import {clamp} from './engine.js?v=pulizia'
 const opensec=1.15,closesec=2
 // Both ends of the cycle are beyond the far portal, including the trailing car.

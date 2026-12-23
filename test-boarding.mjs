@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {assemble,Route} from './route.js?v=binari'
-import {Service} from './service.js?v=roma'
+import {Service} from './service.js?v=edicola'
 
 const load=name=>JSON.parse(fs.readFileSync(name+'.json'))
 const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes')

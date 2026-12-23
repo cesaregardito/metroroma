@@ -1,8 +1,8 @@
 import {lastCar,carCenter,nearestCar,nearestDoor,doorDistance,seatRows,concertCar,speaker} from './carriage.js?v=pulizia'
-import {platformFamilies} from './famiglie.js?v=roma'
+import {platformFamilies} from './famiglie.js?v=edicola'
 import {platformWidth,gateObstacles,stationArea,isArcade,bayLength} from './access.js?v=pulizia'
 import {clamp,rand} from './engine.js?v=pulizia'
-import {riders} from './passengers.js?v=roma'
+import {riders} from './passengers.js?v=edicola'
 import {makeWalkers} from './banchina.js?v=pulizia'
 import {platformCats} from './gatti.js?v=roma'
 

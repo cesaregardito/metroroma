@@ -1,12 +1,12 @@
 import {carCount,lastCar,seatRows,seatPosition,concertCar} from './carriage.js?v=pulizia'
-import {trainFamilies} from './famiglie.js?v=roma'
-import {drawChild} from './bimbi.js?v=roma'
+import {trainFamilies} from './famiglie.js?v=edicola'
+import {drawChild} from './bimbi.js?v=edicola'
 import {appearance,skinTone,bodyFor,builds,head,headWidth,hairEnds} from './profili.js?v=pulizia'
 import {Mesh,rand,recentCache} from './engine.js?v=pulizia'
 import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=pulizia'
 import {numberTenHead,romaHair} from './dieci.js?v=pulizia'
-import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=roma'
-import {walker} from './passo.js?v=roma'
+import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=edicola'
+import {walker} from './passo.js?v=edicola'
 import {giveRoses,distantRoses} from './rose.js?v=roma'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
 const getModel=recentCache(420)
