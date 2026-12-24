@@ -1,13 +1,13 @@
 import {carCount,lastCar,seatRows,seatPosition,concertCar} from './carriage.js?v=pulizia'
-import {trainFamilies} from './famiglie.js?v=edicola'
-import {drawChild} from './bimbi.js?v=edicola'
+import {trainFamilies} from './famiglie.js?v=rose'
+import {drawChild} from './bimbi.js?v=rose'
 import {appearance,skinTone,bodyFor,builds,head,headWidth,hairEnds} from './profili.js?v=pulizia'
 import {Mesh,rand,recentCache} from './engine.js?v=pulizia'
 import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=pulizia'
 import {numberTenHead,romaHair} from './dieci.js?v=pulizia'
-import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=edicola'
-import {walker} from './passo.js?v=edicola'
-import {giveRoses,distantRoses} from './rose.js?v=roma'
+import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=rose'
+import {walker,gait} from './passo.js?v=rose'
+import {giveRoses,distantRoses} from './rose.js?v=rose'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
 const getModel=recentCache(420)
 const searchStart=new WeakMap()
@@ -56,7 +56,9 @@ function person(profile,seated,far,print,activity,k,side){
  let m=new Mesh(),tan=rnd(9)*.11-.055,spread=(.088+rnd(2)*(female?.010:.027))*body.leg
  // At a distance keep each silhouette, clothing palette and pose, but don't
  // send every strap, hair layer and shoe seam through the rasterizer.
- const rise=seated?.48-.75*hue:0,walking=activity==='walk'
+ const rise=seated?.48-.75*hue:0,walking=activity==='walk',selling=activity==='roses'
+ // Both arms and the flowers are part of the torso. Only the legs swing.
+ const sellerModel=()=>gait(m.seal(),null,hue,far,pants,shoe,body.leg)
  function distantHead(){
   const y=1.46*hue
   const w=2*headWidth(profile)
@@ -72,7 +74,7 @@ function person(profile,seated,far,print,activity,k,side){
  }
  if(far&&!walking){
   for(let b of [-1,1]){
-   m.box(b*spread,.035,seated?-.36:tan*b,.16*body.leg,seated?.53:.82*hue,.16,pants)
+   if(!selling)m.box(b*spread,.035,seated?-.36:tan*b,.16*body.leg,seated?.53:.82*hue,.16,pants)
    if(seated)m.box(b*spread,.475,-.17,.18*body.leg,.15,.46,pants)
    m.box(b*(guest?.216:body.shoulder),rise+.82*hue,-.043,.099*body.arm,.52*hue,.13*body.arm,coat,.87)
   }
@@ -89,9 +91,10 @@ function person(profile,seated,far,print,activity,k,side){
    m.transform=(x,y,z)=>[x,y+rise,z]
    distantHead()
   }
-  if(activity==='roses'){
+  if(selling){
    m.transform=(x,y,z)=>[x,y*hue,z]
    distantRoses(m,coat,skin)
+   return sellerModel()
   }
   return m.seal()
  }
@@ -107,7 +110,7 @@ function person(profile,seated,far,print,activity,k,side){
   }
  }
  const trouser=(x,z,layers)=>form(x,z,layers,pants,7,.77,body.leg)
- if(!walking)for(let side of [-1,1]){
+ if(!walking&&!selling)for(let side of [-1,1]){
   let x=side*spread,z=tan*side-(seated?.37:0)
   form(x,z-.041,[[0,.079,.153],[.024,.083,.15],[.079,.077,.131,0,.01],[.112,.065,.09,0,.04]],shoe,6)
   if(seated){
@@ -126,7 +129,7 @@ function person(profile,seated,far,print,activity,k,side){
  m.transform=(x,y,z)=>[x+lean*Math.max(0,(y/hue-.79)/.67),y+rise,z-offsetY]
  const torso=m.transform
  const jacket=print<0&&!seated&&rnd(141)>.65,pack=print<0&&!seated&&rnd(35)>.42
- const hem=walking?(female?.797:.764):jacket?.626:female?.77:.753
+ const hem=walking||selling?(female?.797:.764):jacket?.626:female?.77:.753
  // Leave room inside the hem for a swinging thigh and turning pelvis.
  const layers=female?[
   [hem,body.hip-(walking?.002:.016),(walking?.165:.141)*body.leg],[.89,body.hip,.144*body.leg,0,.005],
@@ -162,7 +165,7 @@ function person(profile,seated,far,print,activity,k,side){
  if(!walking)arms(m,activity,k,side,seated,print>=0,coat,skin,hue,guest?'#ffa32d':null,guest?null:body)
  let turn=(rnd(32)-.5)*1.04,nod=.11*rnd(18)-.04,tilt=0
  switch(activity){
-  case 'roses':turn=.09-.19*k;nod=.10-.07*k;break
+  case 'roses':turn=.05-.12*k;nod=.04+.31*k;break
   case 'walk':turn*=.28;nod=.05;break
   case 'phone':turn=0;nod=.36-.06*k;break
   case 'paper':case 'book':turn=.18*(k-.5);nod=activity==='book'?.43:.29;break
@@ -194,6 +197,7 @@ function person(profile,seated,far,print,activity,k,side){
   m.transform=(x,y,z)=>face(x*fit,y*hue,z)
   headphones(m)
  }
+ if(selling)return sellerModel()
  return walking?walker(m.seal(),hue,far,print,coat,skin,pants,shoe,body):m.seal()
 }
 export function drawPassenger(g,p,seed,seated,lit,rider){
@@ -209,7 +213,9 @@ export function drawPassenger(g,p,seed,seated,lit,rider){
  const side=far?0:rider?.side||0
  const now=g.peopleTime||0
  let k=0
- if(activity==='pass'&&rider){
+ if(activity==='roses'){
+  if(!far)k=Math.round((rider.offer??0)*14)/14
+ }else if(activity==='pass'&&rider){
   // Start when this individual first comes into close view, even at a
   // later station. Their clock outlives mesh eviction and camera changes.
   if(d2<=64&&!searchStart.has(rider))searchStart.set(rider,now)
@@ -220,13 +226,14 @@ export function drawPassenger(g,p,seed,seated,lit,rider){
  }
  const key=[profile.id,+!!seated,+far,print,activity,side,k].join('/')
  const model=getModel(key,()=>person(profile,seated,far,print,activity,k,side))
- if(walking)model(g,p,lit,rider.stride,rider.pace)
+ if(walking||activity==='roses')model(g,p,lit,rider.stride,rider.pace,rider.span)
  else g.draw(model,p,lit)
 }
 
 // Positions in the same carriage frame used by the walker. Keep them for
 // the whole trip, including when a door opens or the camera moves inside.
 const loads=new WeakMap()
+export const boardingCar=(concert,guest)=>concert||guest?concertCar:0
 export function riders(route,j,opposite=false){
  let trains=loads.get(route)
  if(!trains){trains=[];loads.set(route,trains)}
@@ -234,7 +241,7 @@ export function riders(route,j,opposite=false){
  if(!trains[id]){
   const cars=Array.from({length:carCount},(_,i)=>adults(route,i,opposite))
   trainFamilies(cars,opposite)
-  if(!opposite)giveRoses(cars,route.roses)
+  if(!opposite)giveRoses(cars,route.roses,boardingCar(route.concert,route.totti))
   trains[id]=cars
  }
  return trains[id][j]
@@ -293,7 +300,7 @@ export function drawRiders(g,route,j,p,lit,opposite=false){
   if((x-g.cam.x)**2+(z-g.cam.z)**2>1600)continue
   const place={x,y:1.079,z,yaw:yaw+r.yaw}
   if((r.totti||r.activity==='roses')&&inSight(g,p,a,b,place,r))g[r.totti?'sawTen':'sawRoses']=true
-  if(!r.seated)g.draw(shadow,place,lit)
+  if(!r.seated&&r.activity!=='roses')g.draw(shadow,place,lit)
   drawPassenger(g,place,r.k,r.seated,lit,r)
  }
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {assemble,Route} from './route.js?v=binari'
 import {centralPassage,currentExit,landingView} from './access.js?v=pulizia'
-import {Service} from './service.js?v=edicola'
+import {Service} from './service.js?v=rose'
 import {drawEscalator} from './architecture.js?v=pulizia'
 
 const load=name=>JSON.parse(readFileSync(name+'.json','utf8'))

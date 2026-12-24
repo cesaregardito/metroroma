@@ -1,16 +1,16 @@
 import {concertCar,speakerOffset} from './carriage.js?v=pulizia'
 import {Renderer,clamp} from './engine.js?v=pulizia'
 import {assemble,Route,lineColors as colors} from './route.js?v=binari'
-import {Service} from './service.js?v=edicola'
-import {Train} from './train.js?v=edicola'
-import {World} from './world.js?v=edicola'
+import {Service} from './service.js?v=rose'
+import {Train} from './train.js?v=rose'
+import {World} from './world.js?v=rose'
 import {Sound} from './sound.js?v=pulizia'
 import {concertOpener,songAt} from './rhythm.js?v=pulizia'
 import {concertDraw,guestDraw} from './atmosphere.js?v=pulizia'
 import {drawCab} from './cab.js?v=pulizia'
 import {icon} from './icons.js?v=roma'
 import {Achievements,awardList} from './traguardi.js?v=roma'
-import {roseDraw} from './rose.js?v=roma'
+import {roseDraw} from './rose.js?v=rose'
 import {startPaper} from './giornale.js?v=edicola'
 import {currentExit,exitVector,isArcade,previewGate,landingView} from './access.js?v=pulizia'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
@@ -20,6 +20,7 @@ const link=(url,txt)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(
 const badge=l=>'<span class="badge tinybadge" style="--line:'+colors[l]+'">'+l+'</span>'
 const keys=new Set(),audio=new Sound(),dialog=$('#dialog')
 let preview=new URLSearchParams(location.search).get('concerto')==='1'
+let previewRoses=new URLSearchParams(location.search).get('rose')==='1'
 let line='A',start=0,reverse=false,driver=false,sound=true,announcements=true,clock=1,helpful=true
 let book,editLine,editStart,editDir,gline,gindex,net,track,shapes,photos,game,world,engine,train,drag,dirty=true,lastRender=0
 let lastTime=0,controlKey='',currentModal='',timer=null
@@ -67,7 +68,9 @@ function play(){
  let route=new Route(net,shapes,line,reverse)
  // One roll for this entire journey, shared by every carriage and stop.
  route.totti=guestDraw()
- route.roses=roseDraw()
+ route.roses=previewRoses?Math.random():roseDraw()
+ route.concert=preview||concertDraw()
+ previewRoses=false
  startPaper()
  audio.enable(sound);audio.update({paused:false})
  game=new Service(route,reverse?route.stops.length-1-start:start,driver,{
@@ -88,7 +91,6 @@ function play(){
    game.walker.bearing=game.at.side*Math.PI/2
   }
  }
- game.concert=preview||concertDraw()
  game.songTime=game.concert?concertOpener(preview?query.get('brano'):null):-1
  game.crowdTime=0
  preview=false
@@ -223,7 +225,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=edicola#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=edicola#manifesti','49 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=rose#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=rose#manifesti','49 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -281,10 +283,10 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=edicola','Foto e modelli delle stazioni')}</p>
+ <p>${link('./stazioni.html?v=rose','Foto e modelli delle stazioni')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D. Hold Shift to run and press Space to jump on the platform or in a carriage.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>Each journey has a 70% chance of featuring a guitarist. He starts with one of six Roman songs chosen at random, then continues through the playlist. Tap Board train to join him in the third carriage, or walk through any open door. Follow the lyrics on board or listen from the platform.</p>
- <h3>Achievements</h3><p>Open Achievements on the home screen or in the pause menu. Expand the station and song lists to see what’s missing. To spot a cat, look down on an outdoor platform. The rose seller can be in any carriage. Progress stays in this browser.</p>
+ <h3>Achievements</h3><p>Open Achievements on the home screen or in the pause menu. Expand the station and song lists to see what’s missing. To spot a cat, look down on an outdoor platform. On half of all journeys, a rose seller walks down the aisle in the carriage you reach with Board train. Look at his bouquet up close. Progress stays in this browser.</p>
  <h3>Uscite</h3><p>Tap Exits on the platform and choose a destination. The arrow shows which way to push the stick. Explore the halls and passages up to the foot of the stairs. Walk back or tap Platform to return.</p>
  <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
  <p>Use assisted driving to let the train drive itself. Skip is available on board once you are clear of the doorway. From the platform, the train cameras are previews. Return to Platform to continue walking.</p>

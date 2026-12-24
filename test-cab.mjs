@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {assemble,Route} from './route.js?v=binari'
-import {Service} from './service.js?v=edicola'
+import {Service} from './service.js?v=rose'
 import {drawCab} from './cab.js?v=pulizia'
 
 const data=name=>JSON.parse(readFileSync(name+'.json'))

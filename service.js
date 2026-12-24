@@ -1,6 +1,8 @@
-import {concertCar,halfTrain} from './carriage.js?v=pulizia'
+import {halfTrain} from './carriage.js?v=pulizia'
 import {trafficRange} from './route.js?v=binari'
-import {Walker} from './walking.js?v=edicola'
+import {Walker} from './walking.js?v=rose'
+import {boardingCar,riders} from './passengers.js?v=rose'
+import {moveSeller} from './rose.js?v=rose'
 import {clamp} from './engine.js?v=pulizia'
 const opensec=1.15,closesec=2
 // Both ends of the cycle are beyond the far portal, including the trailing car.
@@ -11,6 +13,8 @@ export class Service{
   this.start=start;this.driver=driver;this.audio=sound;this.v=0;this.a=0;this.power=0
   this.state='dwell';this.door=1;this.timer=0;this.elapsed=0;this.holds=false
   this.faceSide=this.at.side;this.walker=new Walker();this.rate=1;this.lineTraffic=this.s+688;this.hint='';this.hintEnd=0
+  this.concert=route.concert
+  if(route.roses!=null)this.seller=riders(route,boardingCar(this.concert,route.totti)).find(p=>p.activity==='roses')
   this.view=driver?'cab':'platform';this.performance=[];this.pan=0;this.tilt=0;this.zoom=1;this.walker.reset(this,!driver)
   this.traffic(0)
  }
@@ -69,7 +73,17 @@ export class Service{
  }
  carriageView(){
   const guest=this.r.totti,third=this.concert||guest,both=this.concert&&guest
-  this.walker.car=third?concertCar:0
+  this.walker.car=boardingCar(this.concert,guest)
+  // The seller may have walked on while we waited on the platform.
+  // Stand across the aisle and look towards him, clear of the end seats.
+  // Preserve the rare guest's usual close-up.
+  if(this.seller&&!guest){
+   this.walker.x=-Math.sign(this.seller.x)*.31
+   this.walker.z=Math.min(6.7,this.seller.z+2.4)
+   this.walker.bearing=Math.PI+this.walker.x*.42
+   this.pan=0;this.tilt=-.10;this.zoom=1
+   return
+  }
   this.walker.x=0;this.walker.z=both?-5.22:third?-5.85:2
   this.walker.bearing=Math.PI+(both?0:guest?.39:this.concert?-.367:0)
   this.pan=0;this.tilt=third?-.175:-.026;this.zoom=1
@@ -131,6 +145,7 @@ export class Service{
  update(dt,walkingTime=dt){
   // The train clock can be accelerated. Keep jumps and walking in real time.
   this.walker.fall(walkingTime)
+  if(this.seller)moveSeller(this.seller,walkingTime,this.walker)
   while(dt>.000001){let step=Math.min(.04,dt);this.step(step);dt-=step}
  }
  step(dt){

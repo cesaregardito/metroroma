@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {assemble,Route} from './route.js?v=binari'
 import {bayLength,platformWidth} from './access.js?v=pulizia'
 import {doorDistance} from './carriage.js?v=pulizia'
-import {platformLayout,Walker} from './walking.js?v=edicola'
+import {platformLayout,Walker} from './walking.js?v=rose'
 import {drawCat} from './gatti.js?v=roma'
 
 const load=name=>JSON.parse(readFileSync(new URL(name+'.json',import.meta.url)))

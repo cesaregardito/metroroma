@@ -57,9 +57,11 @@ Choose a song below for a preview at EUR Palasport. Tap **Start journey** and **
 
 At [Ottaviano](https://cesaregardito.github.io/metroroma/?v=pulizia&station=A06&view=scale) and Lepanto, turn at the recessed landing to face the staircase running along the tracks. Walking stops at the first step. The stairs and finishes were reconstructed from photographs, so dimensions and placement are approximate. Cipro and Spagna also have distinct platform fittings and ceiling designs.
 
-About one in five people on each platform paces along it, turning at the ends of a short walk and yielding to you. Passengers aboard the train stay in their places. At the start of each journey, *Er Binario* draws three illustrated articles at random from eight stories, excluding the previous journey’s three. All readers share that edition, with a fixed forecast and the date in Rome at departure. The browser remembers the last three story IDs across reloads when local storage is available.
+About one in five people on each platform paces along it, turning at the ends of a short walk and yielding to you. On board, passengers stay in their places while the rose seller walks the aisle. At the start of each journey, *Er Binario* draws three illustrated articles at random from eight stories, excluding the previous journey’s three. All readers share that edition, with a fixed forecast and the date in Rome at departure. The browser remembers the last three story IDs across reloads when local storage is available.
 
-Look for cats on the outdoor platforms at Ponte Mammolo, Piramide, Garbatella, Basilica San Paolo, Marconi and EUR Magliana. A rose seller rides in one carriage on roughly one journey in three.
+Look for cats on the outdoor platforms at Ponte Mammolo, Piramide, Garbatella, Basilica San Paolo, Marconi and EUR Magliana. Each journey has a 50% chance of a rose seller. Tap **Board train** to join his carriage. He walks slowly along the aisle, stopping to offer roses to seated passengers. If you’re in his way, he waits for you to pass.
+
+[Try it on the B towards Rebibbia](https://cesaregardito.github.io/metroroma/?v=rose&station=B20&dir=reverse&rose=1). This link guarantees a seller on the first journey only.
 
 Open **Achievements** from the home screen or pause menu to see all 15 goals, filter by completion and expand station and song checklists. Sightings count when you look at a cat up close on your platform, or at the rose seller or a rare passenger in your carriage. Listen to at least five seconds of each song in the guitarist’s carriage with audio enabled. For driving records, make stops manually without Skip or Assist. Progress stays in this browser’s local storage and is lost if you clear site data. Where storage is blocked, the current page keeps progress until it closes or reloads.
 
@@ -115,7 +117,7 @@ Run `node test-passeggio.mjs` for platform walks, turns, clearance, stopping for
 
 Run `node test-traguardi.mjs` to check all 15 achievements, saved progress, shared stations, driving streaks and audio conditions.
 
-Run `node test-gatti.mjs` and `node test-rose.mjs` to check outdoor-only locations, clear paths, the single seller per selected trip, visibility and mesh budgets.
+Run `node test-gatti.mjs` and `node test-rose.mjs` to check outdoor-only locations, clear paths, the 50% draw, boarding in the seller’s carriage, walking and offering roses, yielding to the player, visibility and mesh budgets.
 
 Run `node test-giornale.mjs` to check the eight covers, story selection across journeys, Rome dates, storage and reuse of the four page textures.
 

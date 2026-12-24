@@ -1,5 +1,5 @@
 import {Mesh,clamp} from './engine.js?v=pulizia'
-import {arms} from './azioni.js?v=edicola'
+import {arms} from './azioni.js?v=rose'
 
 const {sin,cos,sqrt,PI}=Math
 const smooth=x=>x*x*(3-2*x)
@@ -136,6 +136,6 @@ export function gait(body,swing,h,far,pants,shoe,scale,unit=1){
   top.x=p.x+unit*sway*cos(p.yaw);top.z=p.z-unit*sway*sin(p.yaw)
   top.y=p.y+(hip-rest)*unit;top.yaw=p.yaw-.098*counter
   g.draw(body,top,lit)
-  swing(g,top,lit,-.351*counter)
+  swing?.(g,top,lit,-.351*counter)
  }
 }

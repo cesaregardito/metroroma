@@ -1,6 +1,6 @@
 import {newspaper} from './giornale.js?v=edicola'
 import {clamp,mix,rand,texture} from './engine.js?v=pulizia'
-import {rosePose} from './rose.js?v=roma'
+import {rosePose} from './rose.js?v=rose'
 
 // A passenger's activity belongs to the passenger, not to the current camera.
 const solo=['paper','book','beer','music','pass','watch','fan'],bench=[...solo,'sleep']
@@ -26,7 +26,7 @@ export function pairPassengers(row){
  }
 }
 
-const period={beer:8.7,watch:10.1,chat:3.5,music:1.04,fan:1.36,roses:5.5,
+const period={beer:8.7,watch:10.1,chat:3.5,music:1.04,fan:1.36,
  paper:5,book:5,sleep:5.8,couple:5.7,phone:4}
 // One search per person. The first quarter of the pose range is the hand
 // inside the bag. The rest lifts the pass exactly once and ends in a hold.

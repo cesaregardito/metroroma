@@ -1,24 +1,73 @@
 import {appearance} from './profili.js?v=pulizia'
-import {concertCar} from './carriage.js?v=pulizia'
+import {concertCar,seatRows} from './carriage.js?v=pulizia'
+import {clamp,rand} from './engine.js?v=pulizia'
 
-// The same uniform draw controls the encounter and selects a place aboard.
+// One draw per trip. On a hit, reuse its uniform remainder to pick the seller.
 export function roseDraw(random=Math.random){
- const n=3*random()
+ const n=2*random()
  return n<1?n:null
 }
 
-export function giveRoses(cars,choice){
+export function giveRoses(cars,choice,car){
  if(choice==null)return
- // Dress an existing standing adult after families and special riders are
- // settled. Avoid the end of the carriage reserved for the guitarist.
- const candidates=cars.flatMap((people,j)=>people.filter(p=>
-  !p.seated&&!p.child&&!p.totti&&!(j===concertCar&&p.z<0)&&!appearance(p.k).female))
+ // Some routes have no eligible adult in the boarding car. Choose across
+ // the entire train after seating families, then move just that passenger.
+ const candidates=cars.flat().filter(p=>!p.seated&&!p.child&&!p.totti&&!appearance(p.k).female)
  if(!candidates.length)return
- const vendor=candidates[Math.floor(choice*candidates.length)]
- vendor.activity='roses'
- vendor.yaw=Math.sign(vendor.x)*(Math.PI/2-Math.sign(vendor.z)*.62)
- vendor.w=.78
- vendor.depth=.76
+ const p=candidates[Math.floor(choice*candidates.length)]
+ // Keep to one side of the aisle, opposite the guitarist in car three.
+ // Align the free hand with a seated adult at each occupied window.
+ const side=car===concertCar?-1:Math.sign(p.x)
+ const stops=[]
+ for(const row of seatRows){
+  const seats=cars[car].filter(q=>q.seated&&q.x*side>0&&Math.abs(q.z-row)<1)
+  if(seats.length)stops.push(seats[Math.floor(rand(p.k+row)*seats.length)].z-side*.18)
+ }
+ if(stops.length<2)return
+ const source=cars.find(group=>group.includes(p))
+ if(source!==cars[car]){
+  source.splice(source.indexOf(p),1)
+  cars[car].push(p)
+ }
+ const index=car===concertCar?0:Math.floor(stops.length/2)
+ Object.assign(p,{activity:'roses',car,x:side*.25,z:stops[index],w:.50,depth:.50,
+  stops,index,direction:1,yaw:-side*Math.PI,stride:0,span,pace:0,offer:0,pause:0})
+}
+
+const smooth=t=>clamp(t)**2*(3-2*clamp(t))
+const speed=.79,span=1.02
+// Use the passenger clock even at 8x train speed. The seller's actual
+// position drives footsteps, collisions and the sighting achievement.
+export function moveSeller(p,dt,player){
+ if(dt<=0)return
+ const side=Math.sign(p.x)
+ if(p.pause!==null){
+  const duration=3.3+rand(p.k+p.index)*.9
+  const outgoing=p.index===0?1:p.index===p.stops.length-1?-1:p.direction
+  p.pause+=dt
+  const left=duration-p.pause
+  const turn=p.direction*(1-smooth(p.pause/.68))+outgoing*(1-smooth(left/.68))
+  p.yaw=-side*Math.PI/2*(1+turn)
+  p.offer=smooth((p.pause-.5)/.65)*smooth((left-.5)/.65)
+  if(left<=0){
+   p.direction=outgoing
+   p.index+=outgoing
+   p.pause=null
+  }
+  return
+ }
+ const distance=Math.abs(p.stops[p.index]-p.z)
+ let clear=distance
+ if(!player.onPlatform&&player.car===p.car&&Math.abs(player.x-p.x)<.51){
+  const ahead=(player.z-p.z)*p.direction
+  if(ahead>0)clear=Math.min(clear,Math.max(0,ahead-.63))
+ }
+ p.pace=Math.min(1,p.pace+dt*2.4,Math.sqrt(clear/.21))
+ const step=Math.min(clear,dt*speed*p.pace)
+ p.z+=p.direction*step
+ p.stride=(p.stride+step/span)%1
+ if(step===clear)p.pace=0
+ if(step===distance)p.pause=0
 }
 
 const greens=['#306641','#609649','#408454']
@@ -91,8 +140,8 @@ export function rosePose(m,k,hands,elbows,tube){
   bloom(m,base,.047,.45+(i%3)*.23,(x+.14)*4,petals[i===1||i===6?1:i%2?2:0])
  })
  // Offer a single long-stemmed rose with a gentle movement of the wrist.
- const hand=hands[1]=[.18,1.08+.084*k,-.295-.089*k]
- elbows[1]=[.238,1.018+.046*k,-.065-.068*k]
+ const hand=hands[1]=[.18,.96+.105*k,-.235-.175*k]
+ elbows[1]=[.238,1.018+.064*k,-.065-.128*k]
  const at=t=>[hand[0]+.1*t,hand[1]+t,hand[2]-(.23+.14*k)*t]
  tube(m,at(-.172),at(.292),.005,'#31673c',.004,5)
  leaf(m,at(.102),-.084,.063,-.034,greens[1])

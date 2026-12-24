@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {assemble,Route} from './route.js?v=binari'
-import {Service} from './service.js?v=edicola'
+import {Service} from './service.js?v=rose'
 import {moveWalkers} from './banchina.js?v=pulizia'
-import {platformLayout} from './walking.js?v=edicola'
-import {riders} from './passengers.js?v=edicola'
+import {platformLayout} from './walking.js?v=rose'
+import {riders} from './passengers.js?v=rose'
 import {shirts} from './maglie.js?v=pulizia'
 
 const data=name=>JSON.parse(readFileSync(name+'.json','utf8'))
