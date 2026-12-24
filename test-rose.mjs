@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Service} from './service.js?v=rose'
+import {Service} from './service.js?v=vagoni'
 import {Achievements} from './traguardi.js?v=roma'
 import {assemble,Route} from './route.js?v=binari'
 import {carCount,carCenter,lastCar,concertCar} from './carriage.js?v=pulizia'
-import {roseDraw} from './rose.js?v=rose'
-import {riders,drawRiders,drawPassenger} from './passengers.js?v=rose'
+import {roseCar,roseDraw} from './rose.js?v=vagoni'
+import {riders,drawRiders,drawPassenger} from './passengers.js?v=vagoni'
 
 const load=name=>JSON.parse(readFileSync(new URL(name+'.json',import.meta.url)))
 const net=assemble(load('track'),load('styles'),load('access'))
 assert.equal(roseDraw(()=>0),0)
 assert.equal(roseDraw(()=>.49),.98)
 assert.equal(roseDraw(()=>.5),null)
-assert.equal(Array.from({length:3000},(_,i)=>roseDraw(()=>i/3000)).filter(v=>v!=null).length,1500)
+const draws=Array.from({length:3000},(_,i)=>roseCar(roseDraw(()=>(i+.5)/3000)))
+assert.equal(draws.filter(j=>j==null).length,1500)
+assert.deepEqual(Array.from({length:carCount},(_,j)=>draws.filter(k=>j===k).length),[300,300,0,300,300,300])
 
 // Inspect the real render path without requiring an HTML canvas.
 const paint=new Proxy({measureText:()=>({width:50})},{get:(t,k)=>t[k]??(()=>paint)})
@@ -29,24 +31,25 @@ function look(route,j,p,mode){
  assert.equal(!!g[p.totti?'sawTen':'sawRoses'],mode==='near',mode)
 }
 
-// Use the real boarding camera, including B towards Rebibbia. The
-// rare guest keeps his usual close-up when the two appear together.
+// Use the actual boarding camera, including the reversed rear shell.
 function checkView(u){
  const route=u.r,j=u.walker.car
  const cam=u.camera(),{yaw,pitch}=cam
  const g={cam,sa:Math.sin(yaw),ca:Math.cos(yaw),sb:Math.sin(pitch),cb:Math.cos(pitch),rx:.57,ry:.60,draw(){}}
- drawRiders(g,route,j,route.pos(u.s+carCenter(j)),1)
+ const car=route.pos(u.s+carCenter(j))
+ if(j===lastCar)car.yaw+=Math.PI
+ drawRiders(g,route,j,car,1)
  const book=new Achievements(net,null)
  book.look(u,g)
  assert.equal(book.byId.get('rose').count,1)
 }
 
 let trips=0,sightings=0,offers=0
+const carsSeen=Array(carCount).fill(0)
 const shapes=load('shapes'),silent={door(){},announce(){}}
 for(const line of ['A','B','B1'])for(const reverse of [false,true]){
  const base=new Route(net,shapes,line,reverse)
  for(const concert of [false,true])for(const totti of [false,true]){
-  const observed=new Set()
   for(let i=0;i<30;i++){
    const route=Object.assign(Object.create(base),{concert,totti,roses:roseDraw(()=>i/30)})
    const load=other=>Array.from({length:carCount},(_,j)=>riders(route,j,other)).flat()
@@ -58,17 +61,31 @@ for(const line of ['A','B','B1'])for(const reverse of [false,true]){
    trips++
    if(i===0&&totti)look(route,concertCar,adults.find(p=>p.totti),'near')
    const p=sellers[0]
-   if(!p||observed.has(p.k))continue
-   observed.add(p.k)
+   if(!p)continue
+   const expected=[0,1,3,4,5][Math.floor(i/3)]
+   assert.equal(p.car,expected)
+   assert(!riders(route,concertCar).includes(p))
+   carsSeen[p.car]++
    assert(!p.child&&!p.totti&&!p.seated)
    const u=new Service(route,0,false,silent),w=u.walker
    u.enter()
+   if(concert||totti){
+    assert.equal(w.car,concertCar)
+    u.stepOff();u.enter()
+   }
    const j=w.car
-   assert.equal(j,concert||totti?concertCar:0)
+   assert.equal(j,expected)
    assert.equal(u.seller,p)
    assert(riders(route,j).includes(p))
    for(const mode of ['near','away','distant','outside','adjacent'])look(route,j,p,mode)
-   if(!totti)checkView(u)
+   checkView(u)
+   if(concert||totti){
+    u.stepOff();u.enter()
+    assert.equal(w.car,concertCar)
+    u.stepOff();u.enter()
+    assert.equal(w.car,expected)
+    assert.equal(u.seller,p)
+   }
    sightings++
    // Run a full circuit, including turns at both ends and a pass
    // alongside the stationary player. Check the hand points at a rider.
@@ -93,21 +110,29 @@ for(const line of ['A','B','B1'])for(const reverse of [false,true]){
    }
    assert(forward&&backward&&seen.size===3)
    offers+=seen.size
-   if(!totti&&i===0){
-    // Board at different points in the seller's circuit after a wait.
-    const late=new Service(Object.assign(Object.create(base),{concert,roses:0}),0,false,silent)
+   if(!totti&&i%3===0){
+    // The preview link always takes us straight to the seller. Check
+    // every possible carriage after varying waits on the platform.
+    const sample=Object.assign(Object.create(base),{concert,roses:route.roses,previewRoses:true})
+    const late=new Service(sample,0,false,silent)
     for(let n=0;n<40;n++){
      for(let step=0;step<10;step++)late.update(.1)
      late.enter()
-     assert(late.onBoard)
+     assert(late.onBoard&&late.walker.car===expected)
      checkView(late)
      late.stepOff()
+     if(concert){
+      late.enter()
+      assert.equal(late.walker.car,concertCar)
+      late.stepOff()
+     }
     }
    }
   }
  }
 }
 
+assert.deepEqual(carsSeen,[72,72,0,72,72,72])
 // No pushing, even when the train runs at 8x. Moving to the other side
 // lets the seller resume without jumping ahead to catch up.
 const route=new Route(net,shapes,'B',true)
@@ -140,7 +165,7 @@ function mesh(activity,z,offer=0,stride=0,pace=0){
 }
 const near=mesh('roses',2),far=mesh('roses',13)
 const extra=(near.length-mesh('walk',2).length)/17
-console.log({trips,sightings,offers,extra,far:far.length/17})
+console.log({trips,sightings,carsSeen,offers,extra,far:far.length/17})
 assert(extra>0&&extra<450)
 assert(far.length/17<170)
 assert.notDeepEqual(near,mesh('roses',2,1))

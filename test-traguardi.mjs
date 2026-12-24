@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {assemble,Route} from './route.js?v=binari'
 import {Achievements,awardList} from './traguardi.js?v=roma'
-import {Service} from './service.js?v=rose'
+import {Service} from './service.js?v=vagoni'
 import {songs} from './rhythm.js?v=pulizia'
 import {concertCar} from './carriage.js?v=pulizia'
 

@@ -59,9 +59,11 @@ At [Ottaviano](https://cesaregardito.github.io/metroroma/?v=pulizia&station=A06&
 
 About one in five people on each platform paces along it, turning at the ends of a short walk and yielding to you. On board, passengers stay in their places while the rose seller walks the aisle. At the start of each journey, *Er Binario* draws three illustrated articles at random from eight stories, excluding the previous journey’s three. All readers share that edition, with a fixed forecast and the date in Rome at departure. The browser remembers the last three story IDs across reloads when local storage is available.
 
-Look for cats on the outdoor platforms at Ponte Mammolo, Piramide, Garbatella, Basilica San Paolo, Marconi and EUR Magliana. Each journey has a 50% chance of a rose seller. Tap **Board train** to join his carriage. He walks slowly along the aisle, stopping to offer roses to seated passengers. If you’re in his way, he waits for you to pass.
+Look for cats on the outdoor platforms at Ponte Mammolo, Piramide, Garbatella, Basilica San Paolo, Marconi and EUR Magliana. Each journey has a 50% chance of a rose seller. He stays in one randomly chosen carriage (1, 2, 4, 5 or 6), walking along the aisle and offering roses to seated passengers. If you’re in his way, he waits for you to pass.
 
-[Try it on the B towards Rebibbia](https://cesaregardito.github.io/metroroma/?v=rose&station=B20&dir=reverse&rose=1). This link guarantees a seller on the first journey only.
+When the seller travels alone, **Board train** takes you straight to him. If the guitarist or the rare passenger is also aboard, you’ll start in carriage 3. Tap **Step off** and then **Board train** to switch between the two carriages while the doors are open. Walking through a door always takes you to that carriage.
+
+[Try it on the B towards Rebibbia](https://cesaregardito.github.io/metroroma/?v=vagoni&station=B20&dir=reverse&rose=1). This link guarantees a seller and takes you to his carriage first on the opening journey.
 
 Open **Achievements** from the home screen or pause menu to see all 15 goals, filter by completion and expand station and song checklists. Sightings count when you look at a cat up close on your platform, or at the rose seller or a rare passenger in your carriage. Listen to at least five seconds of each song in the guitarist’s carriage with audio enabled. For driving records, make stops manually without Skip or Assist. Progress stays in this browser’s local storage and is lost if you clear site data. Where storage is blocked, the current page keeps progress until it closes or reloads.
 

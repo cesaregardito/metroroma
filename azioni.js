@@ -1,6 +1,6 @@
 import {newspaper} from './giornale.js?v=edicola'
 import {clamp,mix,rand,texture} from './engine.js?v=pulizia'
-import {rosePose} from './rose.js?v=rose'
+import {rosePose} from './rose.js?v=vagoni'
 
 // A passenger's activity belongs to the passenger, not to the current camera.
 const solo=['paper','book','beer','music','pass','watch','fan'],bench=[...solo,'sleep']

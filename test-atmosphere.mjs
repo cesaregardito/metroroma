@@ -3,8 +3,8 @@ import fs from 'node:fs'
 import {Atmosphere,concertDraw,musicLevel,warning} from './atmosphere.js?v=pulizia'
 import {Sound} from './sound.js?v=pulizia'
 import {assemble,Route} from './route.js?v=binari'
-import {Service} from './service.js?v=rose'
-import {riders} from './passengers.js?v=rose'
+import {Service} from './service.js?v=vagoni'
+import {riders} from './passengers.js?v=vagoni'
 import {songs,songAt,verseAt,playing,duration} from './rhythm.js?v=pulizia'
 const load=f=>JSON.parse(fs.readFileSync(f+'.json'))
 const network=assemble(load('track'),load('styles'),load('access')),shapes=load('shapes')

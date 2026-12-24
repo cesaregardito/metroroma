@@ -1,13 +1,13 @@
 import {carCount,lastCar,seatRows,seatPosition,concertCar} from './carriage.js?v=pulizia'
-import {trainFamilies} from './famiglie.js?v=rose'
-import {drawChild} from './bimbi.js?v=rose'
+import {trainFamilies} from './famiglie.js?v=vagoni'
+import {drawChild} from './bimbi.js?v=vagoni'
 import {appearance,skinTone,bodyFor,builds,head,headWidth,hairEnds} from './profili.js?v=pulizia'
 import {Mesh,rand,recentCache} from './engine.js?v=pulizia'
 import {shirts,shirtNumber,printShirt,printRoma,romaRed} from './maglie.js?v=pulizia'
 import {numberTenHead,romaHair} from './dieci.js?v=pulizia'
-import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=rose'
-import {walker,gait} from './passo.js?v=rose'
-import {giveRoses,distantRoses} from './rose.js?v=rose'
+import {activityFor,pairPassengers,gesture,arms,headphones,passLift,passReach} from './azioni.js?v=vagoni'
+import {walker,gait} from './passo.js?v=vagoni'
+import {giveRoses,distantRoses} from './rose.js?v=vagoni'
 const pick=(i,arr)=>arr[Math.floor(rand(i)*arr.length)]
 const getModel=recentCache(420)
 const searchStart=new WeakMap()
@@ -233,7 +233,6 @@ export function drawPassenger(g,p,seed,seated,lit,rider){
 // Positions in the same carriage frame used by the walker. Keep them for
 // the whole trip, including when a door opens or the camera moves inside.
 const loads=new WeakMap()
-export const boardingCar=(concert,guest)=>concert||guest?concertCar:0
 export function riders(route,j,opposite=false){
  let trains=loads.get(route)
  if(!trains){trains=[];loads.set(route,trains)}
@@ -241,7 +240,7 @@ export function riders(route,j,opposite=false){
  if(!trains[id]){
   const cars=Array.from({length:carCount},(_,i)=>adults(route,i,opposite))
   trainFamilies(cars,opposite)
-  if(!opposite)giveRoses(cars,route.roses,boardingCar(route.concert,route.totti))
+  if(!opposite)giveRoses(cars,route.roses)
   trains[id]=cars
  }
  return trains[id][j]

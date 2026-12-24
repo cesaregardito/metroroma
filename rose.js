@@ -1,26 +1,37 @@
 import {appearance} from './profili.js?v=pulizia'
-import {concertCar,seatRows} from './carriage.js?v=pulizia'
+import {carCount,concertCar,seatRows} from './carriage.js?v=pulizia'
 import {clamp,rand} from './engine.js?v=pulizia'
 
-// One draw per trip. On a hit, reuse its uniform remainder to pick the seller.
+// One draw per trip. On a hit, split the uniform remainder into five
+// equal intervals and use the position within the interval for the rider.
 export function roseDraw(random=Math.random){
  const n=2*random()
  return n<1?n:null
 }
 
-export function giveRoses(cars,choice,car){
+export function roseCar(choice){
+ if(choice==null)return null
+ const j=Math.floor(choice*(carCount-1))
+ return j<concertCar?j:j+1
+}
+
+export function giveRoses(cars,choice){
  if(choice==null)return
- // Some routes have no eligible adult in the boarding car. Choose across
+ const car=roseCar(choice)
+ // Some routes have no eligible adult in the chosen car. Choose across
  // the entire train after seating families, then move just that passenger.
  const candidates=cars.flat().filter(p=>!p.seated&&!p.child&&!p.totti&&!appearance(p.k).female)
  if(!candidates.length)return
- const p=candidates[Math.floor(choice*candidates.length)]
- // Keep to one side of the aisle, opposite the guitarist in car three.
- // Align the free hand with a seated adult at each occupied window.
- const side=car===concertCar?-1:Math.sign(p.x)
+ const fraction=choice*(carCount-1)%1
+ const p=candidates[Math.floor(fraction*candidates.length)]
+ // Prefer the side with a passenger at every window, including the
+ // fifth car towards Anagnina where one row on the left is empty.
+ const seated=(side,row)=>cars[car].filter(q=>q.seated&&q.x*side>0&&Math.abs(q.z-row)<1)
+ let side=Math.sign(p.x)
+ if(seatRows.some(row=>!seated(side,row).length)&&seatRows.every(row=>seated(-side,row).length))side=-side
  const stops=[]
  for(const row of seatRows){
-  const seats=cars[car].filter(q=>q.seated&&q.x*side>0&&Math.abs(q.z-row)<1)
+  const seats=seated(side,row)
   if(seats.length)stops.push(seats[Math.floor(rand(p.k+row)*seats.length)].z-side*.18)
  }
  if(stops.length<2)return
@@ -29,7 +40,7 @@ export function giveRoses(cars,choice,car){
   source.splice(source.indexOf(p),1)
   cars[car].push(p)
  }
- const index=car===concertCar?0:Math.floor(stops.length/2)
+ const index=Math.floor(stops.length/2)
  Object.assign(p,{activity:'roses',car,x:side*.25,z:stops[index],w:.50,depth:.50,
   stops,index,direction:1,yaw:-side*Math.PI,stride:0,span,pace:0,offer:0,pause:0})
 }
