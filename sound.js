@@ -15,22 +15,67 @@ export class Sound {
     this.playhead = this.retryAt = 0;
   }
 
-  enable(on) {
-    if (on && !this.ctx) {
-      const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
-      if (!Context) return;
+  // Prime the device directly from the gesture. A cancelled tap must never
+  // make the train audible, so leave the mix gated until play() commits.
+  prime() {
+    const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!Context) return;
+    if (this.ctx?.state === 'closed') {
+      this._stopSong();
+      this.ctx = null;
+      this.retryAt = 0;
+    }
+    if (!this.ctx) {
       try {
-        this.ctx = new Context({latencyHint: 'interactive'});
+        const session = globalThis.navigator?.audioSession;
+        if (session?.type === 'auto') session.type = 'playback';
+      } catch { /* Optional on iOS, restricted in some embedded browsers. */ }
+      try {
+        this.ctx = new Context();
+        this._resume();
         this._build();
-        globalThis.speechSynthesis?.getVoices();
-      } catch {
+      } catch (error) {
         this.ctx?.close().catch(() => {});
         this.ctx = null;
+        this.enabled = false;
+        console.warn('Could not initialise train audio', error);
         return;
       }
-    }
+      const context = this.ctx;
+      context.onstatechange = () => {
+        if (context === this.ctx && context.state === 'suspended' && !globalThis.document?.hidden) this.recover();
+      };
+      try { globalThis.speechSynthesis?.getVoices(); } catch { /* optional */ }
+    } else if (this.ctx.state !== 'running') this._resume();
+    // A touch that does not result in a click should not keep the device awake.
+    const c = this.ctx;
+    clearTimeout(this.suspendTimer);
+    this.suspendTimer = setTimeout(() => {
+      if (!this.enabled || this.paused) c.suspend().catch(() => {});
+    }, 1000);
+  }
+
+  _resume() {
+    const c = this.ctx;
+    try { c.resume().catch(() => {}); } catch { /* retry on the next gesture */ }
+    // Older WebKit needs a source started synchronously inside the event.
+    try {
+      const silent = this._source(c.createBuffer(1, 1, c.sampleRate), c.destination);
+      silent.onended = () => silent.disconnect();
+      silent.start();
+    } catch { /* resume() alone is sufficient on other engines */ }
+  }
+
+  recover() {
+    if (!this.enabled || this.paused || !this.ctx) return;
+    if (this.ctx.state === 'closed') this.enable(true);
+    else if (this.ctx.state !== 'running') this._resume();
+  }
+
+  enable(on) {
+    if (on && (!this.ctx || this.ctx.state === 'closed')) this.prime();
     if (!on) this._stopSong();
-    this.enabled = !!on;
+    this.enabled = !!on && !!this.ctx;
     this._gate();
   }
 
@@ -42,7 +87,7 @@ export class Sound {
     const t = c.currentTime;
     this.master.gain.cancelScheduledValues(t);
     if (this.enabled && !this.paused) {
-      if (c.state !== 'running') c.resume().catch(() => {});
+      this.recover();
       smooth(this.master.gain, .8, t, .028);
       this._prepare();
     } else {
@@ -61,70 +106,81 @@ export class Sound {
     this._cancelSpeech();
     this._stopSong();
     this.playhead = concert ? start : 0;
-    // Retry an unavailable recording on a later trip, never mid-performance.
-    if (concert && this.program && this.program.length !== songs.length) {
-      this.clips.delete('canto');
-      this.program = null;
-    }
+    this.retryAt = 0;
     this.lastLineTime = -Infinity;
     this.atmosphere = new Atmosphere(concert, this.ctx?.currentTime || 0);
     this._prepare();
   }
 
-  async _fetch(file) {
-    const r = await fetch(new URL(file, import.meta.url), {signal: globalThis.AbortSignal?.timeout?.(30000)});
-    if (!r.ok) throw Error(r.status);
-    return r.arrayBuffer();
+  async _fetch(file, controller = new AbortController()) {
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const r = await fetch(new URL(file, import.meta.url), {signal: controller.signal});
+      if (!r.ok) throw Error(r.status);
+      return await r.arrayBuffer();
+    } finally { clearTimeout(timer); }
   }
 
-  // One sample-accurate loop keeps the music, mouth and captions on the
-  // same clock even if the browser throttles animation frames between stops.
-  async _concert() {
-    // Fetch compressed recordings together, then decode one at a time.
-    // A mono 24 kHz concert uses half the memory of a 48 kHz buffer.
-    const files = songs.map(song => this._fetch(song.file).catch(() => null));
-    const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
-    let decoder = this.ctx;
-    if (Offline && this.ctx.sampleRate > 24000) {
-      try { decoder = new Offline(1, 1, 24000); } catch { /* use the playback rate */ }
-    }
-    const rate = decoder.sampleRate;
-    let clip;
-    let length = 0;
-    const program = [];
-    for (const [i, song] of songs.entries()) {
-      const file = await files[i];
-      if (!file) continue;
-      const take = await decoder.decodeAudioData(file).catch(() => null);
-      if (!take) continue;
-      if (!clip) clip = this.ctx.createBuffer(1, songDuration * rate, rate);
-      const samples = take.getChannelData(0);
-      clip.getChannelData(0).set(samples.subarray(0, song.length * rate), length * rate);
-      program.push({start: song.start, length: song.length, offset: length});
-      length += song.length;
-    }
-    if (!clip) throw Error('Concert unavailable');
-    this.program = program;
-    this.loopLength = length;
-    return clip;
+  // Decode with the actual playback context. The callback form also works
+  // on WebKit versions where decodeAudioData does not return a promise.
+  _decode(bytes) {
+    return new Promise((resolve, reject) => {
+      this.ctx.decodeAudioData(bytes, resolve, reject)?.then(resolve, reject);
+    });
   }
 
   _prepare() {
     if (!this.enabled || !this.atmosphere) return;
-    for (const name of this.atmosphere.concert ? ['avviso', 'canto'] : ['avviso']) {
-      if (this.clips.has(name)) continue;
-      this.clips.set(name, null);
-      if (name === 'canto') this.loading = true;
-      const load = name === 'canto' ? this._concert() :
-        this._fetch('avviso.mp3').then(bytes => this.ctx.decodeAudioData(bytes));
-      load
-        .then(buffer => this.clips.set(name, buffer))
-        .catch(() => {
-          this.clips.delete(name);
-          if (name === 'canto') this.retryAt = this.ctx.currentTime + 10;
-        })
-        .finally(() => { if (name === 'canto') this.loading = false; });
+    if (this.atmosphere.concert) this._prepareSong();
+    if (this.clips.has('avviso')) return;
+    this.clips.set('avviso', null);
+    this._fetch('avviso.mp3').then(bytes => this._decode(bytes))
+      .then(buffer => this.clips.set('avviso', buffer))
+      .catch(() => this.clips.delete('avviso'));
+  }
+
+  // Load the opener first, then schedule just one track ahead on the audio
+  // clock. A slow sixth download can no longer delay the first verse.
+  async _prepareSong() {
+    if (this.pending || this.nextSong || this.ctx.currentTime < this.retryAt) return;
+    const job = this.pending = {};
+    const position = this.song ? (this.song.track.start + this.song.track.length) % songDuration : this.playhead;
+    const first = songs.indexOf(songAt(position));
+    try {
+      for (let i = 0; i < songs.length; i++) {
+        const track = songs[(first + i) % songs.length];
+        try {
+          job.request = new AbortController();
+          const bytes = await this._fetch(track.file, job.request);
+          if (job !== this.pending) return;
+          const clip = await this._decode(bytes);
+          if (job !== this.pending) return;
+          const offset = i === 0 ? position - track.start : 0;
+          if (offset >= clip.duration) continue;
+          const next = {clip, track, offset};
+          // Wait for the first rendered frame before starting the opener.
+          if (this.song) this._schedule(next, Math.max(this.ctx.currentTime, this.song.end));
+          this.nextSong = next;
+          return;
+        } catch {
+          if (job !== this.pending) return;
+          // Skip missing or unreadable files, including request timeouts.
+        }
+      }
+      this.retryAt = this.ctx.currentTime + 10;
+    } finally {
+      if (job === this.pending) this.pending = null;
     }
+  }
+
+  _schedule(entry, when) {
+    const {clip, track, offset} = entry;
+    this.musicGain ??= this._gain(this.master, 0);
+    entry.source = this._source(clip, this.musicGain);
+    entry.start = when - offset;
+    entry.end = entry.start + Math.min(track.length, clip.duration);
+    entry.source.start(when, offset);
+    entry.source.stop(entry.end);
   }
 
   _source(buffer, dest, loop = false) {
@@ -135,52 +191,49 @@ export class Sound {
     return source;
   }
 
-  // Follow the audio clock across stops, camera changes and simulation speeds.
-  // While muted, animate at normal speed and seek on join. With sound on,
-  // wait for the first download so a slow connection never cuts off verse one.
+  // Share the playback clock with the mouth, subtitles and achievements.
   songTime(dt = 0) {
-    if (this.loading && this.enabled) return -1;
     if (!this.paused) {
       if (this.song) {
-        const time = (this.ctx.currentTime - this.songStart) % this.song.loopEnd;
-        const part = this.program?.findLast(s => s.offset <= time);
-        this.playhead = time + (part ? part.start - part.offset : 0);
-      } else this.playhead = (this.playhead + dt) % songDuration;
+        const {track, start, end} = this.song;
+        this.playhead = (track.start + Math.max(0, Math.min(this.ctx.currentTime, end) - start)) % songDuration;
+      } else if (this.enabled && (this.pending || this.nextSong)) return -1;
+      else this.playhead = (this.playhead + dt) % songDuration;
     }
     return this.playhead;
   }
 
-  _startSong(t) {
-    const clip = this.clips.get('canto');
-    if (!clip) {
-      if (!this.clips.has('canto') && t >= this.retryAt) this._prepare();
-      return;
+  _advanceSong(t) {
+    if (this.song && t >= this.song.end) {
+      this.playhead = (this.song.track.start + this.song.track.length) % songDuration;
+      this.song.source.disconnect();
+      this.song = null;
     }
-    // Keep the singer clear of the tunnel reflections sent from the train mix.
-    this.musicGain = this._gain(this.master, 0);
-    const song = this._source(clip, this.musicGain, true);
-    song.loopEnd = this.loopLength || clip.duration;
-    // If a file failed to load, the remaining songs still play back to back.
-    const part = this.program?.find(s => this.playhead < s.start + s.length);
-    const offset = part ? part.offset + Math.max(0, this.playhead - part.start) : this.program ? 0 : this.playhead;
-    song.start(t, offset);
-    this.songStart = t - offset;
-    this.song = song;
+    if (!this.song && this.nextSong) {
+      if (!this.nextSong.source) this._schedule(this.nextSong, t);
+      this.song = this.nextSong;
+      this.nextSong = null;
+    }
+    if (!this.nextSong && !this.pending && t >= this.retryAt) this._prepareSong();
   }
 
   _stopSong() {
-    if (!this.song) return;
     this.songTime();
-    this.song.stop();
-    this.song.disconnect();
-    this.musicGain.disconnect();
-    this.song = this.musicGain = null;
+    this.pending?.request.abort();
+    this.pending = null;
+    for (const clip of [this.song, this.nextSong]) {
+      if (!clip?.source) continue;
+      clip.source.stop();
+      clip.source.disconnect();
+    }
+    this.musicGain?.disconnect();
+    this.song = this.nextSong = this.musicGain = null;
   }
 
   onboard(u, announcements) {
     if (!this.enabled || this.paused || this.ctx.state !== 'running') return '';
     const t = this.ctx.currentTime;
-    if (this.atmosphere.concert && !this.song) this._startSong(t);
+    if (this.atmosphere.concert) this._advanceSong(t);
     // Leave space between announcements without interrupting the concert.
     const paFree = t >= this.busyUntil && (!this.utterance || t > this.lastLineTime + 12);
     const cue = this.atmosphere.next(u, t, announcements, paFree);
@@ -420,7 +473,7 @@ export class Sound {
       this.recorded = null;
     }
     if (this.utterance) {
-      globalThis.speechSynthesis?.cancel();
+      try { globalThis.speechSynthesis?.cancel(); } catch { /* voice service unavailable */ }
       this.utterance = null;
     }
   }
@@ -447,11 +500,13 @@ export class Sound {
         return;
       }
     }
-    const synth = globalThis.speechSynthesis;
+    let synth;
+    try { synth = globalThis.speechSynthesis; } catch { return; }
     if (!synth || !globalThis.SpeechSynthesisUtterance) return;
     this.speechTimer = setTimeout(() => {
       if (!this.enabled || this.paused) return;
-      const voices = synth.getVoices();
+      let voices;
+      try { voices = synth.getVoices(); } catch { return; }
       const italian = voices.filter(v => /^it(?:$|[-_])/i.test(v.lang));
       if (voices.length && !italian.length) return;
       const line = new SpeechSynthesisUtterance(text);
@@ -463,7 +518,7 @@ export class Sound {
         if (this.utterance === line) this.utterance = null;
       };
       this.utterance = line;
-      synth.speak(line);
+      try { synth.speak(line); } catch { this.utterance = null; }
     }, 575);
   }
 }

@@ -4,7 +4,7 @@ import {assemble,Route,lineColors as colors} from './route.js?v=binari'
 import {Service} from './service.js?v=vagoni'
 import {Train} from './train.js?v=vagoni'
 import {World} from './world.js?v=vagoni'
-import {Sound} from './sound.js?v=pulizia'
+import {Sound} from './sound.js?v=suono1'
 import {concertOpener,songAt} from './rhythm.js?v=pulizia'
 import {concertDraw,guestDraw} from './atmosphere.js?v=pulizia'
 import {drawCab} from './cab.js?v=pulizia'
@@ -57,11 +57,24 @@ async function init(){
  }
  selectHome();$('#go').disabled=false
  if(!document.fullscreenEnabled)$('[data-a=full]').hidden=true
+ // WebKit can grant audio on the touch itself, before the synthetic click.
+ const wake=e=>{
+  if(!sound||document.hidden||dialog.open)return
+  if(game){
+   if(audio.enabled)audio.recover()
+   else audio.enable(true)
+  }else if(e.target.closest?.('#go')&&!$('#go').disabled)audio.prime()
+ }
+ for(const type of ['touchend','pointerup','keydown']){
+  document.addEventListener(type,wake,{capture:true,passive:true})
+ }
  document.addEventListener('click',click)
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
  dialog.addEventListener('click',e=>{if(e.target===dialog)close()})
 }
 function play(){
+ // Activate while the gesture is still fresh, before the WebGL setup.
+ audio.enable(sound);audio.update({paused:false})
  resetInput();close()
  selectHome()
  engine=engine||new Renderer($('#world'))
@@ -73,7 +86,6 @@ function play(){
  route.concert=preview||concertDraw()
  previewRoses=false
  startPaper()
- audio.enable(sound);audio.update({paused:false})
  game=new Service(route,reverse?route.stops.length-1-start:start,driver,{
   door:open=>audio.door(open),announce:text=>{if(announcements)audio.announce(text)}
  })
@@ -619,7 +631,12 @@ window.addEventListener('keyup',e=>keys.delete(e.code))
 window.addEventListener('resize',resetInput)
 window.addEventListener('blur',resetInput)
 window.addEventListener('pagehide',()=>book?.save())
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!dialog.open)pause()})
+document.addEventListener('visibilitychange',()=>{
+ if(!game||dialog.open)return
+ if(document.hidden)pause()
+ else if(sound)audio.recover()
+})
+window.addEventListener('pageshow',()=>{if(game&&sound&&!dialog.open)audio.recover()})
 let canvas=$('#world')
 canvas.onpointerdown=e=>{
  if(!game||drag||dialog.open)return
