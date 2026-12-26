@@ -5,6 +5,7 @@ import {Service} from './service.js?v=vagoni'
 import {Train} from './train.js?v=vagoni'
 import {World} from './world.js?v=vagoni'
 import {Sound} from './sound.js?v=suono1'
+import {mouseLook} from './mouselook.js?v=sguardo'
 import {concertOpener,songAt} from './rhythm.js?v=pulizia'
 import {concertDraw,guestDraw} from './atmosphere.js?v=pulizia'
 import {drawCab} from './cab.js?v=pulizia'
@@ -238,7 +239,7 @@ function gallery(large=false){
  const list=arr=>[...new Set(arr.filter(x=>x.type!=='lift').map(x=>esc(x.label)))].join(' · ')
  modal('gallery','Station guide',`<div class="gallerygrid"><div class="stack">
  ${pic}
- <div class="references">${link('./stazioni.html?v=vagoni#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=vagoni#manifesti','49 manifesti')}</div>
+ <div class="references">${link('./stazioni.html?v=sguardo#'+s.code,'Foto e modello 3D')}${link('./stazioni.html?v=sguardo#manifesti','49 manifesti')}</div>
  </div>
  <div class="stack">${linebar(gline)}
  <div class="row"><button class="iconbtn" data-a="prev" aria-label="Previous station">${icon('back')}</button>${dropdown(net[gline],gindex,'browse')}<button class="iconbtn" data-a="next" aria-label="Next station">${icon('next')}</button></div>
@@ -296,7 +297,7 @@ function settings(){
 }
 function help(){
  modal('help','How to play',`<div class="guide">
- <p>${link('./stazioni.html?v=vagoni','Foto e modelli delle stazioni')}</p>
+ <p>${link('./stazioni.html?v=sguardo','Foto e modelli delle stazioni')}</p>
  <h3>Passenger</h3><p>Drag the left stick in any direction to walk. Push farther to go faster. Use a second finger to look around as you walk. On a keyboard use W, A, S and D. Hold Shift to run and press Space to jump on the platform or in a carriage.</p><p>Walk through an open door to board or step off. You can also tap Board train or Step off. Tap Wait to keep the train at the station while you explore.</p>
  <p>Each journey has a 70% chance of featuring a guitarist. He starts with one of six Roman songs chosen at random, then continues through the playlist. Tap Board train to join him in the third carriage, or walk through any open door. Follow the lyrics on board or listen from the platform.</p>
  <p>On half of all journeys, a rose seller walks the aisle in carriage 1, 2, 4, 5 or 6. If Board train takes you to the third carriage, tap Step off and then Board train again to reach the seller when he's on board.</p>
@@ -305,6 +306,7 @@ function help(){
  <h3 class="rule">Driver</h3><p>Close the doors with Space. Tap W or S to change power or braking by one notch. Coast with X. Brake as the distance to the stopping point counts down. At rest within 5 m on A or 10 m on B, press Space to open the doors.</p>
  <p>Use assisted driving to let the train drive itself. Skip is available on board once you are clear of the doorway. From the platform, the train cameras are previews. Return to Platform to continue walking.</p>
  <div class="row rule"><span>Look around · zoom</span><b>Drag · wheel</b></div>
+ <p>Right-click the scene to look around by moving the mouse. Right-click again to return to dragging.</p>
  ${[['Walk','W A S D'],['Run','Hold Shift'],['Jump','Space'],['Turn','← / →'],['Change power','W / S'],['Doors as driver','Space'],['Change camera','C'],['Reset view','R'],['Next approach','N'],['Horn','H'],['Map','M'],['Station photo','G'],['Pause','Esc']].map(([t,k])=>'<div class="row">'+t+'<kbd>'+k+'</kbd></div>').join('')}
  <button class="secondary" data-a="credits">About the reconstruction</button></div>`)
 }
@@ -542,6 +544,7 @@ function releaseStick(e){
  dirty=true
 }
 function resetInput(){
+ look.release()
  keys.clear();drag=null;releaseStick()
  if(game)game.walker.speed=0
 }
@@ -637,16 +640,31 @@ document.addEventListener('visibilitychange',()=>{
  else if(sound)audio.recover()
 })
 window.addEventListener('pageshow',()=>{if(game&&sound&&!dialog.open)audio.recover()})
-let canvas=$('#world')
+const canvas=$('#world')
+const lookHint='Free look · Right-click again to release the mouse'
+function turnView(pan,tilt,dx,dy){
+ const k=1.69/(Math.min(innerHeight,innerWidth)*game.zoom)
+ game.pan=pan-dx*k
+ game.tilt=clamp(tilt+dy*k,-1,1)
+ dirty=true
+}
+const look=mouseLook(canvas,()=>game&&!dialog.open,
+ (dx,dy)=>turnView(game.pan,game.tilt,dx,dy),
+ active=>{
+  drag=null;dirty=true
+  if(active&&helpful)game.note(lookHint)
+  else if(game?.hint===lookHint)game.hintEnd=0
+ })
 canvas.onpointerdown=e=>{
- if(!game||drag||dialog.open)return
+ if(!game||drag||dialog.open||look.active||e.button===2)return
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,pan:game.pan,tilt:game.tilt}
  canvas.setPointerCapture(e.pointerId)
 }
-canvas.onpointermove=e=>{if(!game||e.pointerId!==drag?.id)return
- let k=1.69/(Math.min(innerHeight,innerWidth)*game.zoom)
- game.pan=drag.pan-(e.clientX-drag.x)*k;game.tilt=clamp(drag.tilt+(e.clientY-drag.y)*k,-1,1);dirty=true}
+canvas.onpointermove=e=>{
+ if(!game||e.pointerId!==drag?.id)return
+ turnView(drag.pan,drag.tilt,e.clientX-drag.x,e.clientY-drag.y)
+}
 canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===drag?.id){drag=null;dirty=true}}
-canvas.ondblclick=()=>action('reset')
+canvas.ondblclick=e=>{if(e.button===0&&!look.active)action('reset')}
 canvas.onwheel=e=>{e.preventDefault();game.zoom=clamp(game.zoom*Math.exp(-e.deltaY*.001),.64,1.9);dirty=true}
 init().catch(report)

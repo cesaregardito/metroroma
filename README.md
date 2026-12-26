@@ -27,6 +27,7 @@ Choose a line and tap the departure station to set the starting point and direct
 | Control | Action |
 | --- | --- |
 | Drag | Look around |
+| Right-click the 3D view | Toggle free look. Move the mouse without holding a button, then right-click again to return to dragging. |
 | Left joystick or W / A / S / D | Walk in the direction you choose on the platform or in a carriage |
 | Left and right arrow keys | Turn |
 | W / S in Driver mode | Adjust power and braking |

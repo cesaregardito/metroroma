@@ -1,4 +1,5 @@
 import {Renderer} from './engine.js?v=pulizia'
+import {mouseLook} from './mouselook.js?v=sguardo'
 import {Train} from './train.js?v=vagoni'
 import {centralPassage,previewGate,landingView} from './access.js?v=pulizia'
 import {World} from './world.js?v=vagoni'
@@ -104,11 +105,11 @@ function view(){
  el('stairs').hidden=stop.layout!=='split'
  el('stairs').setAttribute('aria-pressed',landing)
  const terminal=stop===route.stops.at(-1)
- el('play').href='./?v=vagoni&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
+ el('play').href='./?v=sguardo&station='+code+((terminal?!reverse:reverse)?'&dir=reverse':'')+(landing||portal&&stop.gates[0]?.axial?'&view=scale':portal&&centralPassage(stop)?'&view=passaggio':'')
  el('exit').textContent=stop.layout==='split'?'Passaggi':'Accesso'
  el('platform').setAttribute('aria-pressed',!portal)
  el('exit').setAttribute('aria-pressed',portal&&!landing)
- el('direction').textContent=(terminal?'Arrivo da '+route.first:'Verso '+route.dest)+' · Trascina la vista per ruotarla.'
+ el('direction').textContent=(terminal?'Arrivo da '+route.first:'Verso '+route.dest)+' · Trascina per ruotare. Il tasto destro attiva e disattiva la visuale libera.'
  schedule()
 }
 function schedule(){
@@ -146,8 +147,11 @@ function draw(){
  }
  renderer.end()
 }
+const look=mouseLook(canvas,()=>stop&&!dialog.open&&!el('stations').hidden,
+ dx=>{pan-=dx*2.8/canvas.clientWidth;schedule()},
+ ()=>{drag=null;schedule()})
 canvas.onpointerdown=e=>{
- if(!e.isPrimary)return
+ if(!e.isPrimary||look.active||e.button===2)return
  canvas.setPointerCapture(e.pointerId)
  drag={id:e.pointerId,x:e.clientX,pan}
 }
@@ -211,6 +215,7 @@ dialog.onkeydown=e=>{
  }
 }
 async function navigate(){
+ look.release()
  const code=location.hash.slice(1)
  const selected=campaign.findIndex(ad=>code==='manifesto-'+ad[4])
  const ads=code==='manifesti'||selected>=0
